@@ -162,6 +162,15 @@ public final class PendingSyncQueue
 
     public void enqueue(SyncItemType type, String dedupeKey, JsonObject payload, boolean replaceExisting, String triggerReason)
     {
+        enqueue(type, dedupeKey, payload, replaceExisting, triggerReason, false);
+    }
+
+    /**
+     * @param forcePush marks the item as the Push Token sync. Replacing a forced item keeps it forced,
+     *                  so a newer live payload never silently drops a push the player asked for.
+     */
+    public void enqueue(SyncItemType type, String dedupeKey, JsonObject payload, boolean replaceExisting, String triggerReason, boolean forcePush)
+    {
         QueuedSyncItem changedItem;
         boolean replaced = false;
 
@@ -173,12 +182,14 @@ public final class PendingSyncQueue
             {
                 existing.payload = payload == null ? new JsonObject() : payload.deepCopy();
                 existing.triggerReason = normalizeTrigger(triggerReason);
+                existing.forcePush = existing.forcePush || forcePush;
                 changedItem = existing.copy();
                 replaced = true;
             }
             else
             {
                 QueuedSyncItem item = QueuedSyncItem.create(type, dedupeKey, payload, now, triggerReason);
+                item.forcePush = forcePush;
                 this.items.add(item);
                 this.items.sort(Comparator.comparingLong(value -> value.createdAtMs));
                 changedItem = item.copy();

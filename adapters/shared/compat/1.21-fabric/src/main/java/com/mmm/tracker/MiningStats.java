@@ -61,6 +61,10 @@ public final class MiningStats
     private static final LongArrayFIFOQueue FASTEST_100K_EVENT_TIMES = new LongArrayFIFOQueue();
     private static final RollingMiningMetrics METRIC_TICK_COUNTS = new RollingMiningMetrics(BPH_WINDOW_TICKS);
     private static SessionData currentSession = new SessionData(System.currentTimeMillis());
+    /** Per-session anti-cheat counters (FLC, no-click breaks), sent as session.anti_cheat. */
+    private static final SessionAntiCheatCounters SESSION_ANTI_CHEAT = new SessionAntiCheatCounters();
+    /** Fastest 100K inside one session per Monday-Sunday UTC week, sent as mining_records.weekly_fastest_100k. */
+    private static final WeeklyFastest100kTracker WEEKLY_FASTEST_100K = new WeeklyFastest100kTracker();
     private static String currentWorldId = "default";
     private static boolean currentSourceScoreboardAuthoritative;
     private static boolean sessionActive = true;
@@ -183,6 +187,17 @@ public final class MiningStats
 
     public static void recordBlockMined(Block block, BlockPos pos, BlockState previousState, boolean nonInstant)
     {
+        // Callers without a recorded attack sample the input now; the break detector passes what it saw at the hit.
+        recordBlockMined(block, pos, previousState, nonInstant, isAttackKeyHeld(), TweakerooFastLeftClick.isActive());
+    }
+
+    /**
+     * @param attackKeyHeld       whether the attack key was held when the block was hit (not when the break was confirmed)
+     * @param fastLeftClickActive whether Tweakeroo's Fast Left Click was on when the block was hit
+     */
+    public static void recordBlockMined(Block block, BlockPos pos, BlockState previousState, boolean nonInstant,
+            boolean attackKeyHeld, boolean fastLeftClickActive)
+    {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.player == null || client.player.isCreative() || client.player.isSpectator()) return;
         long now = System.currentTimeMillis();
@@ -258,6 +273,8 @@ public final class MiningStats
             currentSession.recordMineEvent(getActiveElapsedMs(now));
             currentSession.captureBestHourBlocks(MmmTimerState.getBestHourBlocks());
             recordFastest100kIfReached(now);
+            SESSION_ANTI_CHEAT.recordBreak(attackKeyHeld, fastLeftClickActive);
+            WEEKLY_FASTEST_100K.recordBlock(now, pausedAccumulatedMs);
 
             if (lastMineMs == 0L || now - lastMineMs > STREAK_GAP_MS)
             {
@@ -320,6 +337,8 @@ public final class MiningStats
         sessionMenuPaused = false;
         lastScoreboardSessionUpdateActiveElapsedMs = 0L;
         sessionActiveTicks = 0L;
+        SESSION_ANTI_CHEAT.reset();
+        WEEKLY_FASTEST_100K.startSession(sessionKey(currentSession));
     }
 
     public static void startNewSession()
@@ -498,6 +517,10 @@ public final class MiningStats
         }
 
         updateRollingMetrics(hasMiningContext);
+        if (sessionActive && sessionPaused == false)
+        {
+            SESSION_ANTI_CHEAT.sampleFastLeftClick(TweakerooFastLeftClick.isActive(), now);
+        }
         DigsSyncManager.onClientTick(now);
         CloudSyncManager.onClientTick(now);
         BlockBreakdownTracker.onClientTick(client, now);
@@ -838,6 +861,30 @@ public final class MiningStats
     {
         resetPeriodStatsIfNeeded(System.currentTimeMillis());
         return Math.max(Configs.personalRecordWeeklyBlocks, Configs.weeklyBlocksMined);
+    }
+
+    /** session.anti_cheat for the given session, or null when it is not the session being tracked. */
+    public static com.google.gson.JsonObject getSessionAntiCheatJson(SessionData session)
+    {
+        return session != null && session.startTimeMs == currentSession.startTimeMs ? SESSION_ANTI_CHEAT.toJson() : null;
+    }
+
+    /** mining_records.weekly_fastest_100k, or null when this week (or last week, during the grace day) has no run. */
+    public static com.google.gson.JsonObject getWeeklyFastest100kJson(long now)
+    {
+        return WEEKLY_FASTEST_100K.toJson(now);
+    }
+
+    public static boolean isAttackKeyHeld()
+    {
+        MinecraftClient client = MinecraftClient.getInstance();
+        return client != null && client.options != null && client.options.attackKey.isPressed();
+    }
+
+    /** Same key format as CloudSyncManager sends ("sess_" + start time). */
+    private static String sessionKey(SessionData session)
+    {
+        return "sess_" + session.startTimeMs;
     }
 
     public static long getFastest100kMs()
@@ -1555,6 +1602,9 @@ public final class MiningStats
         }
 
         currentSession = checkpoint.session();
+        // A restored session keeps its key; the weekly 100K window restarts (blocks before the restart are not in memory).
+        SESSION_ANTI_CHEAT.reset();
+        WEEKLY_FASTEST_100K.startSession(sessionKey(currentSession));
         if (currentSession.repairInflatedTotalFromBreakdown())
         {
             MMM.LOGGER.warn(

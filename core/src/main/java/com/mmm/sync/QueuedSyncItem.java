@@ -14,6 +14,8 @@ final class QueuedSyncItem
     int retryCount;
     long lastRetryAtMs;
     long nextRetryAtMs;
+    /** Sent with ?force=true: this is the sync a Push Token (/mmm push) asked for. Persisted with the queue. */
+    boolean forcePush;
 
     QueuedSyncItem()
     {
@@ -61,6 +63,7 @@ final class QueuedSyncItem
         item.retryCount = this.retryCount;
         item.lastRetryAtMs = this.lastRetryAtMs;
         item.nextRetryAtMs = this.nextRetryAtMs;
+        item.forcePush = this.forcePush;
         return item;
     }
 

@@ -196,7 +196,12 @@
     "com/mmm/ui/CollectionSlotButton.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/ui/CollectionSlotButton.java",
     "com/mmm/ui/InventoryCollectionButton.java": "adapters/shared/src/main/java/com/mmm/ui/InventoryCollectionButton.java",
     "com/mmm/ui/LeaderboardScreen.java": "adapters/shared/src/main/java/com/mmm/ui/LeaderboardScreen.java",
-    "com/mmm/ui/RedBookIcon.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/ui/RedBookIcon.java"
+    "com/mmm/ui/RedBookIcon.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/ui/RedBookIcon.java",
+    "com/mmm/tracker/TweakerooFastLeftClick.java": "adapters/shared/src/main/java/com/mmm/tracker/TweakerooFastLeftClick.java",
+    "com/mmm/tracker/SessionAntiCheatCounters.java": "core/src/main/java/com/mmm/tracker/SessionAntiCheatCounters.java",
+    "com/mmm/tracker/WeeklyFastest100kTracker.java": "core/src/main/java/com/mmm/tracker/WeeklyFastest100kTracker.java",
+    "com/mmm/sync/PushTokenState.java": "core/src/main/java/com/mmm/sync/PushTokenState.java",
+    "com/mmm/sync/CompetitionSyncSwitches.java": "core/src/main/java/com/mmm/sync/CompetitionSyncSwitches.java"
   },
   "test": {
     "com/mmm/ui/CollectionBoardStateTest.java": "shared-tests/src/test/java/com/mmm/ui/CollectionBoardStateTest.java",
@@ -266,7 +271,13 @@
     "com/mmm/util/BlockBreakdownCatalogTest.java": "shared-tests/src/test/java/com/mmm/util/BlockBreakdownCatalogTest.java",
     "com/mmm/util/DailyProgressPolicyTest.java": "shared-tests/src/test/java/com/mmm/util/DailyProgressPolicyTest.java",
     "com/mmm/util/WeeklyProgressPolicyTest.java": "shared-tests/src/test/java/com/mmm/util/WeeklyProgressPolicyTest.java",
-    "com/mmm/leaderboard/BlockRankingCategoryTest.java": "shared-tests/src/test/java/com/mmm/leaderboard/BlockRankingCategoryTest.java"
+    "com/mmm/leaderboard/BlockRankingCategoryTest.java": "shared-tests/src/test/java/com/mmm/leaderboard/BlockRankingCategoryTest.java",
+    "com/mmm/tracker/WeeklyFastest100kTrackerTest.java": "shared-tests/src/test/java/com/mmm/tracker/WeeklyFastest100kTrackerTest.java",
+    "com/mmm/tracker/SessionAntiCheatCountersTest.java": "shared-tests/src/test/java/com/mmm/tracker/SessionAntiCheatCountersTest.java",
+    "com/mmm/sync/PushTokenStateTest.java": "shared-tests/src/test/java/com/mmm/sync/PushTokenStateTest.java",
+    "com/mmm/tracker/TweakerooFastLeftClickTest.java": "shared-tests/src/test/java/com/mmm/tracker/TweakerooFastLeftClickTest.java",
+    "com/mmm/sync/CompetitionSyncSwitchesTest.java": "shared-tests/src/test/java/com/mmm/sync/CompetitionSyncSwitchesTest.java",
+    "com/mmm/sync/PendingSyncQueueForcePushTest.java": "shared-tests/src/test/java/com/mmm/sync/PendingSyncQueueForcePushTest.java"
   },
   "resources": {
     "assets/mmm/chat-censor-terms.txt": "core/src/main/resources/assets/mmm/chat-censor-terms.txt"
