@@ -105,15 +105,22 @@ public final class SyncQueueManager
 
     public static void enqueueCloudLiveState(JsonObject payload, String triggerReason)
     {
+        enqueueCloudLiveState(payload, triggerReason, false);
+    }
+
+    /** @param forcePush true only for the sync a Push Token (/mmm push) queues. Returns false if not queued. */
+    public static boolean enqueueCloudLiveState(JsonObject payload, String triggerReason, boolean forcePush)
+    {
         if (isSyncEnabledFor(SyncItemType.CLOUD_LIVE_STATE) == false)
         {
             logEnqueueSkippedDisabled(SyncItemType.CLOUD_LIVE_STATE);
-            return;
+            return false;
         }
 
         initialize();
-        queue.enqueue(SyncItemType.CLOUD_LIVE_STATE, "cloud-live-state", payload, true, triggerReason);
+        queue.enqueue(SyncItemType.CLOUD_LIVE_STATE, "cloud-live-state", payload, true, triggerReason, forcePush);
         requestFlush("enqueue cloud live state");
+        return true;
     }
 
     public static void enqueueCloudFinishedSession(String sessionKey, JsonObject payload)
@@ -200,10 +207,10 @@ public final class SyncQueueManager
             }
 
             String endpoint = resolveEndpoint(item.type);
-            if (item.type == SyncItemType.CLOUD_LIVE_STATE || item.type == SyncItemType.CLOUD_FINISHED_SESSION)
+            if (item.forcePush && (item.type == SyncItemType.CLOUD_LIVE_STATE || item.type == SyncItemType.CLOUD_FINISHED_SESSION))
             {
-                // A Push Token (/mmm push) sends this sync with force=true; the website decides whether to spend it.
-                endpoint = PushTokenState.get().endpointFor(endpoint);
+                // Only the sync /mmm push queued carries force=true; the website decides whether to spend a token.
+                endpoint = PushTokenState.withForce(endpoint);
             }
             if (endpoint == null || endpoint.isBlank())
             {
@@ -765,6 +772,11 @@ public final class SyncQueueManager
 
         private void notifySuccess(QueuedSyncItem item, SyncSendResult result)
         {
+            if (item.forcePush)
+            {
+                // Only the Push Token sync's own answer completes the push.
+                PushTokenState.get().completeForcedPush(result.responseBody());
+            }
             switch (item.type)
             {
                 case CLOUD_LIVE_STATE, CLOUD_FINISHED_SESSION -> CloudSyncManager.onQueueSuccess(item.type, item.payload, result.responseBody());
@@ -788,6 +800,10 @@ public final class SyncQueueManager
 
         private void notifyDropped(QueuedSyncItem item, SyncSendResult result)
         {
+            if (item.forcePush)
+            {
+                PushTokenState.get().forcedPushDropped();
+            }
             switch (item.type)
             {
                 case CLOUD_LIVE_STATE, CLOUD_FINISHED_SESSION -> CloudSyncManager.onQueueDropped(item.type, result.detail());

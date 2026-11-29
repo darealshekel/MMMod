@@ -6,24 +6,29 @@ import com.google.gson.JsonParser;
 import java.time.Instant;
 
 /**
- * Push Token balance mirrored from the website (pushTokens, lastPushTokenUsedAt) and the one-shot
- * "force" request for the next website sync.
+ * Push Token balance mirrored from the website (pushTokens, lastPushTokenUsedAt) and whether a
+ * Push Token sync is waiting to be answered.
  *
- * Using a token sends the next sync to {@code /api/mmm-sync?force=true}. The website spends the token
- * only if the once-per-UTC-day source limit blocked that sync, at most one per hour, and never resets
- * the regular daily timer. The website is authoritative; this class only mirrors its answer.
+ * The force itself lives on ONE queue item ({@code QueuedSyncItem.forcePush}): only the sync that
+ * /mmm push queued is sent to {@code /api/mmm-sync?force=true}, and only that item's answer completes
+ * the push. Other queued syncs are never forced and never clear the pending push. The website spends a
+ * token only if the once-per-UTC-day source limit blocked that sync, at most one per hour, and never
+ * resets the regular daily timer. The website is authoritative; this class only mirrors its answer.
  * Thread-safe (synchronized).
  */
 public final class PushTokenState
 {
     public static final long COOLDOWN_MS = 60L * 60L * 1000L;
+    /** A push still unanswered after this long (e.g. its item was discarded) no longer blocks /mmm push. */
+    public static final long PENDING_TIMEOUT_MS = 15L * 60L * 1000L;
 
     private static final PushTokenState INSTANCE = new PushTokenState();
 
     private int pushTokens;
     private long lastPushTokenUsedAtMs;
     private long availableAtMs;
-    private boolean forceArmed;
+    private boolean pushPending;
+    private long pushPendingSinceMs;
     private String lastRejection;
 
     public static PushTokenState get()
@@ -31,10 +36,31 @@ public final class PushTokenState
         return INSTANCE;
     }
 
-    /** Updates the mirror from a sync response body; fields that are absent are left unchanged. */
+    /** Updates the balance mirror from any sync response; fields that are absent are left unchanged. */
     public synchronized void applySyncResponse(String responseBody)
     {
+        mirror(parseObject(responseBody));
+    }
+
+    /** The Push Token sync itself was answered: mirror the balance and finish the pending push. */
+    public synchronized void completeForcedPush(String responseBody)
+    {
         JsonObject body = parseObject(responseBody);
+        mirror(body);
+        pushPending = false;
+        lastRejection = body != null && body.has("push_token_rejected") && body.get("push_token_rejected").isJsonPrimitive()
+                ? body.get("push_token_rejected").getAsString()
+                : null;
+    }
+
+    /** The Push Token sync was dropped without an answer (e.g. discarded by the queue). */
+    public synchronized void forcedPushDropped()
+    {
+        pushPending = false;
+    }
+
+    private void mirror(JsonObject body)
+    {
         if (body == null)
         {
             return;
@@ -51,22 +77,16 @@ public final class PushTokenState
         {
             availableAtMs = parseInstant(body.get("push_token_available_at"));
         }
-        // Any successful response ends the forced attempt, so a token can never be spent later by a
-        // sync the player did not ask to force. If the daily limit was not used yet, the sync simply
-        // went through normally and no token was spent.
-        if (forceArmed)
-        {
-            forceArmed = false;
-            lastRejection = body.has("push_token_rejected") && body.get("push_token_rejected").isJsonPrimitive()
-                    ? body.get("push_token_rejected").getAsString()
-                    : null;
-        }
     }
 
     /** Why a token cannot be used right now, or null if it can. */
     public synchronized String blockedReason(long nowMs)
     {
-        if (forceArmed)
+        if (pushPending && nowMs - pushPendingSinceMs >= PENDING_TIMEOUT_MS)
+        {
+            pushPending = false;
+        }
+        if (pushPending)
         {
             return "A Push Token sync is already waiting to be sent.";
         }
@@ -83,37 +103,41 @@ public final class PushTokenState
         return null;
     }
 
-    /** Arms the next sync as a forced push. Returns false (and arms nothing) if a token cannot be used. */
-    public synchronized boolean arm(long nowMs)
+    /**
+     * Reserves a Push Token sync. Returns false (and reserves nothing) if a token cannot be used.
+     * The caller then queues exactly one sync with {@code forcePush = true}.
+     */
+    public synchronized boolean beginPush(long nowMs)
     {
         if (blockedReason(nowMs) != null)
         {
             return false;
         }
-        forceArmed = true;
+        pushPending = true;
+        pushPendingSinceMs = nowMs;
         lastRejection = null;
         return true;
     }
 
-    /** The endpoint for the next sync: adds {@code force=true} while a forced push is armed. */
-    public synchronized String endpointFor(String endpoint)
+    /** Cancels a reserved push that could not be queued. */
+    public synchronized void cancelPush()
     {
-        if (forceArmed == false || endpoint == null || endpoint.isBlank())
+        pushPending = false;
+    }
+
+    public synchronized boolean isPushPending()
+    {
+        return pushPending;
+    }
+
+    /** The endpoint for a forced queue item: adds {@code force=true}. */
+    public static String withForce(String endpoint)
+    {
+        if (endpoint == null || endpoint.isBlank())
         {
             return endpoint;
         }
         return endpoint + (endpoint.contains("?") ? "&" : "?") + "force=true";
-    }
-
-    /** Drops an armed request that could not be sent (e.g. the item was discarded). */
-    public synchronized void disarm()
-    {
-        forceArmed = false;
-    }
-
-    public synchronized boolean isArmed()
-    {
-        return forceArmed;
     }
 
     public synchronized int pushTokens()
@@ -142,7 +166,7 @@ public final class PushTokenState
         pushTokens = 0;
         lastPushTokenUsedAtMs = 0L;
         availableAtMs = 0L;
-        forceArmed = false;
+        pushPending = false;
         lastRejection = null;
     }
 

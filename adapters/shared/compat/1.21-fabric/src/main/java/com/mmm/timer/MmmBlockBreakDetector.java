@@ -20,7 +20,9 @@ public final class MmmBlockBreakDetector
     {
     }
 
-    public record BreakAttempt(ClientWorld world, BlockPos position, BlockState state, boolean nonInstant) {}
+    /** attackKeyHeld / fastLeftClickActive are captured when the break starts, not when the server confirms it. */
+    public record BreakAttempt(ClientWorld world, BlockPos position, BlockState state, boolean nonInstant,
+            boolean attackKeyHeld, boolean fastLeftClickActive) {}
 
     public static BreakAttempt beginBreak(BlockPos pos)
     {
@@ -49,7 +51,8 @@ public final class MmmBlockBreakDetector
 
         float breakingDelta = state.calcBlockBreakingDelta(client.player, client.world, pos);
         boolean nonInstant = block == net.minecraft.block.Blocks.DEEPSLATE && breakingDelta > 0 && breakingDelta < 1;
-        return new BreakAttempt(client.world, pos.toImmutable(), state, nonInstant);
+        return new BreakAttempt(client.world, pos.toImmutable(), state, nonInstant,
+                MiningStats.isAttackKeyHeld(), com.mmm.tracker.TweakerooFastLeftClick.isActive());
     }
 
     public static void completeBreak(BreakAttempt attempt, boolean success)
@@ -66,7 +69,8 @@ public final class MmmBlockBreakDetector
         boolean removed = serverState.isAir() || serverState.isOf(Blocks.WATER) || serverState.isOf(Blocks.LAVA);
         BreakAttempt attempt = PENDING.confirm(world, pos, removed, System.currentTimeMillis());
         if (attempt != null && FeatureToggle.MMM_MINING_TRACKER.getBooleanValue() && isSurvivalMiningMode(client))
-            MiningStats.recordBlockMined(attempt.state().getBlock(), pos, attempt.state(), attempt.nonInstant());
+            MiningStats.recordBlockMined(attempt.state().getBlock(), pos, attempt.state(), attempt.nonInstant(),
+                    attempt.attackKeyHeld(), attempt.fastLeftClickActive());
     }
 
     public static void onClientTick(MinecraftClient client)

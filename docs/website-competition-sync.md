@@ -37,22 +37,38 @@ nothing (ratings, leaderboards, Fastest 100K, MMMoney) until an admin approves i
 
 - Bought on the website (150 MMMoney). Every sync response carries `push_tokens`,
   `last_push_token_used_at` and `push_token_available_at`; `PushTokenState` mirrors them.
-- `/mmm push` arms one forced sync and queues a full source sync with `?force=true`, without touching the
-  client's daily cadence timer. The website spends a token only if today's source sync was already used,
-  at most one per hour. Any successful response disarms the request, so a token is never spent later by
-  a sync the player did not force.
+- `/mmm push` queues ONE full source sync as a forced queue item (`QueuedSyncItem.forcePush`, saved with the
+  queue). Only that item is sent with `?force=true`; older queued sessions are never forced. If a newer live
+  payload replaces the queued item, it stays forced.
+- Only the forced item's own answer completes the push (`completeForcedPush`). Other answers just mirror the
+  balance. A push whose item is dropped, or that stays unanswered for 15 minutes, stops blocking `/mmm push`.
+- The client's daily cadence timer is not touched. The website spends a token only if today's source sync was
+  already used, at most one per hour.
+
+## Input timing for the anti-cheat counters
+
+The attack-key and Fast Left Click state are captured when the block is hit (`trackAttack` / `beginBreak`)
+and carried to the confirmed break, so releasing the key between the hit and the break confirmation is not
+counted as a no-click break.
+
+## Kill switches (JVM flags, all on by default)
+
+| Flag | Effect |
+| --- | --- |
+| `-Dmmm.sessionAntiCheat=false` | Stop sending `session.anti_cheat`. Developer-only on purpose: the website holds sessions from builds that should send it but don't, so this is not a way around the checks. |
+| `-Dmmm.weeklyFastest100k=false` | Stop sending `mining_records.weekly_fastest_100k`. |
+| `-Dmmm.pushTokens=false` | `/mmm push` refuses to run. |
 
 ## Version coverage
 
-| Feature | Wired in | Not yet wired (own copies of the classes) |
-| --- | --- | --- |
-| anti_cheat, weekly_fastest_100k, Push Token mirror | 1.19.4, 1.21.1, 1.21.4, 1.21.6 (shared `CloudSyncManager` + `MiningStats`) | 1.12.2, 1.17.1, 1.20.1, 1.21, 1.21.11 (own `CloudSyncManager`), 26.1.2, 26.2, 26.3 |
-| `/mmm push` command | 1.19.4, 1.21.1, 1.21.4, 1.21.6, 1.21.11 | others (own `MmmClientCommands`) |
-| `?force=true` on the sync request | 1.19.4, 1.20.1, 1.21.1, 1.21.4, 1.21.6, 1.21.11 | others (own `SyncQueueManager`) |
+| Builds | Status |
+| --- | --- |
+| 1.19.4, 1.21.1, 1.21.4, 1.21.6 (`adapters/shared`) | Fully wired: counters, weekly 100K, Push Token mirror, `/mmm push`, forced queue item |
+| 1.21, 1.21.11 (`adapters/shared/compat/1.21-fabric`) | Fully wired, same as above |
+| 1.20.1 | Shares the queue manager only (forced items work if queued); payload and `/mmm push` not wired |
+| 1.12.2, 1.17.1, 26.1.2, 26.2, 26.3 | Not wired (own copies of the classes) |
 
-The domain logic is in `core` (`SessionAntiCheatCounters`, `WeeklyFastest100kTracker`, `PushTokenState`) and
-`adapters/shared` (`TweakerooFastLeftClick`), so wiring another version means calling the same methods from
-its own `MiningStats`, `CloudSyncManager`, `SyncQueueManager` and `MmmClientCommands`.
-
-1.21.11 tracks counters and runs (shared `MiningStats`) but its own `CloudSyncManager` does not send them yet;
-it also does not mirror the token balance, so `/mmm push` reports "no Push Tokens" there until it does.
+The domain logic is in `core` (`SessionAntiCheatCounters`, `WeeklyFastest100kTracker`, `PushTokenState`,
+`CompetitionSyncSwitches`) and `adapters/shared` (`TweakerooFastLeftClick`), so wiring another version means
+calling the same methods from its own `MiningStats`, break detector, `CloudSyncManager`, `SyncQueueManager`
+and `MmmClientCommands`.

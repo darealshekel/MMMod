@@ -274,7 +274,8 @@
     "com/mmm/ui/SettingsNavigationTest.java": "shared-tests/src/test/java/com/mmm/ui/SettingsNavigationTest.java",
     "com/mmm/ui/ProgressShareDataTest.java": "shared-tests/src/test/java/com/mmm/ui/ProgressShareDataTest.java",
     "com/mmm/ui/BoardAdapterTest.java": "adapters/shared/compat/26.2-fabric/src/test/java/com/mmm/ui/BoardAdapterTest.java",
-    "com/mmm/ui/PreWorldBoardSmoke.java": "adapters/shared/compat/26.2-fabric/src/smoke/java/com/mmm/ui/PreWorldBoardSmoke.java"
+    "com/mmm/ui/PreWorldBoardSmoke.java": "adapters/shared/compat/26.2-fabric/src/smoke/java/com/mmm/ui/PreWorldBoardSmoke.java",
+    "com/mmm/sync/PendingSyncQueueForcePushTest.java": "shared-tests/src/test/java/com/mmm/sync/PendingSyncQueueForcePushTest.java"
   },
   "resources": {
     "assets/mmm/chat-censor-terms.txt": "core/src/main/resources/assets/mmm/chat-censor-terms.txt"

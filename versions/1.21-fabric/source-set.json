@@ -215,7 +215,12 @@
     "com/mmm/platform/ClientTextActions.java": "versions/1.21-fabric/src/main/java/com/mmm/platform/ClientTextActions.java",
     "com/mmm/advancement/AchievementBadgeCatalog.java": "core/src/main/java/com/mmm/advancement/AchievementBadgeCatalog.java",
     "com/mmm/ui/SettingsNavigation.java": "core/src/main/java/com/mmm/ui/SettingsNavigation.java",
-    "com/mmm/ui/ProgressShareData.java": "core/src/main/java/com/mmm/ui/ProgressShareData.java"
+    "com/mmm/ui/ProgressShareData.java": "core/src/main/java/com/mmm/ui/ProgressShareData.java",
+    "com/mmm/tracker/TweakerooFastLeftClick.java": "adapters/shared/src/main/java/com/mmm/tracker/TweakerooFastLeftClick.java",
+    "com/mmm/tracker/SessionAntiCheatCounters.java": "core/src/main/java/com/mmm/tracker/SessionAntiCheatCounters.java",
+    "com/mmm/tracker/WeeklyFastest100kTracker.java": "core/src/main/java/com/mmm/tracker/WeeklyFastest100kTracker.java",
+    "com/mmm/sync/PushTokenState.java": "core/src/main/java/com/mmm/sync/PushTokenState.java",
+    "com/mmm/sync/CompetitionSyncSwitches.java": "core/src/main/java/com/mmm/sync/CompetitionSyncSwitches.java"
   },
   "test": {
     "com/mmm/ui/BoardEditorStyleTest.java": "shared-tests/src/test/java/com/mmm/ui/BoardEditorStyleTest.java",
@@ -303,7 +308,13 @@
     "com/mmm/tracker/PlaytimeStateTest.java": "shared-tests/compat/1.21-fabric/src/test/java/com/mmm/tracker/PlaytimeStateTest.java",
     "com/mmm/advancement/AchievementBadgeCatalogTest.java": "shared-tests/src/test/java/com/mmm/advancement/AchievementBadgeCatalogTest.java",
     "com/mmm/ui/ProgressShareDataTest.java": "shared-tests/src/test/java/com/mmm/ui/ProgressShareDataTest.java",
-    "com/mmm/ui/SettingsNavigationTest.java": "shared-tests/src/test/java/com/mmm/ui/SettingsNavigationTest.java"
+    "com/mmm/ui/SettingsNavigationTest.java": "shared-tests/src/test/java/com/mmm/ui/SettingsNavigationTest.java",
+    "com/mmm/tracker/WeeklyFastest100kTrackerTest.java": "shared-tests/src/test/java/com/mmm/tracker/WeeklyFastest100kTrackerTest.java",
+    "com/mmm/tracker/SessionAntiCheatCountersTest.java": "shared-tests/src/test/java/com/mmm/tracker/SessionAntiCheatCountersTest.java",
+    "com/mmm/tracker/TweakerooFastLeftClickTest.java": "shared-tests/src/test/java/com/mmm/tracker/TweakerooFastLeftClickTest.java",
+    "com/mmm/sync/PushTokenStateTest.java": "shared-tests/src/test/java/com/mmm/sync/PushTokenStateTest.java",
+    "com/mmm/sync/CompetitionSyncSwitchesTest.java": "shared-tests/src/test/java/com/mmm/sync/CompetitionSyncSwitchesTest.java",
+    "com/mmm/sync/PendingSyncQueueForcePushTest.java": "shared-tests/src/test/java/com/mmm/sync/PendingSyncQueueForcePushTest.java"
   },
   "resources": {
     "assets/mmm/chat-censor-terms.txt": "core/src/main/resources/assets/mmm/chat-censor-terms.txt"

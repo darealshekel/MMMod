@@ -50,7 +50,9 @@ public final class MmmBlockBreakDetector
 
         float breakingDelta = state.calcBlockBreakingDelta(client.player, client.world, pos);
         boolean nonInstant = block == net.minecraft.block.Blocks.DEEPSLATE && breakingDelta > 0 && breakingDelta < 1;
-        trackedBlocks.put(pos.toImmutable(), new TrackedBlock(block, state, System.currentTimeMillis(), nonInstant));
+        // Capture the input at the hit: the break is only confirmed a tick or more later, when the key may be released.
+        trackedBlocks.put(pos.toImmutable(), new TrackedBlock(block, state, System.currentTimeMillis(), nonInstant,
+                MiningStats.isAttackKeyHeld(), com.mmm.tracker.TweakerooFastLeftClick.isActive()));
     }
 
     public static void onClientTick(MinecraftClient client)
@@ -75,7 +77,8 @@ public final class MmmBlockBreakDetector
 
             if (client.world.getBlockState(pos).isAir())
             {
-                MiningStats.recordBlockMined(tracked.block(), pos, tracked.state(), tracked.nonInstant());
+                MiningStats.recordBlockMined(tracked.block(), pos, tracked.state(), tracked.nonInstant(),
+                        tracked.attackKeyHeld(), tracked.fastLeftClickActive());
                 iterator.remove();
             }
         }
@@ -97,5 +100,6 @@ public final class MmmBlockBreakDetector
         return gameMode == GameMode.SURVIVAL && client.player.isCreative() == false && client.player.isSpectator() == false;
     }
 
-    private record TrackedBlock(Block block, BlockState state, long createdAtMs, boolean nonInstant) {}
+    private record TrackedBlock(Block block, BlockState state, long createdAtMs, boolean nonInstant,
+            boolean attackKeyHeld, boolean fastLeftClickActive) {}
 }

@@ -176,6 +176,17 @@ public final class MiningStats
 
     public static void recordBlockMined(Block block, BlockPos pos, BlockState previousState, boolean nonInstant)
     {
+        // Callers without a recorded attack sample the input now; the break detector passes what it saw at the hit.
+        recordBlockMined(block, pos, previousState, nonInstant, isAttackKeyHeld(), TweakerooFastLeftClick.isActive());
+    }
+
+    /**
+     * @param attackKeyHeld       whether the attack key was held when the block was hit (not when the break was confirmed)
+     * @param fastLeftClickActive whether Tweakeroo's Fast Left Click was on when the block was hit
+     */
+    public static void recordBlockMined(Block block, BlockPos pos, BlockState previousState, boolean nonInstant,
+            boolean attackKeyHeld, boolean fastLeftClickActive)
+    {
         MinecraftClient miningClient = MinecraftClient.getInstance();
         if (miningClient == null || miningClient.player == null || miningClient.player.isCreative() || miningClient.player.isSpectator()) return;
         long now = System.currentTimeMillis();
@@ -250,7 +261,7 @@ public final class MiningStats
             currentSession.recordMineEvent(getActiveElapsedMs(now));
             currentSession.captureBestHourBlocks(MmmTimerState.getBestHourBlocks());
             recordFastest100kIfReached(now);
-            SESSION_ANTI_CHEAT.recordBreak(isAttackKeyHeld(), TweakerooFastLeftClick.isActive());
+            SESSION_ANTI_CHEAT.recordBreak(attackKeyHeld, fastLeftClickActive);
             WEEKLY_FASTEST_100K.recordBlock(now, pausedAccumulatedMs);
 
             if (lastMineMs == 0L || now - lastMineMs > STREAK_GAP_MS)
@@ -860,7 +871,7 @@ public final class MiningStats
         return WEEKLY_FASTEST_100K.toJson(now);
     }
 
-    private static boolean isAttackKeyHeld()
+    public static boolean isAttackKeyHeld()
     {
         MinecraftClient client = MinecraftClient.getInstance();
         return client != null && client.options != null && client.options.attackKey.isPressed();

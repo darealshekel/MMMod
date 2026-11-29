@@ -11380,10 +11380,11 @@
     "users": [
       "1.19.4-fabric",
       "1.20.1-fabric",
+      "1.21-fabric",
       "1.21.1-fabric",
+      "1.21.11-fabric",
       "1.21.4-fabric",
-      "1.21.6-fabric",
-      "1.21.11-fabric"
+      "1.21.6-fabric"
     ],
     "portable": false
   },
@@ -11394,10 +11395,11 @@
     "users": [
       "1.19.4-fabric",
       "1.20.1-fabric",
+      "1.21-fabric",
       "1.21.1-fabric",
+      "1.21.11-fabric",
       "1.21.4-fabric",
-      "1.21.6-fabric",
-      "1.21.11-fabric"
+      "1.21.6-fabric"
     ],
     "portable": true
   },
@@ -11408,10 +11410,11 @@
     "users": [
       "1.19.4-fabric",
       "1.20.1-fabric",
+      "1.21-fabric",
       "1.21.1-fabric",
+      "1.21.11-fabric",
       "1.21.4-fabric",
-      "1.21.6-fabric",
-      "1.21.11-fabric"
+      "1.21.6-fabric"
     ],
     "portable": true
   },
@@ -11422,10 +11425,11 @@
     "users": [
       "1.19.4-fabric",
       "1.20.1-fabric",
+      "1.21-fabric",
       "1.21.1-fabric",
+      "1.21.11-fabric",
       "1.21.4-fabric",
-      "1.21.6-fabric",
-      "1.21.11-fabric"
+      "1.21.6-fabric"
     ],
     "portable": true
   },
@@ -11436,10 +11440,11 @@
     "users": [
       "1.19.4-fabric",
       "1.20.1-fabric",
+      "1.21-fabric",
       "1.21.1-fabric",
+      "1.21.11-fabric",
       "1.21.4-fabric",
-      "1.21.6-fabric",
-      "1.21.11-fabric"
+      "1.21.6-fabric"
     ],
     "portable": true
   },
@@ -11450,10 +11455,11 @@
     "users": [
       "1.19.4-fabric",
       "1.20.1-fabric",
+      "1.21-fabric",
       "1.21.1-fabric",
+      "1.21.11-fabric",
       "1.21.4-fabric",
-      "1.21.6-fabric",
-      "1.21.11-fabric"
+      "1.21.6-fabric"
     ],
     "portable": true
   },
@@ -11464,10 +11470,11 @@
     "users": [
       "1.19.4-fabric",
       "1.20.1-fabric",
+      "1.21-fabric",
       "1.21.1-fabric",
+      "1.21.11-fabric",
       "1.21.4-fabric",
-      "1.21.6-fabric",
-      "1.21.11-fabric"
+      "1.21.6-fabric"
     ],
     "portable": true
   },
@@ -11478,11 +11485,58 @@
     "users": [
       "1.19.4-fabric",
       "1.20.1-fabric",
+      "1.21-fabric",
       "1.21.1-fabric",
+      "1.21.11-fabric",
       "1.21.4-fabric",
-      "1.21.6-fabric",
-      "1.21.11-fabric"
+      "1.21.6-fabric"
     ],
     "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/sync/CompetitionSyncSwitches.java",
+    "target": "core/src/main/java/com/mmm/sync/CompetitionSyncSwitches.java",
+    "users": [
+      "1.19.4-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/sync/CompetitionSyncSwitchesTest.java",
+    "target": "shared-tests/src/test/java/com/mmm/sync/CompetitionSyncSwitchesTest.java",
+    "users": [
+      "1.19.4-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/sync/PendingSyncQueueForcePushTest.java",
+    "target": "shared-tests/src/test/java/com/mmm/sync/PendingSyncQueueForcePushTest.java",
+    "users": [
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric"
+    ],
+    "portable": true
   }
 ]

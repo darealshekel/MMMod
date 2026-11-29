@@ -245,15 +245,25 @@ public final class MmmClientCommands
     /** /mmm push: spends one Push Token on an immediate website sync past the daily limit. */
     private static int usePushToken(CommandContext<FabricClientCommandSource> context)
     {
+        if (com.mmm.sync.CompetitionSyncSwitches.pushTokensEnabled() == false)
+        {
+            feedback(context, Formatting.RED, "Push Tokens are turned off in this build.");
+            return 0;
+        }
         long now = System.currentTimeMillis();
         com.mmm.sync.PushTokenState tokens = com.mmm.sync.PushTokenState.get();
         String blocked = tokens.blockedReason(now);
-        if (blocked != null || tokens.arm(now) == false)
+        if (blocked != null || tokens.beginPush(now) == false)
         {
             feedback(context, Formatting.RED, blocked != null ? blocked : "A Push Token cannot be used right now.");
             return 0;
         }
-        com.mmm.sync.CloudSyncManager.forcePushSync("push token");
+        if (com.mmm.sync.CloudSyncManager.forcePushSync("push token") == false)
+        {
+            tokens.cancelPush();
+            feedback(context, Formatting.RED, "Website sync is not available right now. Link MMM and join a world first.");
+            return 0;
+        }
         feedback(context, Formatting.GREEN, "Pushing your stats now. The token is only spent if today's sync was already used.");
         return 1;
     }

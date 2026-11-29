@@ -252,7 +252,8 @@
     "com/mmm/tracker/WeeklyFastest100kTrackerTest.java": "shared-tests/src/test/java/com/mmm/tracker/WeeklyFastest100kTrackerTest.java",
     "com/mmm/tracker/SessionAntiCheatCountersTest.java": "shared-tests/src/test/java/com/mmm/tracker/SessionAntiCheatCountersTest.java",
     "com/mmm/sync/PushTokenStateTest.java": "shared-tests/src/test/java/com/mmm/sync/PushTokenStateTest.java",
-    "com/mmm/tracker/TweakerooFastLeftClickTest.java": "shared-tests/src/test/java/com/mmm/tracker/TweakerooFastLeftClickTest.java"
+    "com/mmm/tracker/TweakerooFastLeftClickTest.java": "shared-tests/src/test/java/com/mmm/tracker/TweakerooFastLeftClickTest.java",
+    "com/mmm/sync/PendingSyncQueueForcePushTest.java": "shared-tests/src/test/java/com/mmm/sync/PendingSyncQueueForcePushTest.java"
   },
   "resources": {
     "assets/mmm/chat-censor-terms.txt": "core/src/main/resources/assets/mmm/chat-censor-terms.txt"
