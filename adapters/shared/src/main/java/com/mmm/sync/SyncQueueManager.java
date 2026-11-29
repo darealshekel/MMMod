@@ -200,6 +200,11 @@ public final class SyncQueueManager
             }
 
             String endpoint = resolveEndpoint(item.type);
+            if (item.type == SyncItemType.CLOUD_LIVE_STATE || item.type == SyncItemType.CLOUD_FINISHED_SESSION)
+            {
+                // A Push Token (/mmm push) sends this sync with force=true; the website decides whether to spend it.
+                endpoint = PushTokenState.get().endpointFor(endpoint);
+            }
             if (endpoint == null || endpoint.isBlank())
             {
                 MMM.LOGGER.warn("{} send-skipped-no-endpoint id={} type={}", LOG_PREFIX, item.id, item.type);

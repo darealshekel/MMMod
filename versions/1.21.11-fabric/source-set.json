@@ -220,7 +220,11 @@
     "com/mmm/hud/ActiveDiggersHudRenderer.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/hud/ActiveDiggersHudRenderer.java",
     "com/mmm/hud/PlaytimeHudRenderer.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/hud/PlaytimeHudRenderer.java",
     "com/mmm/ui/CollectionBoardArt.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/ui/CollectionBoardArt.java",
-    "com/mmm/ui/CollectionBoardState.java": "core/src/main/java/com/mmm/ui/CollectionBoardState.java"
+    "com/mmm/ui/CollectionBoardState.java": "core/src/main/java/com/mmm/ui/CollectionBoardState.java",
+    "com/mmm/tracker/TweakerooFastLeftClick.java": "adapters/shared/src/main/java/com/mmm/tracker/TweakerooFastLeftClick.java",
+    "com/mmm/tracker/SessionAntiCheatCounters.java": "core/src/main/java/com/mmm/tracker/SessionAntiCheatCounters.java",
+    "com/mmm/tracker/WeeklyFastest100kTracker.java": "core/src/main/java/com/mmm/tracker/WeeklyFastest100kTracker.java",
+    "com/mmm/sync/PushTokenState.java": "core/src/main/java/com/mmm/sync/PushTokenState.java"
   },
   "test": {
     "com/mmm/advancement/MmmAdvancementDefinitionTest.java": "shared-tests/src/test/java/com/mmm/advancement/MmmAdvancementDefinitionTest.java",
@@ -308,7 +312,11 @@
     "com/mmm/ui/MmmSettingsNavigationTest.java": "shared-tests/compat/1.21-fabric/src/test/java/com/mmm/ui/MmmSettingsNavigationTest.java",
     "com/mmm/ui/CollectionBoardStateTest.java": "shared-tests/src/test/java/com/mmm/ui/CollectionBoardStateTest.java",
     "com/mmm/ui/ProgressShareDataTest.java": "shared-tests/src/test/java/com/mmm/ui/ProgressShareDataTest.java",
-    "com/mmm/ui/SettingsNavigationTest.java": "shared-tests/src/test/java/com/mmm/ui/SettingsNavigationTest.java"
+    "com/mmm/ui/SettingsNavigationTest.java": "shared-tests/src/test/java/com/mmm/ui/SettingsNavigationTest.java",
+    "com/mmm/tracker/WeeklyFastest100kTrackerTest.java": "shared-tests/src/test/java/com/mmm/tracker/WeeklyFastest100kTrackerTest.java",
+    "com/mmm/tracker/SessionAntiCheatCountersTest.java": "shared-tests/src/test/java/com/mmm/tracker/SessionAntiCheatCountersTest.java",
+    "com/mmm/sync/PushTokenStateTest.java": "shared-tests/src/test/java/com/mmm/sync/PushTokenStateTest.java",
+    "com/mmm/tracker/TweakerooFastLeftClickTest.java": "shared-tests/src/test/java/com/mmm/tracker/TweakerooFastLeftClickTest.java"
   },
   "resources": {
     "assets/mmm/chat-censor-terms.txt": "core/src/main/resources/assets/mmm/chat-censor-terms.txt"

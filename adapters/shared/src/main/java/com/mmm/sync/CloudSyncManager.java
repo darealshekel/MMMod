@@ -152,6 +152,24 @@ public final class CloudSyncManager
         SyncQueueManager.forceFlush(reason == null || reason.isBlank() ? "manual sync" : reason);
     }
 
+    /**
+     * Push Token: queues one full source sync right now, even if the client's daily cadence is not due.
+     * The regular cadence timer is left untouched; the website enforces the real daily limit and decides
+     * whether the token is spent.
+     */
+    public static void forcePushSync(String reason)
+    {
+        if (canSync() == false || hasLiveContext() == false)
+        {
+            PushTokenState.get().disarm();
+            return;
+        }
+        refreshLeaderboardSnapshot(MinecraftClient.getInstance(), System.currentTimeMillis(), true);
+        SessionData liveSession = MiningStats.isSessionActive() ? MiningStats.getCurrentSession() : null;
+        queueLivePayload(buildPayload(liveSession, liveSession == null ? null : getCurrentSessionStatus()), true);
+        SyncQueueManager.forceFlush(reason == null || reason.isBlank() ? "push token" : reason);
+    }
+
     public static void syncFinishedSession(SessionData session)
     {
         if (canSync() == false || SessionHistory.isQualifyingSession(session) == false)
@@ -275,6 +293,8 @@ public final class CloudSyncManager
         syncStatusDetail = sourceSyncResponseDetail(responseBody, skippedByCadence, sourceSyncAccepted,
                 type == SyncItemType.CLOUD_FINISHED_SESSION);
         touchHealthy();
+        // Mirror the Push Token balance and settle any forced push the website answered.
+        PushTokenState.get().applySyncResponse(responseBody);
         if (skippedByCadence == false)
         {
             markSyncedSessions(payload, responseBody);
@@ -1461,6 +1481,11 @@ public final class CloudSyncManager
         records.addProperty("fastest_100k_seconds", MiningStats.getFastest100kSeconds());
         records.addProperty("fastest_100k_started_at", Configs.fastest100kStartedAtMs > 0L ? toIso(Configs.fastest100kStartedAtMs) : null);
         records.addProperty("fastest_100k_finished_at", Configs.fastest100kFinishedAtMs > 0L ? toIso(Configs.fastest100kFinishedAtMs) : null);
+        JsonObject weeklyFastest = MiningStats.getWeeklyFastest100kJson(System.currentTimeMillis());
+        if (weeklyFastest != null)
+        {
+            records.add("weekly_fastest_100k", weeklyFastest);
+        }
         return records;
     }
 
@@ -1841,6 +1866,11 @@ public final class CloudSyncManager
         sessionObject.addProperty("status", status);
         sessionObject.add("block_breakdown", buildBreakdown(sanitizedBreakdown));
         sessionObject.add("rate_points", buildRatePoints(session.miningRateBuckets));
+        JsonObject antiCheat = MiningStats.getSessionAntiCheatJson(session);
+        if (antiCheat != null)
+        {
+            sessionObject.add("anti_cheat", antiCheat);
+        }
         return sessionObject;
     }
 

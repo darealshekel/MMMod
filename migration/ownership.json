@@ -11372,5 +11372,117 @@
       "26.3-fabric"
     ],
     "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/tracker/TweakerooFastLeftClick.java",
+    "target": "adapters/shared/src/main/java/com/mmm/tracker/TweakerooFastLeftClick.java",
+    "users": [
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.11-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/tracker/SessionAntiCheatCounters.java",
+    "target": "core/src/main/java/com/mmm/tracker/SessionAntiCheatCounters.java",
+    "users": [
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.11-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/tracker/WeeklyFastest100kTracker.java",
+    "target": "core/src/main/java/com/mmm/tracker/WeeklyFastest100kTracker.java",
+    "users": [
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.11-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/sync/PushTokenState.java",
+    "target": "core/src/main/java/com/mmm/sync/PushTokenState.java",
+    "users": [
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.11-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/tracker/WeeklyFastest100kTrackerTest.java",
+    "target": "shared-tests/src/test/java/com/mmm/tracker/WeeklyFastest100kTrackerTest.java",
+    "users": [
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.11-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/tracker/SessionAntiCheatCountersTest.java",
+    "target": "shared-tests/src/test/java/com/mmm/tracker/SessionAntiCheatCountersTest.java",
+    "users": [
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.11-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/sync/PushTokenStateTest.java",
+    "target": "shared-tests/src/test/java/com/mmm/sync/PushTokenStateTest.java",
+    "users": [
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.11-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/tracker/TweakerooFastLeftClickTest.java",
+    "target": "shared-tests/src/test/java/com/mmm/tracker/TweakerooFastLeftClickTest.java",
+    "users": [
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.11-fabric"
+    ],
+    "portable": false
   }
 ]

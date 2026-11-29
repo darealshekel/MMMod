@@ -42,6 +42,7 @@ public final class MmmClientCommands
                         return 1;
                     }))
                     .then(buildChatCommand())
+                    .then(ClientCommandManager.literal("push").executes(MmmClientCommands::usePushToken))
                     .then(buildScoreboardCommand()));
             dispatcher.register(ClientCommandManager.literal("sbhelper")
                     .then(ClientCommandManager.literal("maxDisplayCount")
@@ -239,6 +240,22 @@ public final class MmmClientCommands
             feedback(context, Formatting.RED, "Use 1h through 24h, or a duration like 30m / 90s. Max is 24h.");
             return 0;
         }
+    }
+
+    /** /mmm push: spends one Push Token on an immediate website sync past the daily limit. */
+    private static int usePushToken(CommandContext<FabricClientCommandSource> context)
+    {
+        long now = System.currentTimeMillis();
+        com.mmm.sync.PushTokenState tokens = com.mmm.sync.PushTokenState.get();
+        String blocked = tokens.blockedReason(now);
+        if (blocked != null || tokens.arm(now) == false)
+        {
+            feedback(context, Formatting.RED, blocked != null ? blocked : "A Push Token cannot be used right now.");
+            return 0;
+        }
+        com.mmm.sync.CloudSyncManager.forcePushSync("push token");
+        feedback(context, Formatting.GREEN, "Pushing your stats now. The token is only spent if today's sync was already used.");
+        return 1;
     }
 
     private static void feedback(CommandContext<FabricClientCommandSource> context, Formatting color, String message)

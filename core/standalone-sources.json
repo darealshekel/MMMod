@@ -73,7 +73,10 @@
     "core/src/main/java/com/mmm/hud/MinedBlockOverlayState.java",
     "core/src/main/java/com/mmm/ui/SettingsNavigation.java",
     "core/src/main/java/com/mmm/ui/ProgressShareData.java",
-    "core/src/main/java/com/mmm/ui/CollectionBoardState.java"
+    "core/src/main/java/com/mmm/ui/CollectionBoardState.java",
+    "core/src/main/java/com/mmm/tracker/SessionAntiCheatCounters.java",
+    "core/src/main/java/com/mmm/tracker/WeeklyFastest100kTracker.java",
+    "core/src/main/java/com/mmm/sync/PushTokenState.java"
   ],
   "test": [
     "shared-tests/src/test/java/com/mmm/advancement/MmmAdvancementDefinitionTest.java",
@@ -115,6 +118,9 @@
     "shared-tests/src/test/java/com/mmm/ui/BoardEditorStyleTest.java",
     "shared-tests/src/test/java/com/mmm/ui/CollectionBoardStateTest.java",
     "shared-tests/src/test/java/com/mmm/ui/ProgressShareDataTest.java",
-    "shared-tests/src/test/java/com/mmm/ui/SettingsNavigationTest.java"
+    "shared-tests/src/test/java/com/mmm/ui/SettingsNavigationTest.java",
+    "shared-tests/src/test/java/com/mmm/tracker/WeeklyFastest100kTrackerTest.java",
+    "shared-tests/src/test/java/com/mmm/tracker/SessionAntiCheatCountersTest.java",
+    "shared-tests/src/test/java/com/mmm/sync/PushTokenStateTest.java"
   ]
 }
