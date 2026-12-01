@@ -1,5 +1,14 @@
 {
   "main": {
+    "com/mmm/timer/ConfirmedBreaks.java": "core/src/main/java/com/mmm/timer/ConfirmedBreaks.java",
+    "com/mmm/mixin/ClientWorldMixin.java": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/mixin/ClientWorldMixin.java",
+    "com/mmm/tracker/FastLeftClickHeldItem.java": "versions/26.1.2-fabric/src/main/java/com/mmm/tracker/FastLeftClickHeldItem.java",
+    "com/mmm/tracker/MalilibToolPredicate.java": "adapters/shared/src/main/java/com/mmm/tracker/MalilibToolPredicate.java",
+    "com/mmm/sync/ExcludedMiningEvidence.java": "core/src/main/java/com/mmm/sync/ExcludedMiningEvidence.java",
+    "com/mmm/sync/ExcludedMiningOffsets.java": "core/src/main/java/com/mmm/sync/ExcludedMiningOffsets.java",
+    "com/mmm/tracker/FastLeftClickPolicy.java": "core/src/main/java/com/mmm/tracker/FastLeftClickPolicy.java",
+    "com/mmm/tracker/FastLeftClickGuard.java": "adapters/shared/src/main/java/com/mmm/tracker/FastLeftClickGuard.java",
+    "com/mmm/tracker/TweakerooFastLeftClick.java": "adapters/shared/src/main/java/com/mmm/tracker/TweakerooFastLeftClick.java",
     "com/mmm/config/Callbacks.java": "versions/26.1.2-fabric/src/main/java/com/mmm/config/Callbacks.java",
     "com/mmm/config/Configs.java": "versions/26.1.2-fabric/src/main/java/com/mmm/config/Configs.java",
     "com/mmm/config/FeatureToggle.java": "core/src/main/java/com/mmm/config/FeatureToggle.java",
@@ -78,7 +87,7 @@
     "com/mmm/storage/AtomicJsonStorage.java": "core/src/main/java/com/mmm/storage/AtomicJsonStorage.java",
     "com/mmm/storage/AtomicTextStorage.java": "core/src/main/java/com/mmm/storage/AtomicTextStorage.java",
     "com/mmm/storage/MiningCalendarStore.java": "versions/26.1.2-fabric/src/main/java/com/mmm/storage/MiningCalendarStore.java",
-    "com/mmm/storage/SessionData.java": "core/compat/1.17.1-fabric/src/main/java/com/mmm/storage/SessionData.java",
+    "com/mmm/storage/SessionData.java": "versions/26.1.2-fabric/src/main/java/com/mmm/storage/SessionData.java",
     "com/mmm/storage/SessionHistory.java": "core/compat/1.17.1-fabric/src/main/java/com/mmm/storage/SessionHistory.java",
     "com/mmm/storage/SharedStoragePaths.java": "adapters/shared/compat/1.17.1-fabric/src/main/java/com/mmm/storage/SharedStoragePaths.java",
     "com/mmm/storage/WorldIdentity.java": "core/src/main/java/com/mmm/storage/WorldIdentity.java",
@@ -182,6 +191,12 @@
     "com/mmm/ui/BoardMenuChrome.java": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/BoardMenuChrome.java"
   },
   "test": {
+    "com/mmm/storage/SessionProvenanceTest.java": "versions/26.1.2-fabric/src/test/java/com/mmm/storage/SessionProvenanceTest.java",
+    "com/mmm/sync/SessionVersionPayloadTest.java": "versions/26.1.2-fabric/src/test/java/com/mmm/sync/SessionVersionPayloadTest.java",
+    "com/mmm/timer/ConfirmedBreaksTest.java": "shared-tests/src/test/java/com/mmm/timer/ConfirmedBreaksTest.java",
+    "com/mmm/sync/ExcludedMiningEvidenceTest.java": "shared-tests/src/test/java/com/mmm/sync/ExcludedMiningEvidenceTest.java",
+    "com/mmm/tracker/FastLeftClickPolicyTest.java": "shared-tests/src/test/java/com/mmm/tracker/FastLeftClickPolicyTest.java",
+    "com/mmm/tracker/TweakerooFastLeftClickTest.java": "shared-tests/src/test/java/com/mmm/tracker/TweakerooFastLeftClickTest.java",
     "com/mmm/config/MmmConfigMalformedTest.java": "shared-tests/src/test/java/com/mmm/config/MmmConfigMalformedTest.java",
     "com/mmm/config/MmmConfigMergeTest.java": "shared-tests/src/test/java/com/mmm/config/MmmConfigMergeTest.java",
     "com/mmm/config/MmmConfigMigrationTest.java": "shared-tests/src/test/java/com/mmm/config/MmmConfigMigrationTest.java",

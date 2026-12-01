@@ -58,6 +58,39 @@ class PendingSyncQueueForcePushTest
     }
 
     @Test
+    void replayOfOfflinePushUsesCapturedEligibleTotalNotLaterOffsets()
+    {
+        Path queueFile = tempDir.resolve("offline.json");
+        Path offsetFile = tempDir.resolve("excluded.properties");
+        ExcludedMiningOffsets offsets = new ExcludedMiningOffsets(offsetFile);
+        offsets.record("player", "world", "stone");
+        JsonObject payload = com.google.gson.JsonParser.parseString(
+                "{\"minecraft_uuid\":\"player\",\"username\":\"Alice\",\"current_world_totals\":{\"total_blocks\":11}}")
+                .getAsJsonObject();
+        ExcludedMiningEvidence.preparePayload(payload, offsets, "world", 11L);
+        PendingSyncQueue offline = new PendingSyncQueue(queueFile,
+                item -> SyncSendResult.retry(-1, "offline", ""), new PendingSyncQueue.Listener() {});
+        offline.initialize();
+        offline.enqueue(SyncItemType.CLOUD_LIVE_STATE, "live", payload, true, "push token", true);
+        offline.requestFlush("offline");
+        offline.shutdown();
+
+        offsets.record("player", "world", "stone");
+        offsets.flush();
+        assertEquals(9L, new ExcludedMiningOffsets(offsetFile).adjustTotal("player", "world", 11L));
+        java.util.concurrent.atomic.AtomicReference<QueuedSyncItem> sent = new java.util.concurrent.atomic.AtomicReference<>();
+        PendingSyncQueue restarted = new PendingSyncQueue(queueFile, item -> {
+            sent.set(item);
+            return SyncSendResult.success(200, "{}");
+        }, new PendingSyncQueue.Listener() {});
+        restarted.initialize();
+        restarted.forceFlush("manual retry");
+        restarted.shutdown();
+        assertTrue(sent.get().forcePush);
+        assertEquals(10L, sent.get().payload.getAsJsonObject("current_world_totals").get("total_blocks").getAsLong());
+    }
+
+    @Test
     void theForceSurvivesARestart()
     {
         PendingSyncQueue first = newQueue("restart.json");

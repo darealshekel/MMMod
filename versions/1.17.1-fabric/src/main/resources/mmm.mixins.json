@@ -5,6 +5,7 @@
   "client": [
     "HandledScreenAccessor",
     "ClientPlayNetworkHandlerMixin",
+    "ClientWorldMixin",
     "ClientPlayerInteractionManagerAccessor",
     "ClientPlayerInteractionManagerMixin",
     "ChatHudMixin",

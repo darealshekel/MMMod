@@ -55,6 +55,12 @@ public final class ServerPlayerBlockBreakdownScanner
             }
         }
 
+        byPlayer.forEach((name, blocks) -> {
+            if (client.player != null && name.equalsIgnoreCase(client.player.getGameProfile().getName()))
+                blocks.replaceAll((id, raw) -> com.mmm.tracker.MiningStats.adjustRawBlock("scoreboard", id, raw));
+            blocks.values().removeIf(count -> count == 0L);
+        });
+        byPlayer.values().removeIf(Map::isEmpty);
         if (byPlayer.isEmpty())
         {
             return null;

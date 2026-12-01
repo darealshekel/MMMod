@@ -21,6 +21,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ClientPlayerInteractionManager.class)
 public class ClientPlayerInteractionManagerMixin
 {
+    @Inject(method = "breakBlock(Lnet/minecraft/util/math/BlockPos;)Z", at = @At("RETURN"))
+    private void mmm$confirmLocalExclusion(BlockPos pos, CallbackInfoReturnable<Boolean> cir)
+    {
+        MmmBlockBreakDetector.localBreakCompleted(pos, cir.getReturnValueZ());
+    }
+
     @Unique private Box mmm$indicatorBounds;
     @Unique private ClientWorld mmm$indicatorWorld;
 

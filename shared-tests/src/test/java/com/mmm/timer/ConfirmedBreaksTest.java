@@ -4,6 +4,32 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ConfirmedBreaksTest {
+    @Test void checkingForExclusionsDoesNotRescanOrdinaryBreaks() {
+        int[] checks = {0};
+        var breaks = new ConfirmedBreaks<Integer, Boolean>(v -> { checks[0]++; return v; });
+        Object world = new Object();
+        for (int i = 0; i < 2048; i++) breaks.completed(world, i, i == 0, i);
+        for (int i = 0; i < 1000; i++) {
+            breaks.expire(world, 3000);
+            assertTrue(breaks.hasTracked());
+        }
+        assertEquals(2048, checks[0]);
+        breaks.completed(world, 2048, false, 3001);
+        assertFalse(breaks.hasTracked()); // capacity eviction
+        breaks.completed(world, 10, true, 3002);
+        breaks.completed(world, 10, false, 3003);
+        assertFalse(breaks.hasTracked()); // replacement
+        breaks.completed(world, 11, true, 3004);
+        breaks.confirm(world, 11, false, 3005);
+        assertFalse(breaks.hasTracked()); // rejection
+        breaks.completed(world, 12, true, 3006);
+        breaks.expire(world, 33007);
+        assertFalse(breaks.hasTracked());
+        breaks.completed(world, 13, true, 34000);
+        breaks.expire(new Object(), 34001);
+        assertFalse(breaks.hasTracked());
+    }
+
     @Test void onlyCompletedLocalBreaksCanBeConfirmedAndOnlyOnce() {
         var breaks = new ConfirmedBreaks<Integer, String>();
         Object world = new Object();

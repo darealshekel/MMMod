@@ -1,5 +1,12 @@
 {
   "main": {
+    "com/mmm/timer/ConfirmedBreaks.java": "core/src/main/java/com/mmm/timer/ConfirmedBreaks.java",
+    "com/mmm/mixin/ClientWorldMixin.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/mixin/ClientWorldMixin.java",
+    "com/mmm/tracker/FastLeftClickHeldItem.java": "adapters/shared/src/main/java/com/mmm/tracker/FastLeftClickHeldItem.java",
+    "com/mmm/sync/ExcludedMiningEvidence.java": "core/src/main/java/com/mmm/sync/ExcludedMiningEvidence.java",
+    "com/mmm/sync/ExcludedMiningOffsets.java": "core/src/main/java/com/mmm/sync/ExcludedMiningOffsets.java",
+    "com/mmm/tracker/FastLeftClickPolicy.java": "core/src/main/java/com/mmm/tracker/FastLeftClickPolicy.java",
+    "com/mmm/tracker/FastLeftClickGuard.java": "adapters/shared/src/main/java/com/mmm/tracker/FastLeftClickGuard.java",
     "com/mmm/advancement/MmmAdvancementDefinition.java": "core/src/main/java/com/mmm/advancement/MmmAdvancementDefinition.java",
     "com/mmm/advancement/MmmAdvancementManager.java": "adapters/shared/src/main/java/com/mmm/advancement/MmmAdvancementManager.java",
     "com/mmm/advancement/MmmAdvancementSnapshot.java": "core/src/main/java/com/mmm/advancement/MmmAdvancementSnapshot.java",
@@ -90,7 +97,7 @@
     "com/mmm/storage/AtomicJsonStorage.java": "core/src/main/java/com/mmm/storage/AtomicJsonStorage.java",
     "com/mmm/storage/AtomicTextStorage.java": "core/src/main/java/com/mmm/storage/AtomicTextStorage.java",
     "com/mmm/storage/MiningCalendarStore.java": "adapters/shared/src/main/java/com/mmm/storage/MiningCalendarStore.java",
-    "com/mmm/storage/SessionData.java": "core/compat/1.20.1-fabric/src/main/java/com/mmm/storage/SessionData.java",
+    "com/mmm/storage/SessionData.java": "versions/1.20.1-fabric/src/main/java/com/mmm/storage/SessionData.java",
     "com/mmm/storage/SessionHistory.java": "core/compat/1.20.1-fabric/src/main/java/com/mmm/storage/SessionHistory.java",
     "com/mmm/storage/SharedStoragePaths.java": "adapters/shared/src/main/java/com/mmm/storage/SharedStoragePaths.java",
     "com/mmm/storage/WorldIdentity.java": "core/src/main/java/com/mmm/storage/WorldIdentity.java",
@@ -194,6 +201,11 @@
     "com/mmm/sync/PushTokenState.java": "core/src/main/java/com/mmm/sync/PushTokenState.java"
   },
   "test": {
+    "com/mmm/storage/SessionProvenanceTest.java": "versions/1.20.1-fabric/src/test/java/com/mmm/storage/SessionProvenanceTest.java",
+    "com/mmm/sync/SessionVersionPayloadTest.java": "versions/1.20.1-fabric/src/test/java/com/mmm/sync/SessionVersionPayloadTest.java",
+    "com/mmm/timer/ConfirmedBreaksTest.java": "shared-tests/src/test/java/com/mmm/timer/ConfirmedBreaksTest.java",
+    "com/mmm/sync/ExcludedMiningEvidenceTest.java": "shared-tests/src/test/java/com/mmm/sync/ExcludedMiningEvidenceTest.java",
+    "com/mmm/tracker/FastLeftClickPolicyTest.java": "shared-tests/src/test/java/com/mmm/tracker/FastLeftClickPolicyTest.java",
     "com/mmm/advancement/MmmAdvancementDefinitionTest.java": "shared-tests/src/test/java/com/mmm/advancement/MmmAdvancementDefinitionTest.java",
     "com/mmm/config/MmmConfigMalformedTest.java": "shared-tests/src/test/java/com/mmm/config/MmmConfigMalformedTest.java",
     "com/mmm/config/MmmConfigMergeTest.java": "shared-tests/src/test/java/com/mmm/config/MmmConfigMergeTest.java",

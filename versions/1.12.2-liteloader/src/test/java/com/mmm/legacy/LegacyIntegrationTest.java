@@ -6,6 +6,9 @@ import com.mmm.storage.AsyncPersistence;
 import com.mmm.storage.SessionData;
 import com.mmm.storage.SessionHistory;
 import com.mmm.timer.MmmTimerState;
+import com.mmm.timer.MmmBlockBreakDetector;
+import com.mmm.sync.SourceLeaderboardEntry;
+import com.mmm.sync.SourceLeaderboardSnapshot;
 import com.mmm.tracker.MiningStats;
 import java.time.Duration;
 import java.lang.reflect.Field;
@@ -22,10 +25,35 @@ class LegacyIntegrationTest {
     private static final class HeadlessPlayer extends net.minecraft.client.entity.living.player.LocalClientPlayerEntity {
         private boolean creative;
         private boolean spectator;
+        private java.util.UUID uuid;
+        private net.minecraft.item.ItemStack hand;
+        private net.minecraft.stat.PlayerStats stats;
         private HeadlessPlayer() { super(null, null, null, null, null); }
         @Override public boolean isCreative() { return creative; }
         @Override public boolean isSpectator() { return spectator; }
-        @Override public String getUuidString() { return "11111111-1111-4111-8111-111111111111"; }
+        @Override public String getUuidString() { return uuid.toString(); }
+        @Override public com.mojang.authlib.GameProfile getGameProfile() {
+            return new com.mojang.authlib.GameProfile(uuid, "LocalMiner");
+        }
+        @Override public net.minecraft.item.ItemStack getItemInMainHand() { return hand; }
+        @Override public net.minecraft.stat.PlayerStats getStats() { return stats; }
+    }
+
+    private static final class HeadlessWorld extends net.minecraft.client.world.ClientWorld {
+        private HeadlessWorld() { super(null, null, 0, null, null); }
+        @Override public net.minecraft.block.state.BlockState getBlockState(net.minecraft.util.math.BlockPos pos) {
+            return Blocks.OBSIDIAN.defaultState();
+        }
+    }
+
+    public static final class TestFlags {
+        public static final TestFlags TWEAK_FAST_LEFT_CLICK = new TestFlags();
+        boolean enabled;
+        public boolean getBooleanValue() { return enabled; }
+    }
+
+    public static final class ToolOption {
+        public static final TestFlags FAST_LEFT_CLICK_ALLOW_TOOLS = new TestFlags();
     }
 
     private static sun.misc.Unsafe allocator() throws Exception {
@@ -58,7 +86,10 @@ class LegacyIntegrationTest {
         Field thread = net.minecraft.client.Minecraft.class.getDeclaredField("thread");
         thread.setAccessible(true);
         thread.set(client, Thread.currentThread());
-        client.player = (HeadlessPlayer) allocator().allocateInstance(HeadlessPlayer.class);
+        HeadlessPlayer player = (HeadlessPlayer) allocator().allocateInstance(HeadlessPlayer.class);
+        player.uuid = java.util.UUID.randomUUID();
+        player.hand = net.minecraft.item.ItemStack.EMPTY;
+        client.player = player;
         singleton.set(null, client);
         Configs.WORLD_STATS.clear();
         Configs.Generic.WEBSITE_SYNC_ENABLED.setBooleanValue(false);
@@ -100,6 +131,125 @@ class LegacyIntegrationTest {
         assertEquals(12, MmmTimerState.getCurrentHourBlocks());
         assertEquals(12, MmmTimerState.getBestHourBlocks());
         assertEquals(MmmTimerState.getBestHourBlocks(), MiningStats.getCurrentSession().getBestHourBlocks());
+    }
+
+    @Test void excludedPredictionSurvivesToggleAndCannotBeRestoredByAbsoluteEvidence() throws Exception {
+        var probe = com.mmm.tracker.TweakerooFastLeftClick.class;
+        var bind = probe.getDeclaredMethod("bind", Class.class, Class.class);
+        var cached = probe.getDeclaredField("cached");
+        var clear = probe.getDeclaredMethod("resetForTests");
+        bind.setAccessible(true);
+        cached.setAccessible(true);
+        clear.setAccessible(true);
+        TestFlags.TWEAK_FAST_LEFT_CLICK.enabled = true;
+        boolean tracker = FeatureToggle.MMM_MINING_TRACKER.getBooleanValue();
+        try {
+            FeatureToggle.MMM_MINING_TRACKER.setBooleanValue(true);
+            cached.set(null, bind.invoke(null, TestFlags.class, ToolOption.class));
+            client.world = (HeadlessWorld) allocator().allocateInstance(HeadlessWorld.class);
+            client.interactionManager = new net.minecraft.client.ClientPlayerInteractionManager(client, null) {
+                @Override public net.minecraft.world.GameMode getGameMode() { return net.minecraft.world.GameMode.SURVIVAL; }
+            };
+            ((HeadlessPlayer) client.player).hand = new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND_PICKAXE);
+            var pos = new net.minecraft.util.math.BlockPos(1, 2, 3);
+            var capture = MmmBlockBreakDetector.class.getDeclaredMethod("beginBreak", net.minecraft.client.Minecraft.class,
+                    net.minecraft.util.math.BlockPos.class, boolean.class);
+            capture.setAccessible(true);
+            assertFalse(((MmmBlockBreakDetector.BreakAttempt) capture.invoke(null, client, pos, false)).excluded());
+            client.screen = new net.minecraft.client.gui.screen.menu.GameMenuScreen();
+            assertFalse(((MmmBlockBreakDetector.BreakAttempt) capture.invoke(null, client, pos, true)).excluded());
+            client.screen = null;
+            assertFalse(MiningStats.blocksCurrentBreak(client, true), "Respect a fork's disabled allow-tools option");
+            ((HeadlessPlayer) client.player).hand = net.minecraft.item.ItemStack.EMPTY;
+            assertTrue(MiningStats.blocksCurrentBreak(client, true));
+            ((HeadlessPlayer) client.player).hand = new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND_PICKAXE);
+            FeatureToggle.MMM_MINING_TRACKER.setBooleanValue(false);
+            assertNull(capture.invoke(null, client, pos, false), "Ordinary mining stays disabled");
+            cached.set(null, bind.invoke(null, TestFlags.class, TestFlags.class));
+            client.screen = new net.minecraft.client.gui.screen.menu.GameMenuScreen();
+            var attempt = (MmmBlockBreakDetector.BreakAttempt) capture.invoke(null, client, pos, false);
+            assertTrue(attempt.excluded(), "Missing Allow Tools excludes even without eligible attack input");
+            client.screen = null;
+            long lifetime = Configs.totalBlocksMined;
+            long daily = MiningStats.getDailyBlocksMined();
+            TestFlags.TWEAK_FAST_LEFT_CLICK.enabled = false;
+            MmmBlockBreakDetector.completeBreak(attempt, false);
+            MmmBlockBreakDetector.acknowledged(pos, Blocks.AIR.defaultState());
+            MmmBlockBreakDetector.completeBreak(attempt, true);
+            assertTrue(MmmBlockBreakDetector.awaitingExcludedBreak());
+            MmmBlockBreakDetector.acknowledged(pos, Blocks.OBSIDIAN.defaultState());
+            assertFalse(MmmBlockBreakDetector.awaitingExcludedBreak());
+            assertEquals(1, MiningStats.adjustRawTotal("Offset check", 1), "Failed or denied breaks incur no offset");
+            MmmBlockBreakDetector.completeBreak(attempt, true);
+            if (net.minecraft.stat.Stats.blockMined(Blocks.OBSIDIAN) == null) {
+                var init = net.minecraft.stat.Stats.class.getDeclaredMethod("initBlocksMinedStats");
+                init.setAccessible(true);
+                init.invoke(null);
+            }
+            var stats = new net.minecraft.stat.PlayerStats();
+            ((HeadlessPlayer) client.player).stats = stats;
+            stats.set(client.player, net.minecraft.stat.Stats.blockMined(Blocks.OBSIDIAN), 1);
+            stats.set(client.player, net.minecraft.stat.Stats.blockMined(Blocks.CLAY), 8);
+            com.mmm.tracker.BlockBreakdownTracker.captureVanillaStats(client, System.currentTimeMillis());
+            MmmBlockBreakDetector.acknowledged(pos, Blocks.AIR.defaultState());
+            MmmBlockBreakDetector.acknowledged(pos, Blocks.AIR.defaultState());
+            com.mmm.tracker.BlockBreakdownTracker.onClientTick(client, System.currentTimeMillis());
+            var imported = Configs.WORLD_STATS.stream().filter(w -> w.worldId.equals(
+                    com.mmm.storage.WorldSessionContext.getCurrentWorldId())).findFirst().orElseThrow().blockBreakdown;
+            assertEquals(8L, imported.get("minecraft:clay"));
+            assertFalse(imported.containsKey("minecraft:obsidian"), "Early vanilla stats must be filtered after the ACK");
+            assertEquals(1, MiningStats.adjustRawTotal("Offset check", 2), "An acknowledged break incurs exactly one offset");
+            client.world = null;
+            long now = System.currentTimeMillis();
+            MiningStats.applyScoreboardTotalMined(1, "Digs", true, now);
+            MiningStats.mergeLegacyStatsBlockBreakdown(java.util.Map.of("minecraft:obsidian", 1L), now);
+            assertEquals(lifetime, Configs.totalBlocksMined);
+            assertEquals(0L, MiningStats.getCurrentSourceTotalMined());
+            assertEquals(0L, MiningStats.getSessionTotal());
+            assertEquals(0L, MmmTimerState.getBestHourBlocks());
+            assertEquals(daily, MiningStats.getDailyBlocksMined());
+
+            FeatureToggle.MMM_MINING_TRACKER.setBooleanValue(true);
+            MiningStats.recordBlockMined(Blocks.OBSIDIAN);
+            for (int i = 0; i < 2; i++) {
+                MiningStats.applyScoreboardTotalMined(2, "Digs", true, now + i + 1);
+                MiningStats.mergeLegacyStatsBlockBreakdown(java.util.Map.of("minecraft:obsidian", 2L), now);
+            }
+            assertEquals(lifetime + 1L, Configs.totalBlocksMined);
+            assertEquals(1L, MiningStats.getCurrentSourceTotalMined());
+            assertEquals(1L, MiningStats.getSessionTotal());
+            assertEquals(1L, MmmTimerState.getBestHourBlocks());
+            assertEquals(1L, Configs.WORLD_STATS.stream().filter(w -> w.worldId.equals(
+                    com.mmm.storage.WorldSessionContext.getCurrentWorldId())).findFirst().orElseThrow()
+                    .blockBreakdown.get("minecraft:obsidian"));
+
+            var raw = new SourceLeaderboardSnapshot("Test", "Digs", now, 9, java.util.List.of(
+                    new SourceLeaderboardEntry("OtherMiner", 7, 1), new SourceLeaderboardEntry("LocalMiner", 2, 2)));
+            var build = com.mmm.sync.CloudSyncManager.class.getDeclaredMethod("buildSourceLeaderboard", SourceLeaderboardSnapshot.class);
+            build.setAccessible(true);
+            var payload = (com.google.gson.JsonObject) build.invoke(null, raw);
+            assertEquals(8L, payload.get("total_digs").getAsLong());
+            var entries = payload.getAsJsonArray("entries");
+            assertEquals(7L, entries.get(0).getAsJsonObject().get("digs").getAsLong());
+            assertEquals(1L, entries.get(1).getAsJsonObject().get("digs").getAsLong());
+
+            MiningStats.applyScoreboardTotalMined(100, "Digs", true, now);
+            MiningStats.applyScoreboardTotalMined(0, "Secondary", true, now);
+            MiningStats.applyScoreboardTotalMined(101, "Digs", true, now);
+            assertEquals(100L, MiningStats.getCurrentSourceTotalMined(), "A different objective cannot retire this offset");
+            MiningStats.applyScoreboardTotalMined(0, "Digs", true, now);
+            MiningStats.applyScoreboardTotalMined(1, "Digs", true, now);
+            assertEquals(0L, MiningStats.getCurrentSourceTotalMined(), "A lower raw score does not certify a reset");
+            assertEquals(99L, MiningStats.adjustRawBlock("scoreboard", "minecraft:obsidian", 100));
+            assertEquals(0L, MiningStats.adjustRawBlock("vanilla", "minecraft:obsidian", 0));
+            assertEquals(100L, MiningStats.adjustRawBlock("scoreboard", "minecraft:obsidian", 101));
+            assertEquals(0L, MiningStats.adjustRawBlock("vanilla", "minecraft:obsidian", 1));
+        } finally {
+            clear.invoke(null);
+            FeatureToggle.MMM_MINING_TRACKER.setBooleanValue(tracker);
+            MmmBlockBreakDetector.clear();
+            client.world = null;
+        }
     }
 
     @Test void pausedMiningDoesNotIncreaseSessionOrBestHour() {

@@ -82,6 +82,12 @@
     "releaseUrl": "https://github.com/darealshekel/MMMod/releases/tag/v1.0.20.1-mc1.21.6"
   },
   {
+    "id": "1.21.10-fabric",
+    "minecraft": "1.21.10",
+    "version": "1.0.24",
+    "sourceMethod": "native shared-core wrapper (no historical release import)"
+  },
+  {
     "id": "1.21.11-fabric",
     "minecraft": "1.21.11",
     "version": "1.0.20.1",

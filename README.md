@@ -4,28 +4,31 @@ Track your mining, complete collections, and compare your progress with other ma
 
 The client mod for [Manual Mining Maniacs](https://www.mmmaniacs.com).
 
-**Current release: [1.0.23 Hotfix 1](https://github.com/darealshekel/MMMod/releases/tag/v1.0.23-hotfix.1).**
+**Current release: [1.0.24](https://github.com/darealshekel/MMMod/releases/tag/v1.0.24).**
+
+New in 1.0.24: Fast Left Click filtering, Unearthed session support, and a Fabric build for Minecraft 1.21.10.
 
 [Downloads](https://www.mmmaniacs.com/downloads) | [Discord](https://discord.gg/U2vQ93wWZ9) | [Report a bug or suggest a feature](https://github.com/darealshekel/MMMod/issues) | [Support MMM](https://buymeacoffee.com/manualminingmaniacs)
 
 ## Downloads and Requirements
 
-Choose the file for your exact Minecraft version and loader. If you already have 1.0.23, replace the old file: Hotfix 1 keeps the same filename and in-game version.
+Choose the file for your exact Minecraft version and loader. Replace the old mod file; do not install both versions together.
 
 | Minecraft | Loader | Java runtime | File |
 | --- | --- | --- | --- |
-| 1.12.2 | LiteLoader, optionally with Forge | Java 8 | [LiteMod](https://github.com/darealshekel/MMMod/releases/download/v1.0.23-hotfix.1/mmm-1.0.23%2B1.12.2-liteloader.litemod) |
-| 1.17.1 | Fabric Loader 0.16.14+ | Java 16+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.23-hotfix.1/mmm-1.0.23%2B1.17.1.jar) |
-| 1.19.4 | Fabric Loader 0.16.14+ | Java 17+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.23-hotfix.1/mmm-1.0.23%2B1.19.4.jar) |
-| 1.20.1 | Fabric Loader 0.16.14+ | Java 17+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.23-hotfix.1/mmm-1.0.23%2B1.20.1.jar) |
-| 1.21 | Fabric Loader 0.16.14+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.23-hotfix.1/mmm-1.0.23%2B1.21.jar) |
-| 1.21.1 | Fabric Loader 0.16.14+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.23-hotfix.1/mmm-1.0.23%2B1.21.1.jar) |
-| 1.21.4 | Fabric Loader 0.16.14+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.23-hotfix.1/mmm-1.0.23%2B1.21.4.jar) |
-| 1.21.6 | Fabric Loader 0.16.14+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.23-hotfix.1/mmm-1.0.23%2B1.21.6.jar) |
-| 1.21.11 | Fabric Loader 0.19.2+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.23-hotfix.1/mmm-1.0.23%2B1.21.11.jar) |
-| 26.1.2 | Fabric Loader 0.19.3+ | Java 25+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.23-hotfix.1/mmm-1.0.23%2B26.1.2.jar) |
-| 26.2 | Fabric Loader 0.19.3+ | Java 25+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.23-hotfix.1/mmm-1.0.23%2B26.2.jar) |
-| 26.3 | Fabric Loader 0.19.3+ | Launcher Java 25 | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.23-hotfix.1/mmm-1.0.23%2B26.3.jar) |
+| 1.12.2 | LiteLoader, optionally with Forge | Java 8 | [LiteMod](https://github.com/darealshekel/MMMod/releases/download/v1.0.24/mmm-1.0.24%2B1.12.2-liteloader.litemod) |
+| 1.17.1 | Fabric Loader 0.16.14+ | Java 16+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.24/mmm-1.0.24%2B1.17.1.jar) |
+| 1.19.4 | Fabric Loader 0.16.14+ | Java 17+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.24/mmm-1.0.24%2B1.19.4.jar) |
+| 1.20.1 | Fabric Loader 0.16.14+ | Java 17+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.24/mmm-1.0.24%2B1.20.1.jar) |
+| 1.21 | Fabric Loader 0.16.14+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.24/mmm-1.0.24%2B1.21.jar) |
+| 1.21.1 | Fabric Loader 0.16.14+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.24/mmm-1.0.24%2B1.21.1.jar) |
+| 1.21.4 | Fabric Loader 0.16.14+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.24/mmm-1.0.24%2B1.21.4.jar) |
+| 1.21.6 | Fabric Loader 0.16.14+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.24/mmm-1.0.24%2B1.21.6.jar) |
+| 1.21.10 | Fabric Loader 0.19.2+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.24/mmm-1.0.24%2B1.21.10.jar) |
+| 1.21.11 | Fabric Loader 0.19.2+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.24/mmm-1.0.24%2B1.21.11.jar) |
+| 26.1.2 | Fabric Loader 0.19.3+ | Java 25+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.24/mmm-1.0.24%2B26.1.2.jar) |
+| 26.2 | Fabric Loader 0.19.3+ | Java 25+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.24/mmm-1.0.24%2B26.2.jar) |
+| 26.3 | Fabric Loader 0.19.3+ | Launcher Java 25 | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.24/mmm-1.0.24%2B26.3.jar) |
 
 Fabric builds bundle their matching Fabric API. Mod Menu is optional. The 1.12.2 file is a LiteLoader mod, not a Fabric or Ornithe mod. No separate MMM core mod is needed.
 
@@ -83,6 +86,8 @@ Sync is **off by default**. Linking an account does **not** automatically grant 
 
 Scheduled source sync follows the UTC daily reset. Cooldowns, retry delays, missing scoreboard evidence and pending approval can delay publication. Failed requests are queued for retry; repeatedly pressing retry will not bypass server limits.
 
+If Tweakeroo has no **Fast Left Click Allow Tools** setting, MMMod skips every confirmed break while Fast Left Click is on. On versions with the setting, MMMod skips breaks only when Fast Left Click can act with your main hand; a restricted survival tool still counts with Allow Tools off. Your own sync filters skipped blocks out of raw stats without changing the in-game scoreboard. See [counting rules and sync limits](docs/website-competition-sync.md#which-breaks-count).
+
 A client can only submit player scores it can actually read. Linking does not give it access to hidden server data. Fake-player checks and server validation reduce bad submissions, but MMMod is not a server-authoritative anticheat.
 
 ## Troubleshooting and Data
@@ -96,13 +101,9 @@ A client can only submit player scores it can actually read. Linking does not gi
 
 MMM stores shared data under `%APPDATA%\ManualMiningManiacs` on Windows and `~/.manual-mining-maniacs` on Linux/macOS. Back up this folder before downgrading or testing an unreleased build.
 
-## What Changed in 1.0.23?
+## What Changed in 1.0.24?
 
-Settings puts **Hotkeys** and **Website Link** in the header. In Collections, open the book button in your inventory, select a block, and inspect its tiers without changing your tracked milestone. The book remembers your filters.
-
-On Minecraft **1.21 and 1.21.11**, the movable mining overlay shows the current block, progress to the next milestone, and collection rank when available. It stays on screen while you mine the same block and fades when you stop. Perimeter Timelapse is no longer included.
-
-See the [Hotfix 1 changelog](https://github.com/darealshekel/MMMod/releases/tag/v1.0.23-hotfix.1) and [release verification notes](https://github.com/darealshekel/MMMod/blob/v1.0.23-hotfix.1/docs/1.0.23-verification.md).
+See the [summarized changelog](docs/1.0.24-release.md) and [verification notes](docs/1.0.24-verification.md).
 
 ## Source and Building
 
@@ -135,4 +136,4 @@ See the [shared-core maintenance guide](https://github.com/darealshekel/MMMod/bl
 - **BlockTimer, I-See-Lava and ScoreboardHelper** - MIT-licensed feature references.
 - **Fabric, LiteLoader, Mod Menu and bundled library authors** - platform and library support. Version-specific third-party notices are kept with their source wrappers.
 
-MMMod 1.0.23 is licensed under [GNU LGPLv3](https://github.com/darealshekel/MMMod/blob/v1.0.23-hotfix.1/LICENSE) (`LGPL-3.0-only`). See the [release licensing notes](https://github.com/darealshekel/MMMod/blob/v1.0.23-hotfix.1/LICENSING.md) for retained MIT and third-party notices. It is not affiliated with Mojang Studios or Microsoft.
+MMMod 1.0.24 is licensed under [GNU LGPLv3](https://github.com/darealshekel/MMMod/blob/v1.0.24/LICENSE) (`LGPL-3.0-only`). See the [release licensing notes](https://github.com/darealshekel/MMMod/blob/v1.0.24/LICENSING.md) for retained MIT and third-party notices. It is not affiliated with Mojang Studios or Microsoft.

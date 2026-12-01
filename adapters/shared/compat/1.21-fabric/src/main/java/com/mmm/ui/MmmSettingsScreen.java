@@ -1360,6 +1360,7 @@ public class MmmSettingsScreen extends Screen
                 new SettingRow("Daily Reset", "Show time until UTC reset.", Configs.Generic.HUD_DAILY_RESET_VISIBLE, ControlKind.BOOLEAN),
                 new SettingRow("Goal ETA", "Show time left to goal.", FeatureToggle.MMM_HUD_ETA, ControlKind.BOOLEAN),
                 new SettingRow("Daily Goal Bar", "Show goal progress and % in the HUD.", Configs.Generic.HUD_DAILY_GOAL_BAR_VISIBLE, ControlKind.BOOLEAN),
+                new SettingRow("Unearthed Boss Bar", "Show community mining progress during the live event.", Configs.Generic.SHOW_UNEARTHED_BOSS_BAR, ControlKind.BOOLEAN),
                 new SettingRow("Override XP Bar", "Use goal progress in XP bar.", FeatureToggle.MMM_HUD_GOAL_PROGRESS, ControlKind.BOOLEAN),
                 new SettingRow("Always Override XP Bar", "Always replace vanilla XP.", Configs.Generic.ALWAYS_OVERRIDE_XP_BAR, ControlKind.BOOLEAN),
                 new SettingRow("Show Goal %", "Show goal % as XP level.", Configs.Generic.SHOW_GOAL_PERCENT, ControlKind.BOOLEAN),

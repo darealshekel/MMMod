@@ -123,18 +123,23 @@ public final class SourceScanManager
                 ? chosen.snapshot().objectiveTitle()
                 : playerDigs != null ? playerDigs.objectiveTitle() : null;
 
-        long totalDigs = chosen != null ? chosen.snapshot().totalDigs() : 0L;
-        long playerTotalDigs = resolvePlayerTotalDigs(username, chosen, playerDigs);
+        long rawPlayerTotal = resolvePlayerTotalDigs(username, chosen, playerDigs);
+        String playerObjective = playerDigs != null && playerDigs.isValid() ? playerDigs.objectiveTitle() : scoreboardTitle;
+        long playerTotalDigs = rawPlayerTotal > 0L
+                ? com.mmm.tracker.MiningStats.adjustRawTotal(playerObjective, rawPlayerTotal) : 0L;
+        SourceLeaderboardSnapshot rawSnapshot = chosen == null ? null : chosen.snapshot();
+        SourceLeaderboardSnapshot snapshot = SourceLeaderboardPayloadSupport.adjustLocalRow(rawSnapshot, username);
+        long totalDigs = snapshot == null ? 0L : snapshot.totalDigs();
 
-        List<String> sampleLines = chosen != null
+        List<String> sampleLines = chosen != null && snapshot == rawSnapshot && playerTotalDigs == rawPlayerTotal
                 ? chosen.lines().stream()
                         .map(ScoreboardParser.ScoreboardLine::cleaned)
                         .limit(MAX_SAMPLE_LINES)
                         .toList()
                 : List.of();
 
-        List<String> detectedFields = detectFields(totalDigs, playerTotalDigs, chosen);
-        String fingerprint = buildFingerprint(world, compatible, chosen, playerTotalDigs, detectedFields);
+        List<String> detectedFields = detectFields(totalDigs, rawPlayerTotal, chosen);
+        String fingerprint = buildFingerprint(world, compatible, snapshot, playerTotalDigs, detectedFields);
         String iconUrl = resolveIconUrl(client);
 
         return new SourceScanResult(
@@ -259,14 +264,14 @@ public final class SourceScanManager
 
         if (candidate == null || candidate.snapshot() == null)
         {
-            return 0L;
+            return -1L;
         }
 
         return candidate.snapshot().entries().stream()
                 .filter(entry -> entry.username().equalsIgnoreCase(username))
                 .findFirst()
                 .map(SourceLeaderboardEntry::digs)
-                .orElse(0L);
+                .orElse(-1L);
     }
 
     private static List<String> detectFields(long totalDigs,
@@ -311,7 +316,7 @@ public final class SourceScanManager
 
     private static String buildFingerprint(WorldSessionContext.WorldInfo world,
                                            boolean compatible,
-                                           ScoreboardParser.Candidate candidate,
+                                           SourceLeaderboardSnapshot snapshot,
                                            long playerTotalDigs,
                                            List<String> detectedFields)
     {
@@ -327,17 +332,17 @@ public final class SourceScanManager
                 .append('|')
                 .append(compatible)
                 .append('|')
-                .append(candidate == null ? "" : candidate.snapshot().objectiveTitle())
+                .append(snapshot == null ? "" : snapshot.objectiveTitle())
                 .append('|')
-                .append(candidate == null ? 0L : candidate.snapshot().totalDigs())
+                .append(snapshot == null ? 0L : snapshot.totalDigs())
                 .append('|')
                 .append(playerTotalDigs)
                 .append('|')
                 .append(String.join(",", detectedFields));
 
-        if (candidate != null && candidate.snapshot() != null)
+        if (snapshot != null)
         {
-            candidate.snapshot().entries().stream()
+            snapshot.entries().stream()
                     .sorted(Comparator.comparingInt(SourceLeaderboardEntry::rank))
                     .forEach(entry -> builder.append('|')
                             .append(entry.username().toLowerCase(Locale.ROOT))

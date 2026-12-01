@@ -113,6 +113,28 @@ public final class PackagedProbe implements ClientModInitializer {
         for (byte b : digest) hex.append(String.format("%02x", b));
         check(hex.toString().equals(prop("sha")), "wrong installed sha256");
     }
+    void verifySessionOrigin() throws Exception {
+        Class<?> data = type("com.mmm.storage.SessionData");
+        Class<?> stats = type("com.mmm.tracker.MiningStats");
+        stats.getMethod("resetSession").invoke(null);
+        Object fresh = stats.getMethod("getCurrentSession").invoke(null);
+        check(prop("mod").equals(data.getField("originModVersion").get(fresh)), "session start did not capture mod version");
+        Method serialize = type("com.mmm.sync.CloudSyncManager").getDeclaredMethod("buildSession", data, String.class);
+        serialize.setAccessible(true);
+        String previous = "1.0.23+1.21.10"; // Fixture deliberately differs from the installed uploader.
+        Object earlier = data.getConstructor(long.class, String.class).newInstance(1000L, previous);
+        Object unknown = data.getConstructor(long.class).newInstance(1000L);
+        for (String status : new String[]{"active", "ended"}) {
+            Object json = serialize.invoke(null, earlier, status);
+            Method get = json.getClass().getMethod("get", String.class);
+            Object origin = get.invoke(json, "mod_version");
+            check(origin != null && previous.equals(origin.getClass().getMethod("getAsString").invoke(origin)),
+                status + " origin was lost or replaced by uploader");
+            check(get.invoke(serialize.invoke(null, unknown, status), "mod_version") == null,
+                status + " unknown origin was certified");
+        }
+        System.out.println("MMM_SESSION_ORIGIN_PASS " + prop("nonce") + " " + prop("sha"));
+    }
     public void onInitializeClient() {
         try {
             verifyOrigin();
@@ -163,6 +185,7 @@ public final class PackagedProbe implements ClientModInitializer {
         } else {
             phase = 4;
             verifyOrigin();
+            if (version.equals("1.21.10")) verifySessionOrigin();
             String marker = "MMM_PACKAGED_PASS " + prop("nonce") + " " + version + " " + prop("sha") +
                     (routes == null ? " screens" : " screens " + prop("suite"));
             Files.writeString(Path.of(prop("marker")), marker, StandardOpenOption.CREATE_NEW);

@@ -6,27 +6,42 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = path => readFileSync(resolve(root, path), 'utf8').replace(/^\uFEFF/, '');
-const release = read('release.properties').match(/^mod_version=(.+)$/m)[1].trim();
+const buildVersion = read('release.properties').match(/^mod_version=(.+)$/m)[1].trim();
+// Publication is independent of the working tree's build version and wrapper matrix.
+const release = '1.0.24';
+const releaseTag = 'v1.0.24';
+const published = ['1.12.2', '1.17.1', '1.19.4', '1.20.1', '1.21', '1.21.1',
+    '1.21.4', '1.21.6', '1.21.10', '1.21.11', '26.1.2', '26.2', '26.3'];
+const artifactFor = (version, minecraft) =>
+    `mmm-${version}+${minecraft}${minecraft === '1.12.2' ? '-liteloader.litemod' : '.jar'}`;
 const versions = JSON.parse(read('versions.json'));
 const readme = read('README.md');
 
-test('main README lists the current release artifact for every supported wrapper', () => {
+test('published downloads match the release matrix', () => {
     const current = readme.match(/Current release: \[([^\]]+)\]\(https:\/\/github\.com\/darealshekel\/MMMod\/releases\/tag\/([^/)]+)\)/);
     assert.ok(current, 'README must link to the current release tag');
-    const suffix = current[1].slice(release.length);
-    assert.ok(current[1].startsWith(release) && /^(?: Hotfix [1-9]\d*)?$/.test(suffix), 'unexpected release label');
-    const releaseTag = 'v' + release + suffix.replace(' Hotfix ', '-hotfix.');
+    assert.equal(current[1], release);
     assert.equal(current[2], releaseTag);
     const links = [...readme.matchAll(/https:\/\/github\.com\/darealshekel\/MMMod\/releases\/download\/([^/)]+)\/([^\s)]+)/g)];
-    assert.equal(links.length, versions.length);
-    for (const version of versions) {
-        const legacy = version.id.endsWith('liteloader');
-        const artifact = `mmm-${release}+${version.minecraft}${legacy ? '-liteloader.litemod' : '.jar'}`;
+    assert.equal(links.length, published.length);
+    for (const minecraft of published) {
+        const version = versions.find(v => v.minecraft === minecraft);
+        assert.ok(version, minecraft + ' wrapper');
+        const artifact = artifactFor(release, minecraft);
         assert.ok(links.some(([, tag, file]) => tag === releaseTag && decodeURIComponent(file) === artifact), artifact);
         const wrapper = read(`versions/${version.id}/README.md`);
         assert.ok(wrapper.includes(artifact), `${version.id} README artifact`);
         assert.ok(wrapper.includes(`**${release}`), `${version.id} README version`);
         assert.ok(wrapper.includes('/releases/tag/' + releaseTag + ')'), `${version.id} README release link`);
+    }
+});
+
+test('published builds cover the full version matrix', () => {
+    assert.equal(buildVersion, release);
+    assert.deepEqual(new Set(versions.map(v => v.minecraft)), new Set(published));
+    for (const version of versions) {
+        const wrapper = read(`versions/${version.id}/README.md`);
+        assert.doesNotMatch(wrapper, /candidate is not published|no published download/i);
     }
 });
 

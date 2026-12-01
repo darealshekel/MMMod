@@ -1,8 +1,8 @@
 # MMMod for Minecraft 1.21.6
 
-Current release: **1.0.23**. Install `mmm-1.0.23+1.21.6.jar`.
+Current release: **1.0.24**. Install `mmm-1.0.24+1.21.6.jar`.
 
-[Download](https://github.com/darealshekel/MMMod/releases/download/v1.0.23-hotfix.1/mmm-1.0.23%2B1.21.6.jar) | [Full guide](../../README.md) | [Release notes](https://github.com/darealshekel/MMMod/releases/tag/v1.0.23-hotfix.1)
+[Download](https://github.com/darealshekel/MMMod/releases/download/v1.0.24/mmm-1.0.24%2B1.21.6.jar) | [Full guide](../../README.md) | [Release notes](https://github.com/darealshekel/MMMod/releases/tag/v1.0.24)
 
 ## Install
 
@@ -20,6 +20,6 @@ Use **JDK 21 and Gradle 9.4.1** for building, even though the packaged mod targe
 gradle clean test build
 ```
 
-Output: `build/libs/mmm-1.0.23+1.21.6.jar`.
+Local build: `mmm-1.0.24+1.21.6.jar` in `build/libs/`.
 
-See the [release verification report](../../docs/1.0.23-verification.md) for this version's tested scope. The shared-core refactor preserves this wrapper's existing behavior; it does not promise every feature from newer Minecraft versions.
+See the [release verification report](../../docs/1.0.24-verification.md) for this version's tested scope. The shared-core refactor preserves this wrapper's existing behavior; it does not promise every feature from newer Minecraft versions.

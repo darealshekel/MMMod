@@ -9,6 +9,9 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.options.GameOptions;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ToolItem;
 import net.minecraft.client.gui.screen.menu.GameMenuScreen;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
@@ -20,10 +23,12 @@ import com.mmm.storage.SessionData;
 import com.mmm.storage.SessionHistory;
 import com.mmm.storage.ActiveSessionCheckpoint;
 import com.mmm.storage.MiningCalendarStore;
+import com.mmm.storage.SharedStoragePaths;
 import com.mmm.storage.WorldSessionContext;
 import com.mmm.util.MmmLog;
 import com.mmm.sync.CloudSyncManager;
 import com.mmm.sync.DigsSyncManager;
+import com.mmm.sync.ExcludedMiningOffsets;
 import com.mmm.sync.ScoreboardSourceResolver;
 import com.mmm.sync.ScoreboardParser;
 import com.mmm.sync.SyncQueueManager;
@@ -39,6 +44,8 @@ import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 public final class MiningStats
 {
     private static final long ONE_HOUR_MS = 3_600_000L;
+    private static final ExcludedMiningOffsets EXCLUSIONS =
+            new ExcludedMiningOffsets(SharedStoragePaths.root().resolve("excluded-mining-offsets.properties"));
     private static final long ONE_MINUTE_MS = 60_000L;
     private static final long STREAK_GAP_MS = 5_000L;
     private static final long AUTO_MINING_REQUIRED_MS = 10_000L;
@@ -60,7 +67,7 @@ public final class MiningStats
     private static final LongArrayFIFOQueue MINE_EVENTS = new LongArrayFIFOQueue();
     private static final LongArrayFIFOQueue FASTEST_100K_EVENT_TIMES = new LongArrayFIFOQueue();
     private static final RollingMiningMetrics METRIC_TICK_COUNTS = new RollingMiningMetrics(BPH_WINDOW_TICKS);
-    private static SessionData currentSession = new SessionData(System.currentTimeMillis());
+    private static SessionData currentSession = new SessionData(System.currentTimeMillis(), com.mmm.Reference.MOD_VERSION);
     private static String currentWorldId = "default";
     private static boolean currentSourceScoreboardAuthoritative;
     private static boolean sessionActive = true;
@@ -177,6 +184,43 @@ public final class MiningStats
 
     public static void recordBlockMined(Block block, BlockPos pos, BlockState previousState)
     {
+        Minecraft client = Minecraft.getInstance();
+        recordBlockMined(block, pos, previousState, blocksCurrentBreak(client, attackHeld(client)));
+    }
+
+    public static boolean attackHeld(Minecraft client)
+    {
+        // Tweakeroo reads the physical bound key/button rather than the cached vanilla pressed bit.
+        return client != null && client.screen == null && client.options != null && client.options.attackKey != null
+                && GameOptions.isPressed(client.options.attackKey);
+    }
+
+    public static boolean blocksCurrentBreak(Minecraft client, boolean attackHeld)
+    {
+        if (client == null || client.player == null) return false;
+        ItemStack hand = client.player.getItemInMainHand();
+        return FastLeftClickGuard.blocksMining(client.screen == null && attackHeld, client.player.isCreative(),
+                !hand.isEmpty(), hand.getItem() instanceof ToolItem);
+    }
+
+    public static long adjustRawTotal(String objectiveTitle, long raw)
+    {
+        Minecraft client = Minecraft.getInstance();
+        if (client == null || client.player == null) return raw;
+        return EXCLUSIONS.adjustTotal(client.player.getUuidString(), WorldSessionContext.getCurrentWorldId(), objectiveTitle, raw);
+    }
+
+    public static long adjustRawBlock(String channel, String blockId, long raw)
+    {
+        Minecraft client = Minecraft.getInstance();
+        if (client == null || client.player == null) return raw;
+        return EXCLUSIONS.adjustBlock(client.player.getUuidString(), WorldSessionContext.getCurrentWorldId(), channel, blockId, raw);
+    }
+
+    public static void flushExcludedMining() { EXCLUSIONS.flush(); }
+
+    public static void recordBlockMined(Block block, BlockPos pos, BlockState previousState, boolean excluded)
+    {
         Minecraft miningClient = Minecraft.getInstance();
         if (miningClient == null || miningClient.player == null || miningClient.player.isCreative() || miningClient.player.isSpectator()) return;
         long now = System.currentTimeMillis();
@@ -184,6 +228,12 @@ public final class MiningStats
         String minedBlockId = BlockBreakdownCatalog.blockId(minedState);
         if (BlockBreakdownCatalog.isValid(minedBlockId) == false)
         {
+            return;
+        }
+
+        if (excluded)
+        {
+            EXCLUSIONS.record(miningClient.player.getUuidString(), WorldSessionContext.getCurrentWorldId(), minedBlockId);
             return;
         }
 
@@ -294,7 +344,7 @@ public final class MiningStats
     public static void resetSession()
     {
         MINE_EVENTS.clear();
-        currentSession = new SessionData(System.currentTimeMillis());
+        currentSession = new SessionData(System.currentTimeMillis(), com.mmm.Reference.MOD_VERSION);
         streakStartMs = 0L;
         lastMineMs = 0L;
         pausedAtMs = 0L;
@@ -611,7 +661,7 @@ public final class MiningStats
         boolean firstScoreboardSnapshot = worldStats.scoreboardTotalUpdatedAtMs <= 0L;
 
 
-        long effectiveScoreboardTotal = totalDigs;
+        long effectiveScoreboardTotal = adjustRawTotal(objectiveTitle, totalDigs);
         long scoreboardIncrease = firstScoreboardSnapshot
                 ? 0L
                 : Math.max(0L, effectiveScoreboardTotal - previousScoreboardTotal);
@@ -697,6 +747,7 @@ public final class MiningStats
             return;
         }
 
+        sanitized = adjustedRawBreakdown(sanitized);
         Configs.WorldStatsEntry worldStats = touchCurrentWorldStats(now);
         Map<String, Long> previous = Configs.sanitizeBlockBreakdown(worldStats.blockBreakdown);
         boolean breakdownChanged = sanitized.equals(previous) == false
@@ -721,7 +772,7 @@ public final class MiningStats
     {
         Configs.WorldStatsEntry worldStats = touchCurrentWorldStats(now);
         Map<String, Long> merged = new LinkedHashMap<>(Configs.sanitizeBlockBreakdown(worldStats.blockBreakdown));
-        Configs.sanitizeBlockBreakdown(breakdown).forEach((id, count) -> merged.merge(id, count, Math::max));
+        adjustedRawBreakdown(breakdown).forEach((id, count) -> merged.merge(id, count, Math::max));
         if (merged.equals(worldStats.blockBreakdown)) return;
         worldStats.blockBreakdown = merged;
         // This is a partial breakdown, never an authoritative all-variant vanilla snapshot.
@@ -729,6 +780,16 @@ public final class MiningStats
         worldStats.blockBreakdownUpdatedAtMs = now;
         worldStats.lastSeenAt = now;
         Configs.saveToFile();
+    }
+
+    private static Map<String, Long> adjustedRawBreakdown(Map<String, Long> breakdown)
+    {
+        Map<String, Long> adjusted = new LinkedHashMap<>();
+        Configs.sanitizeBlockBreakdown(breakdown).forEach((id, raw) -> {
+            long count = adjustRawBlock("vanilla", id, raw);
+            if (count > 0) adjusted.put(id, count);
+        });
+        return adjusted;
     }
 
     public static String getSessionDurationClock()

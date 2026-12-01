@@ -57,6 +57,7 @@ public final class DigsSyncManager
 
     public static void onClientTick(long now)
     {
+        if (com.mmm.timer.MmmBlockBreakDetector.hasPendingExcludedBreak()) return;
         clearStaleModel(now);
         Minecraft client = Minecraft.getInstance();
         refreshAuthoritativeTotalFast(client, now);

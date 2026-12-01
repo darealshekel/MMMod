@@ -31,7 +31,9 @@ public final class BlockBreakdownPayloads
                 worldInfo.kind(),
                 worldInfo.host());
         Map<String, Long> breakdown = Configs.sanitizeBlockBreakdown(worldStats.blockBreakdown);
-        if (breakdown.isEmpty())
+        boolean capturedStats = Configs.BLOCK_BREAKDOWN_SOURCE_MINECRAFT_STATS.equals(resolveSource(worldStats))
+                && worldStats.blockBreakdownUpdatedAtMs > 0L;
+        if (breakdown.isEmpty() && !capturedStats)
         {
             return null;
         }

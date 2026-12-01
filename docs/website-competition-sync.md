@@ -3,19 +3,50 @@
 What the mod sends and reads for the website's Mining Rating, weekly payouts and session quarantine.
 The website is authoritative: it derives flags, validates runs and decides whether a Push Token is spent.
 
+## Which breaks count
+
+MMMod samples Tweakeroo's live Fast Left Click (FLC) settings at the hit and applies the
+decision when the break is confirmed. If Tweakeroo has no **Fast Left Click Allow Tools**
+setting, no blocks count while FLC is on, regardless of held item, attack input or area
+selection. Turning FLC off restores normal counting on the next hit.
+
+| Survival mining with attack held on versions with Allow Tools | MMMod counts the break? |
+| --- | --- |
+| No Tweakeroo, FLC off, or Tweakeroo's area selector suppressing clicks | Yes |
+| FLC on, restricted tool, Fast Left Click Allow Tools off | Yes |
+| FLC on, restricted tool, Fast Left Click Allow Tools on | No |
+| FLC on, empty hand or an item that does not need Allow Tools | No |
+
+The tool classification follows the installed game generation. Without Tweakeroo, normal
+survival counting applies. MMMod does not change Tweakeroo or the server scoreboard.
+
+MMMod stores confirmed exclusions by player, world and block. It subtracts them from raw
+scoreboard and vanilla-stat evidence, not from already-filtered sessions or queued payloads.
+This protects syncs made by the observing installation after a normal restart. It cannot
+detect FLC on another player's computer, correct an upload made by a client without these
+offsets, or retroactively identify automated breaks from before the update.
+
+Two recovery limits matter: a hard crash before the batched offset write can lose recent
+exclusions (normally about one second); and a reset scoreboard under the same world ID
+can temporarily undercount, since a lower or stale score is not proof that the server reset.
+Failed or denied predictions do not create an exclusion. A missing server acknowledgment
+expires without a deduction. A separate rollback after the server acknowledged a successful
+break is not distinguishable from another player replacing that block.
+
 ## Payload additions
 
 `session.anti_cheat` (every synced session, current session only):
 
 ```json
-{ "fast_left_click_blocks": 1200, "no_click_blocks": 14, "fast_left_click_active_seconds": 420 }
+{ "fast_left_click_blocks": 0, "no_click_blocks": 14, "fast_left_click_active_seconds": 420 }
 ```
 
-- `fast_left_click_blocks`: blocks broken while Tweakeroo's Fast Left Click toggle was on (read by reflection
-  from `fi.dy.masa.tweakeroo.config.FeatureToggle.TWEAK_FAST_LEFT_CLICK`; false when Tweakeroo is absent).
-  The website removes them from manual totals.
+- `fast_left_click_blocks`: older builds reported FLC blocks included in the session total.
+  Updated builds omit these breaks from the session itself and send zero in this field so
+  the website does not deduct them a second time.
 - `no_click_blocks`: blocks broken while the attack key was not held and FLC was off.
-- `fast_left_click_active_seconds`: time FLC stayed on during active mining (gaps over 5 s are not counted).
+- `fast_left_click_active_seconds`: time the input and held item permitted FLC while sampled
+  in an active mining session (gaps over 5 s are not counted).
 
 The website flags the session (`NO_CLICK_BREAKS` at >= 500 blocks and >= 2 % of the session;
 `FAST_LEFT_CLICK_EXTENDED` at >= 30 min of FLC) and holds it for admin review. A held session counts toward
@@ -60,6 +91,9 @@ counted as a no-click break.
 | `-Dmmm.pushTokens=false` | `/mmm push` refuses to run. |
 
 ## Version coverage
+
+The table below describes the optional **competition payload features**, not the local
+FLC counting rule, which applies to every wrapper independently of the telemetry switch.
 
 | Builds | Status |
 | --- | --- |

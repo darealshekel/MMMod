@@ -1,6 +1,8 @@
 package com.mmm.sync;
 
 import java.util.Comparator;
+import java.util.ArrayList;
+import com.mmm.tracker.MiningStats;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -14,6 +16,34 @@ final class SourceLeaderboardPayloadSupport
 {
     private SourceLeaderboardPayloadSupport()
     {
+    }
+
+    static SourceLeaderboardSnapshot adjustLocalRow(SourceLeaderboardSnapshot raw, String username)
+    {
+        if (raw == null || username == null) return raw;
+        List<SourceLeaderboardEntry> adjusted = new ArrayList<>();
+        long removed = 0L;
+        for (SourceLeaderboardEntry row : raw.entries())
+        {
+            if (!username.equalsIgnoreCase(row.username()))
+            {
+                adjusted.add(row);
+                continue;
+            }
+            long digs = MiningStats.adjustRawTotal(raw.objectiveTitle(), row.digs());
+            removed += row.digs() - digs;
+            if (digs > 0) adjusted.add(new SourceLeaderboardEntry(row.username(), digs, row.rank()));
+        }
+        if (removed == 0L) return raw;
+        adjusted.sort(Comparator.comparingLong(SourceLeaderboardEntry::digs).reversed()
+                .thenComparingInt(SourceLeaderboardEntry::rank));
+        for (int i = 0; i < adjusted.size(); i++)
+        {
+            SourceLeaderboardEntry row = adjusted.get(i);
+            adjusted.set(i, new SourceLeaderboardEntry(row.username(), row.digs(), i + 1));
+        }
+        return new SourceLeaderboardSnapshot(raw.serverName(), raw.objectiveTitle(), raw.capturedAtMs(),
+                Math.max(0L, raw.totalDigs() - removed), adjusted);
     }
 
     static FilterResult filterEntries(Minecraft client, List<SourceLeaderboardEntry> entries)

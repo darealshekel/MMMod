@@ -1,5 +1,9 @@
 {
   "main": {
+    "com/mmm/sync/ExcludedMiningOffsets.java": "core/src/main/java/com/mmm/sync/ExcludedMiningOffsets.java",
+    "com/mmm/tracker/FastLeftClickPolicy.java": "core/src/main/java/com/mmm/tracker/FastLeftClickPolicy.java",
+    "com/mmm/tracker/FastLeftClickGuard.java": "adapters/shared/src/main/java/com/mmm/tracker/FastLeftClickGuard.java",
+    "com/mmm/tracker/TweakerooFastLeftClick.java": "adapters/shared/src/main/java/com/mmm/tracker/TweakerooFastLeftClick.java",
     "com/mmm/advancement/AdvancementReconciliation.java": "core/src/main/java/com/mmm/advancement/AdvancementReconciliation.java",
     "com/mmm/advancement/MmmAdvancementDefinition.java": "core/src/main/java/com/mmm/advancement/MmmAdvancementDefinition.java",
     "com/mmm/advancement/MmmAdvancementManager.java": "versions/1.12.2-liteloader/src/main/java/com/mmm/advancement/MmmAdvancementManager.java",
@@ -295,6 +299,8 @@
     "com/mmm/util/WeeklyProgressPolicy.java": "core/src/main/java/com/mmm/util/WeeklyProgressPolicy.java"
   },
   "test": {
+    "com/mmm/tracker/FastLeftClickPolicyTest.java": "shared-tests/src/test/java/com/mmm/tracker/FastLeftClickPolicyTest.java",
+    "com/mmm/tracker/TweakerooFastLeftClickTest.java": "shared-tests/src/test/java/com/mmm/tracker/TweakerooFastLeftClickTest.java",
     "com/mmm/advancement/AdvancementReconciliationTest.java": "versions/1.12.2-liteloader/src/test/java/com/mmm/advancement/AdvancementReconciliationTest.java",
     "com/mmm/advancement/MmmAdvancementDefinitionTest.java": "shared-tests/src/test/java/com/mmm/advancement/MmmAdvancementDefinitionTest.java",
     "com/mmm/config/CrossVersionSnapshotTest.java": "shared-tests/src/test/java/com/mmm/config/CrossVersionSnapshotTest.java",
@@ -357,6 +363,8 @@
     "com/mmm/storage/EfficiencyStoreTest.java": "versions/1.12.2-liteloader/src/test/java/com/mmm/storage/EfficiencyStoreTest.java",
     "com/mmm/storage/MiningCalendarStoreTest.java": "shared-tests/src/test/java/com/mmm/storage/MiningCalendarStoreTest.java",
     "com/mmm/storage/SessionDataBestHourTest.java": "shared-tests/src/test/java/com/mmm/storage/SessionDataBestHourTest.java",
+    "com/mmm/storage/SessionProvenanceTest.java": "versions/1.12.2-liteloader/src/test/java/com/mmm/storage/SessionProvenanceTest.java",
+    "com/mmm/sync/SessionVersionPayloadTest.java": "versions/1.12.2-liteloader/src/test/java/com/mmm/sync/SessionVersionPayloadTest.java",
     "com/mmm/storage/SessionDataDurationTest.java": "shared-tests/src/test/java/com/mmm/storage/SessionDataDurationTest.java",
     "com/mmm/storage/SessionHistoryLifetimeSummaryTest.java": "shared-tests/src/test/java/com/mmm/storage/SessionHistoryLifetimeSummaryTest.java",
     "com/mmm/storage/SessionHistoryMigrationTest.java": "shared-tests/src/test/java/com/mmm/storage/SessionHistoryMigrationTest.java",

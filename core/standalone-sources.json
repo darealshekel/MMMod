@@ -1,5 +1,10 @@
 {
   "main": [
+    "core/src/main/java/com/mmm/event/UnearthedEvent.java",
+    "core/src/main/java/com/mmm/sync/SupporterRoles.java",
+    "core/src/main/java/com/mmm/sync/ExcludedMiningOffsets.java",
+    "core/src/main/java/com/mmm/sync/ExcludedMiningEvidence.java",
+    "core/src/main/java/com/mmm/tracker/FastLeftClickPolicy.java",
     "core/src/main/java/com/mmm/ui/BoardEditorStyle.java",
     "core/src/main/java/com/mmm/ui/ToolDirectory.java",
     "core/src/main/java/com/mmm/advancement/AdvancementReconciliation.java",
@@ -80,6 +85,9 @@
     "core/src/main/java/com/mmm/sync/CompetitionSyncSwitches.java"
   ],
   "test": [
+    "shared-tests/src/test/java/com/mmm/event/UnearthedEventTest.java",
+    "shared-tests/src/test/java/com/mmm/tracker/FastLeftClickPolicyTest.java",
+    "shared-tests/src/test/java/com/mmm/sync/ExcludedMiningEvidenceTest.java",
     "shared-tests/src/test/java/com/mmm/advancement/MmmAdvancementDefinitionTest.java",
     "shared-tests/src/test/java/com/mmm/config/CrossVersionSnapshotTest.java",
     "shared-tests/src/test/java/com/mmm/leaderboard/BlockRankingCategoryTest.java",

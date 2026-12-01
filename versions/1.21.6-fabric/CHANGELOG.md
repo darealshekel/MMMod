@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.24 - Release candidate
+
+- Ignore breaks while Tweakeroo Fast Left Click applies to the held item, without adding them back on sync. Keep mining counters responsive during ordinary digging.
+- Stamp new sessions with the version that started them. Event sync preserves that version for saved sessions and leaves older or unverifiable sessions unstamped.
+- When Tweakeroo lacks the Allow Tools option, its live Fast Left Click toggle alone determines whether a break is excluded.
+
 ## 1.0.23 - Settings and Collections
 
 - New Settings and Collections boards, with a direct Website Link and a vanilla book icon.

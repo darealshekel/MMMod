@@ -1,5 +1,11 @@
 {
   "main": {
+    "com/mmm/tracker/FastLeftClickHeldItem.java": "adapters/shared/compat/1.21.6-fabric/src/main/java/com/mmm/tracker/FastLeftClickHeldItem.java",
+    "com/mmm/tracker/MalilibToolPredicate.java": "adapters/shared/src/main/java/com/mmm/tracker/MalilibToolPredicate.java",
+    "com/mmm/sync/ExcludedMiningEvidence.java": "core/src/main/java/com/mmm/sync/ExcludedMiningEvidence.java",
+    "com/mmm/sync/ExcludedMiningOffsets.java": "core/src/main/java/com/mmm/sync/ExcludedMiningOffsets.java",
+    "com/mmm/tracker/FastLeftClickPolicy.java": "core/src/main/java/com/mmm/tracker/FastLeftClickPolicy.java",
+    "com/mmm/tracker/FastLeftClickGuard.java": "adapters/shared/src/main/java/com/mmm/tracker/FastLeftClickGuard.java",
     "com/mmm/advancement/MmmAdvancementDefinition.java": "core/src/main/java/com/mmm/advancement/MmmAdvancementDefinition.java",
     "com/mmm/advancement/MmmAdvancementManager.java": "adapters/shared/src/main/java/com/mmm/advancement/MmmAdvancementManager.java",
     "com/mmm/advancement/MmmAdvancementSnapshot.java": "core/src/main/java/com/mmm/advancement/MmmAdvancementSnapshot.java",
@@ -95,7 +101,7 @@
     "com/mmm/storage/AtomicTextStorage.java": "core/src/main/java/com/mmm/storage/AtomicTextStorage.java",
     "com/mmm/storage/EfficiencyStore.java": "core/compat/1.21-fabric/src/main/java/com/mmm/storage/EfficiencyStore.java",
     "com/mmm/storage/MiningCalendarStore.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/storage/MiningCalendarStore.java",
-    "com/mmm/storage/SessionData.java": "core/compat/1.21-fabric/src/main/java/com/mmm/storage/SessionData.java",
+    "com/mmm/storage/SessionData.java": "versions/1.21.11-fabric/src/main/java/com/mmm/storage/SessionData.java",
     "com/mmm/storage/SessionHistory.java": "core/compat/1.21-fabric/src/main/java/com/mmm/storage/SessionHistory.java",
     "com/mmm/storage/SharedStoragePaths.java": "adapters/shared/src/main/java/com/mmm/storage/SharedStoragePaths.java",
     "com/mmm/storage/WorldIdentity.java": "core/compat/1.12.2-liteloader/src/main/java/com/mmm/storage/WorldIdentity.java",
@@ -228,6 +234,10 @@
     "com/mmm/sync/CompetitionSyncSwitches.java": "core/src/main/java/com/mmm/sync/CompetitionSyncSwitches.java"
   },
   "test": {
+    "com/mmm/storage/SessionProvenanceTest.java": "versions/1.21.11-fabric/src/test/java/com/mmm/storage/SessionProvenanceTest.java",
+    "com/mmm/sync/SessionVersionPayloadTest.java": "versions/1.21.11-fabric/src/test/java/com/mmm/sync/SessionVersionPayloadTest.java",
+    "com/mmm/sync/ExcludedMiningEvidenceTest.java": "shared-tests/src/test/java/com/mmm/sync/ExcludedMiningEvidenceTest.java",
+    "com/mmm/tracker/FastLeftClickPolicyTest.java": "shared-tests/src/test/java/com/mmm/tracker/FastLeftClickPolicyTest.java",
     "com/mmm/advancement/MmmAdvancementDefinitionTest.java": "shared-tests/src/test/java/com/mmm/advancement/MmmAdvancementDefinitionTest.java",
     "com/mmm/config/MmmConfigMalformedTest.java": "shared-tests/src/test/java/com/mmm/config/MmmConfigMalformedTest.java",
     "com/mmm/config/MmmConfigMergeTest.java": "shared-tests/src/test/java/com/mmm/config/MmmConfigMergeTest.java",
@@ -310,7 +320,7 @@
     "com/mmm/advancement/AchievementCardStateTest.java": "shared-tests/src/test/java/com/mmm/advancement/AchievementCardStateTest.java",
     "com/mmm/advancement/AchievementBadgeCatalogTest.java": "shared-tests/src/test/java/com/mmm/advancement/AchievementBadgeCatalogTest.java",
     "com/mmm/hud/MinedBlockOverlayStateTest.java": "shared-tests/compat/1.21-fabric/src/test/java/com/mmm/hud/MinedBlockOverlayStateTest.java",
-    "com/mmm/ui/MmmSettingsNavigationTest.java": "shared-tests/compat/1.21-fabric/src/test/java/com/mmm/ui/MmmSettingsNavigationTest.java",
+    "com/mmm/ui/MmmSettingsNavigationTest.java": "versions/1.21.11-fabric/src/test/java/com/mmm/ui/MmmSettingsNavigationTest.java",
     "com/mmm/ui/CollectionBoardStateTest.java": "shared-tests/src/test/java/com/mmm/ui/CollectionBoardStateTest.java",
     "com/mmm/ui/ProgressShareDataTest.java": "shared-tests/src/test/java/com/mmm/ui/ProgressShareDataTest.java",
     "com/mmm/ui/SettingsNavigationTest.java": "shared-tests/src/test/java/com/mmm/ui/SettingsNavigationTest.java",

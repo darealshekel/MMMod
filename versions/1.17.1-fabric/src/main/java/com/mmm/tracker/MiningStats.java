@@ -60,7 +60,7 @@ public final class MiningStats
     private static final LongArrayFIFOQueue MINE_EVENTS = new LongArrayFIFOQueue();
     private static final LongArrayFIFOQueue FASTEST_100K_EVENT_TIMES = new LongArrayFIFOQueue();
     private static final RollingMiningMetrics METRIC_TICK_COUNTS = new RollingMiningMetrics(BPH_WINDOW_TICKS);
-    private static SessionData currentSession = new SessionData(System.currentTimeMillis());
+    private static SessionData currentSession = new SessionData(System.currentTimeMillis(), com.mmm.Reference.MOD_VERSION);
     private static String currentWorldId = "default";
     private static boolean currentSourceScoreboardAuthoritative;
     private static boolean sessionActive = true;
@@ -166,6 +166,11 @@ public final class MiningStats
 
     public static void recordBlockMined(Block block, BlockPos pos, BlockState previousState)
     {
+        recordBlockMined(block, pos, previousState, FastLeftClickHeldItem.blocksMining());
+    }
+
+    public static void recordBlockMined(Block block, BlockPos pos, BlockState previousState, boolean blockedAtHit)
+    {
         MinecraftClient miningClient = MinecraftClient.getInstance();
         if (miningClient == null || miningClient.player == null || miningClient.player.isCreative() || miningClient.player.isSpectator()) return;
         long now = System.currentTimeMillis();
@@ -173,6 +178,12 @@ public final class MiningStats
         {
             return;
         }
+        if (blockedAtHit)
+        {
+            CloudSyncManager.recordExcludedBlock(BlockBreakdownCatalog.blockId(block));
+            return;
+        }
+        if (!FeatureToggle.MMM_MINING_TRACKER.getBooleanValue()) return;
 
         String dimensionId = getCurrentDimensionId();
         if (MiningSanityGuard.shouldAcceptBlock(pos, WorldSessionContext.getCurrentWorldId(), dimensionId, now) == false)
@@ -286,7 +297,7 @@ public final class MiningStats
     public static void resetSession()
     {
         MINE_EVENTS.clear();
-        currentSession = new SessionData(System.currentTimeMillis());
+        currentSession = new SessionData(System.currentTimeMillis(), com.mmm.Reference.MOD_VERSION);
         streakStartMs = 0L;
         lastMineMs = 0L;
         pausedAtMs = 0L;
@@ -592,7 +603,7 @@ public final class MiningStats
         boolean firstScoreboardSnapshot = worldStats.scoreboardTotalUpdatedAtMs <= 0L;
 
 
-        long effectiveScoreboardTotal = totalDigs;
+        long effectiveScoreboardTotal = CloudSyncManager.adjustRawPlayerTotal(totalDigs, objectiveTitle);
         long scoreboardIncrease = firstScoreboardSnapshot
                 ? 0L
                 : Math.max(0L, effectiveScoreboardTotal - previousScoreboardTotal);
@@ -672,8 +683,13 @@ public final class MiningStats
 
     public static void applyMinecraftStatsBlockBreakdown(Map<String, Long> breakdown, long now)
     {
+        applyMinecraftStatsBlockBreakdown(breakdown, now, false);
+    }
+
+    public static void applyMinecraftStatsBlockBreakdown(Map<String, Long> breakdown, long now, boolean hadRawEntries)
+    {
         Map<String, Long> sanitized = Configs.sanitizeBlockBreakdown(breakdown);
-        if (sanitized.isEmpty())
+        if (sanitized.isEmpty() && !(hadRawEntries && breakdown != null && breakdown.isEmpty()))
         {
             return;
         }

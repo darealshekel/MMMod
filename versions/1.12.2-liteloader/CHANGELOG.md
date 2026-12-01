@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.24 - Release candidate
+
+- Ignore breaks while Tweakeroo Fast Left Click applies to the held item, without adding them back on sync. Keep mining counters responsive during ordinary digging.
+
 ## 1.0.23 - Settings and Collections
 
 - New Settings and Collections boards, with a direct Website Link and a vanilla book icon.

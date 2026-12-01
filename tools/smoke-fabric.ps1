@@ -21,7 +21,7 @@ $env:MMM_LEADERBOARD_LIVE = 'false'
 $arguments = 'runClient -PsmokeTest --offline --no-daemon --console=plain --max-workers=1 "-Dorg.gradle.jvmargs=-Xmx1536m -XX:ActiveProcessorCount=2"'
 if ($Mode) { $arguments += " -P$Mode" }
 $label = if ($Mode) { "$Version-$Mode" } else { $Version }
-if ($Version -in @('1.21-fabric', '1.21.11-fabric')) { $arguments += " -PsmokeRunRoot=build/smoke-$label" }
+if ($Version -in @('1.21-fabric', '1.21.10-fabric', '1.21.11-fabric')) { $arguments += " -PsmokeRunRoot=build/smoke-$label" }
 $stdout = Join-Path $out "runtime-$label-stdout.log"
 $stderr = Join-Path $out "runtime-$label-stderr.log"
 $started = Get-Date

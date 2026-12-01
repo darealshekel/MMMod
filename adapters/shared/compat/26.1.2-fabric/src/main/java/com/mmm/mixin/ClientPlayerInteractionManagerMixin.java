@@ -14,6 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(MultiPlayerGameMode.class)
 public class ClientPlayerInteractionManagerMixin
 {
+    @Inject(method = "destroyBlock(Lnet/minecraft/core/BlockPos;)Z", at = @At("RETURN"))
+    private void mmm$confirmLocalExclusion(BlockPos pos, CallbackInfoReturnable<Boolean> cir)
+    {
+        MmmBlockBreakDetector.localBreakCompleted(pos, cir.getReturnValueZ());
+    }
+
     @Inject(method = "startDestroyBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z", at = @At("HEAD"), cancellable = true)
     private void mmm$blockAttackBelowFeet(BlockPos pos, Direction direction, CallbackInfoReturnable<Boolean> cir)
     {

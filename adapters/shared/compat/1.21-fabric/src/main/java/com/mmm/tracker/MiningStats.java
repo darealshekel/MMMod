@@ -60,7 +60,7 @@ public final class MiningStats
     private static final LongArrayFIFOQueue MINE_EVENTS = new LongArrayFIFOQueue();
     private static final LongArrayFIFOQueue FASTEST_100K_EVENT_TIMES = new LongArrayFIFOQueue();
     private static final RollingMiningMetrics METRIC_TICK_COUNTS = new RollingMiningMetrics(BPH_WINDOW_TICKS);
-    private static SessionData currentSession = new SessionData(System.currentTimeMillis());
+    private static SessionData currentSession = new SessionData(System.currentTimeMillis(), com.mmm.Reference.MOD_VERSION);
     /** Per-session anti-cheat counters (FLC, no-click breaks), sent as session.anti_cheat. */
     private static final SessionAntiCheatCounters SESSION_ANTI_CHEAT = new SessionAntiCheatCounters();
     /** Fastest 100K inside one session per Monday-Sunday UTC week, sent as mining_records.weekly_fastest_100k. */
@@ -188,15 +188,15 @@ public final class MiningStats
     public static void recordBlockMined(Block block, BlockPos pos, BlockState previousState, boolean nonInstant)
     {
         // Callers without a recorded attack sample the input now; the break detector passes what it saw at the hit.
-        recordBlockMined(block, pos, previousState, nonInstant, isAttackKeyHeld(), TweakerooFastLeftClick.isActive());
+        recordBlockMined(block, pos, previousState, nonInstant, isAttackKeyHeld(), FastLeftClickHeldItem.blocksMining());
     }
 
     /**
      * @param attackKeyHeld       whether the attack key was held when the block was hit (not when the break was confirmed)
-     * @param fastLeftClickActive whether Tweakeroo's Fast Left Click was on when the block was hit
+     * @param blockedAtHit whether Fast Left Click could act on this hit
      */
     public static void recordBlockMined(Block block, BlockPos pos, BlockState previousState, boolean nonInstant,
-            boolean attackKeyHeld, boolean fastLeftClickActive)
+            boolean attackKeyHeld, boolean blockedAtHit)
     {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.player == null || client.player.isCreative() || client.player.isSpectator()) return;
@@ -205,6 +205,12 @@ public final class MiningStats
         {
             return;
         }
+        if (blockedAtHit)
+        {
+            CloudSyncManager.recordExcludedBlock(BlockBreakdownCatalog.blockId(block));
+            return;
+        }
+        if (!FeatureToggle.MMM_MINING_TRACKER.getBooleanValue()) return;
 
         String dimensionId = getCurrentDimensionId();
         if (MiningSanityGuard.shouldAcceptBlock(pos, WorldSessionContext.getCurrentWorldId(), dimensionId, now) == false)
@@ -273,7 +279,8 @@ public final class MiningStats
             currentSession.recordMineEvent(getActiveElapsedMs(now));
             currentSession.captureBestHourBlocks(MmmTimerState.getBestHourBlocks());
             recordFastest100kIfReached(now);
-            SESSION_ANTI_CHEAT.recordBreak(attackKeyHeld, fastLeftClickActive);
+            // FLC breaks were already excluded locally; the website subtracts any reported here.
+            SESSION_ANTI_CHEAT.recordBreak(attackKeyHeld, false);
             WEEKLY_FASTEST_100K.recordBlock(now, pausedAccumulatedMs);
 
             if (lastMineMs == 0L || now - lastMineMs > STREAK_GAP_MS)
@@ -322,7 +329,7 @@ public final class MiningStats
     public static void resetSession()
     {
         MINE_EVENTS.clear();
-        currentSession = new SessionData(System.currentTimeMillis());
+        currentSession = new SessionData(System.currentTimeMillis(), com.mmm.Reference.MOD_VERSION);
         streakStartMs = 0L;
         lastMineMs = 0L;
         pausedAtMs = 0L;
@@ -519,7 +526,9 @@ public final class MiningStats
         updateRollingMetrics(hasMiningContext);
         if (sessionActive && sessionPaused == false)
         {
-            SESSION_ANTI_CHEAT.sampleFastLeftClick(TweakerooFastLeftClick.isActive(), now);
+            SESSION_ANTI_CHEAT.sampleFastLeftClick(hasMiningContext
+                    && com.mmm.timer.MmmBlockBreakDetector.isSurvivalMiningMode(client)
+                    && FastLeftClickHeldItem.blocksMining(), now);
         }
         DigsSyncManager.onClientTick(now);
         CloudSyncManager.onClientTick(now);
@@ -635,7 +644,7 @@ public final class MiningStats
         boolean firstScoreboardSnapshot = worldStats.scoreboardTotalUpdatedAtMs <= 0L;
 
 
-        long effectiveScoreboardTotal = totalDigs;
+        long effectiveScoreboardTotal = CloudSyncManager.adjustRawPlayerTotal(totalDigs, objectiveTitle);
         long scoreboardIncrease = firstScoreboardSnapshot
                 ? 0L
                 : Math.max(0L, effectiveScoreboardTotal - previousScoreboardTotal);
@@ -715,8 +724,13 @@ public final class MiningStats
 
     public static void applyMinecraftStatsBlockBreakdown(Map<String, Long> breakdown, long now)
     {
+        applyMinecraftStatsBlockBreakdown(breakdown, now, false);
+    }
+
+    public static void applyMinecraftStatsBlockBreakdown(Map<String, Long> breakdown, long now, boolean hadRawEntries)
+    {
         Map<String, Long> sanitized = Configs.sanitizeBlockBreakdown(breakdown);
-        if (sanitized.isEmpty())
+        if (sanitized.isEmpty() && !(hadRawEntries && breakdown != null && breakdown.isEmpty()))
         {
             return;
         }

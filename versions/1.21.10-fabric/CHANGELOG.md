@@ -1,0 +1,7 @@
+# Changelog
+
+## 1.0.24
+
+- First Fabric wrapper for Minecraft 1.21.10, including the shared anti-FLC mining and sync rules.
+- Active checkpoints and finished history retain the session-start mod version.
+  Sync sends it as `session.mod_version`; unknown origins are omitted, never inferred from the uploader.

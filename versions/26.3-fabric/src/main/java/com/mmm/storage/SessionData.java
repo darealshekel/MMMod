@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
+import java.util.regex.Pattern;
 
 import com.mmm.MMM;
 import com.mmm.util.BlockBreakdownCatalog;
@@ -13,21 +14,35 @@ public class SessionData
 {
     public static final int MAX_BLOCKS_PER_HOUR = 72_000;
     private static final long RATE_BUCKET_DURATION_MS = 60_000L;
+    private static final Pattern VERSIONED_WRAPPER = Pattern.compile("[0-9]+(?:\\.[0-9]+){2,}\\+26\\.3");
 
     public final long startTimeMs;
+    public final String originModVersion;
     public long endTimeMs;
     public long wallDurationMs;
     public long totalBlocks;
     public long bestStreakSeconds;
     public int peakBlocksPerHour;
     public int bestHourBlocks;
+    public com.mmm.tracker.SessionEfficiency efficiency = new com.mmm.tracker.SessionEfficiency();
     public Map<String, Long> blockBreakdown = new LinkedHashMap<>();
     public List<Integer> miningRateBuckets = new ArrayList<>();
 
     public SessionData(long startTimeMs)
     {
+        this(startTimeMs, "");
+    }
+
+    public SessionData(long startTimeMs, String originModVersion)
+    {
         this.startTimeMs = startTimeMs;
         this.endTimeMs = startTimeMs;
+        this.originModVersion = supportsProvenance(originModVersion) ? originModVersion : "";
+    }
+
+    public static boolean supportsProvenance(String version)
+    {
+        return version != null && version.length() <= 64 && VERSIONED_WRAPPER.matcher(version).matches();
     }
 
     public long getDurationMs()
@@ -244,10 +259,15 @@ public class SessionData
 
     public static SessionData deserialise(String line)
     {
+        return deserialise(line, "");
+    }
+
+    static SessionData deserialise(String line, String originModVersion)
+    {
         try
         {
             String[] parts = line.split(",", 9);
-            SessionData session = new SessionData(Long.parseLong(parts[0]));
+            SessionData session = new SessionData(Long.parseLong(parts[0]), originModVersion);
             session.endTimeMs = Long.parseLong(parts[1]);
             session.totalBlocks = Long.parseLong(parts[2]);
             session.bestStreakSeconds = Long.parseLong(parts[3]);

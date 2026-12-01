@@ -72,7 +72,10 @@ class VisibleToolsTest(unittest.TestCase):
     def test_all_fabric_wrappers_require_everyday_and_each_available_category(self):
         wrappers = verifier["read_json"](TOOLS.parent / "versions.json")
         versions = [v["minecraft"] for v in wrappers if v["id"].endswith("-fabric")]
-        self.assertEqual(11, len(versions))
+        self.assertCountEqual(versions, [
+            "1.17.1", "1.19.4", "1.20.1", "1.21", "1.21.1", "1.21.4",
+            "1.21.6", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3",
+        ])
         for mc in versions:
             with self.subTest(mc=mc):
                 old = verifier["released_suite"](mc)

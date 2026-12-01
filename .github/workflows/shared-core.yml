@@ -42,6 +42,7 @@ jobs:
           - {id: 1.21.1-fabric, java: '21', gradle: '9.4.1', task: build}
           - {id: 1.21.4-fabric, java: '21', gradle: '9.4.1', task: build}
           - {id: 1.21.6-fabric, java: '21', gradle: '9.4.1', task: build}
+          - {id: 1.21.10-fabric, java: '21', gradle: '9.4.1', task: build}
           - {id: 1.21.11-fabric, java: '21', gradle: '9.4.1', task: build}
           - {id: 26.1.2-fabric, java: '26', gradle: '9.7.0', task: build}
           - {id: 26.2-fabric, java: '26', gradle: '9.7.0', task: build}

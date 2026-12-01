@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.24 - Release candidate
+
+- Ignore breaks while Tweakeroo Fast Left Click applies to the held item, without adding them back on sync. Keep mining counters responsive during ordinary digging.
+- Tier name tags show the total and username without team labels, preserving the server's name color. Website supporter names shimmer in their role gradient, including in Active Diggers.
+
 ## 1.0.23 - Settings and Collections
 
 - New Settings and Collections boards, with a direct Website Link and a vanilla book icon.

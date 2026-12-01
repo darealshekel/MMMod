@@ -27,6 +27,7 @@ import com.mmm.config.Configs;
 
 public final class SessionHistory
 {
+    private static final String VERSION_COMMENT = "#mod_version ";
     public static final long MIN_SESSION_BLOCKS = 10_000L;
     private static volatile Path ROOT_DIR = AccountSessionStorage.root().resolve("sessions");
     private static final List<SessionData> HISTORY = new ArrayList<>();
@@ -409,14 +410,17 @@ public final class SessionHistory
             return sessions;
         }
 
+        String previousLine = "";
         for (String rawLine : contents.lines().toList())
         {
             String line = rawLine == null ? "" : rawLine.trim();
             if (line.isEmpty() || line.startsWith("#"))
             {
+                previousLine = line;
                 continue;
             }
-            SessionData session = SessionData.deserialise(line);
+            SessionData session = parseHistoryRow(line, previousLine);
+            previousLine = "";
             repairInflatedSession(session);
             if (isQualifyingSession(session))
             {
@@ -477,10 +481,42 @@ public final class SessionHistory
         {
             if (isQualifyingSession(session))
             {
-                contents.append(session.serialise()).append(System.lineSeparator());
+                contents.append(historyRecord(session)).append(System.lineSeparator());
             }
         }
         AtomicTextStorage.write(saveFile, contents.toString(), true, SessionHistory::isValidSessionFile);
+    }
+
+    // Old readers ignore comments but reject additional CSV columns. Bind the
+    // optional metadata to the complete row, not just its reusable session key.
+    static String historyRecord(SessionData session)
+    {
+        String row = session.serialise();
+        return session.originModVersion.isEmpty() ? row
+                : VERSION_COMMENT + session.originModVersion + " " + rowDigest(row) + System.lineSeparator() + row;
+    }
+
+    static SessionData parseHistoryRow(String row, String previousLine)
+    {
+        if (previousLine.startsWith(VERSION_COMMENT))
+        {
+            String[] fields = previousLine.substring(VERSION_COMMENT.length()).split(" ", 2);
+            if (fields.length == 2 && SessionData.supportsProvenance(fields[0]) && rowDigest(row).equals(fields[1]))
+                return SessionData.deserialise(row, fields[0]);
+        }
+        return SessionData.deserialise(row);
+    }
+
+    private static String rowDigest(String row)
+    {
+        try
+        {
+            return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(row.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        }
+        catch (java.security.NoSuchAlgorithmException impossible)
+        {
+            throw new IllegalStateException(impossible);
+        }
     }
 
     private static String resolveDisplayName(String worldId)
@@ -661,7 +697,7 @@ public final class SessionHistory
 
         List<String> mergedLines = sessionsByStart.values().stream()
                 .sorted(Comparator.comparingLong(session -> session.startTimeMs))
-                .map(SessionData::serialise)
+                .map(SessionHistory::historyRecord)
                 .toList();
         Files.createDirectories(canonicalFile.getParent());
         Path temporaryFile = canonicalFile.resolveSibling(canonicalFile.getFileName() + ".tmp");
@@ -692,15 +728,18 @@ public final class SessionHistory
             return;
         }
 
+        String previousLine = "";
         for (String line : Files.readAllLines(source))
         {
             String trimmed = line == null ? "" : line.trim();
             if (trimmed.isEmpty() || trimmed.startsWith("#"))
             {
+                previousLine = trimmed;
                 continue;
             }
 
-            SessionData candidate = SessionData.deserialise(trimmed);
+            SessionData candidate = parseHistoryRow(trimmed, previousLine);
+            previousLine = "";
             if (candidate == null)
             {
                 throw new IOException("invalid session row in " + source);

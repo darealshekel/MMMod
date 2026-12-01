@@ -116,6 +116,18 @@ public final class PlayerTagPayload
         return hasArray(body, "tags");
     }
 
+    static boolean isMissingProfile(String body)
+    {
+        try
+        {
+            return "Player not found.".equals(stringValue(JsonParser.parseString(body).getAsJsonObject(), "error"));
+        }
+        catch (RuntimeException malformed)
+        {
+            return false;
+        }
+    }
+
     public static boolean isLeaderboardPayload(String body)
     {
         return hasArray(body, "rows");

@@ -112,6 +112,7 @@ public class Configs
         public static final ConfigBoolean CENSOR_MMM_CHAT = new ConfigBoolean("censorMmmChat", true, "Hide slurs in MMM chat messages.");
         public static final ConfigStringList MMM_CHAT_IGNORED_PLAYERS = new ConfigStringList("mmmChatIgnoredPlayers", ImmutableList.of(), "Minecraft players hidden from MMM chat and milestone messages.");
         public static final ConfigBoolean SHOW_ACTIVE_DIGGERS = new ConfigBoolean("showActiveDiggers", true, "Show the Active Diggers HUD and mark active MMM miners in the player list.");
+        public static final ConfigBoolean SHOW_UNEARTHED_BOSS_BAR = new ConfigBoolean("showUnearthedBossBar", true, "Show community mining progress during the Unearthed event.");
         public static final ConfigInteger ACTIVE_DIGGERS_X = new ConfigInteger("activeDiggersX", 0, 0, 820, "Active Diggers HUD horizontal position.");
         public static final ConfigInteger ACTIVE_DIGGERS_Y = new ConfigInteger("activeDiggersY", 230, 0, 460, "Active Diggers HUD vertical position.");
         public static final ConfigDouble ACTIVE_DIGGERS_SCALE = new ConfigDouble("activeDiggersScale", 1.0D, 0.25D, 3.0D, "Active Diggers HUD scale.");
@@ -342,6 +343,7 @@ public class Configs
 
         public static final ImmutableList<IConfigBase> PERSISTED_OPTIONS = ImmutableList.of(
                 FirstRunNotice.SEEN,
+                SHOW_UNEARTHED_BOSS_BAR,
                 COLLECTION_FILTER, COLLECTION_SORT, COLLECTION_CATEGORY, COLLECTION_GLOBAL,
                 WEBSITE_SYNC_ENABLED,
                 WEBSITE_SYNC_DEBUG,

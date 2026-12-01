@@ -119,17 +119,25 @@ public final class SourceScanManager
                 : playerDigs != null ? playerDigs.objectiveTitle() : null;
 
         long totalDigs = chosen != null ? chosen.snapshot().totalDigs() : 0L;
+        // The personal detector can read a different objective. Only remove the uploader's
+        // actual contribution to this aggregate; leave boards containing only other players intact.
+        long ownRow = resolvePlayerTotalDigs(username, chosen, null);
+        long removed = ownRow > 0L ? ownRow - CloudSyncManager.adjustRawPlayerTotal(ownRow, scoreboardTitle) : 0L;
+        totalDigs = Math.max(0L, totalDigs - removed);
         long playerTotalDigs = resolvePlayerTotalDigs(username, chosen, playerDigs);
 
-        List<String> sampleLines = chosen != null
+        String playerObjective = playerDigs != null && playerDigs.isValid() ? playerDigs.objectiveTitle() : scoreboardTitle;
+        long eligiblePlayerTotal = playerTotalDigs > 0L ? CloudSyncManager.adjustRawPlayerTotal(playerTotalDigs, playerObjective) : 0L;
+        // Unstructured rendered text cannot be safely rewritten into filtered numeric evidence.
+        List<String> sampleLines = chosen != null && removed == 0L && eligiblePlayerTotal == playerTotalDigs
                 ? chosen.lines().stream()
                         .map(ScoreboardParser.ScoreboardLine::cleaned)
                         .limit(MAX_SAMPLE_LINES)
                         .toList()
                 : List.of();
 
-        List<String> detectedFields = detectFields(totalDigs, playerTotalDigs, chosen);
-        String fingerprint = buildFingerprint(world, compatible, chosen, playerTotalDigs, detectedFields);
+        List<String> detectedFields = detectFields(totalDigs, eligiblePlayerTotal, chosen);
+        String fingerprint = buildFingerprint(world, compatible, chosen, totalDigs, eligiblePlayerTotal, username, detectedFields);
         String iconUrl = resolveIconUrl(client);
 
         return new SourceScanResult(
@@ -144,7 +152,8 @@ public final class SourceScanManager
                 totalDigs,
                 playerTotalDigs,
                 fingerprint,
-                iconUrl
+                iconUrl,
+                playerObjective
         );
     }
 
@@ -307,7 +316,9 @@ public final class SourceScanManager
     private static String buildFingerprint(WorldSessionContext.WorldInfo world,
                                            boolean compatible,
                                            ScoreboardParser.Candidate candidate,
+                                           long totalDigs,
                                            long playerTotalDigs,
+                                           String username,
                                            List<String> detectedFields)
     {
         StringBuilder builder = new StringBuilder();
@@ -324,7 +335,7 @@ public final class SourceScanManager
                 .append('|')
                 .append(candidate == null ? "" : candidate.snapshot().objectiveTitle())
                 .append('|')
-                .append(candidate == null ? 0L : candidate.snapshot().totalDigs())
+                .append(totalDigs)
                 .append('|')
                 .append(playerTotalDigs)
                 .append('|')
@@ -337,7 +348,7 @@ public final class SourceScanManager
                     .forEach(entry -> builder.append('|')
                             .append(entry.username().toLowerCase(Locale.ROOT))
                             .append(':')
-                            .append(entry.digs())
+                            .append(username.equalsIgnoreCase(entry.username()) ? CloudSyncManager.adjustRawPlayerTotal(entry.digs(), candidate.snapshot().objectiveTitle()) : entry.digs())
                             .append(':')
                             .append(entry.rank()));
         }

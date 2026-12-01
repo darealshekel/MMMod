@@ -14,9 +14,18 @@ public record SourceScanResult(
         long totalDigs,
         long playerTotalDigs,
         String scanFingerprint,
-        String iconUrl
+        String iconUrl,
+        String playerObjective
 )
 {
+    public SourceScanResult(boolean compatible, String sourceName, String sourceKind, String host, String scoreboardTitle,
+                            List<String> sampleSidebarLines, List<String> detectedStatFields, int confidence,
+                            long totalDigs, long playerTotalDigs, String scanFingerprint, String iconUrl)
+    {
+        this(compatible, sourceName, sourceKind, host, scoreboardTitle, sampleSidebarLines, detectedStatFields,
+                confidence, totalDigs, playerTotalDigs, scanFingerprint, iconUrl, scoreboardTitle);
+    }
+
     public boolean hasMeaningfulEvidence()
     {
         return this.compatible

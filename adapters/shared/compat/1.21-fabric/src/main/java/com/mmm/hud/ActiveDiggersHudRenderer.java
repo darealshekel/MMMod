@@ -1,6 +1,7 @@
 package com.mmm.hud;
 
 import java.util.List;
+import java.util.function.Function;
 import com.mmm.config.Configs;
 import com.mmm.social.ActiveDiggerManager;
 import com.mmm.timer.TimerHudRenderer;
@@ -38,6 +39,11 @@ public final class ActiveDiggersHudRenderer
 
     public static void draw(DrawContext context, MinecraftClient client, boolean preview)
     {
+        draw(context, client, preview, Text::literal);
+    }
+
+    public static void draw(DrawContext context, MinecraftClient client, boolean preview, Function<String, Text> usernameText)
+    {
         List<String> names = ActiveDiggerManager.visibleRemoteDiggers(List.of());
         if (names.isEmpty() && !preview) return;
         int lineHeight = client.textRenderer.fontHeight + 3;
@@ -57,7 +63,7 @@ public final class ActiveDiggersHudRenderer
         for (int index = page * rows; index < Math.min(names.size(), (page + 1) * rows); index++)
         {
             Text name = Text.empty().append(Text.literal("\u26CF ").styled(style -> style.withColor(0xE00000)))
-                    .append(Text.literal(names.get(index)));
+                    .append(usernameText.apply(names.get(index)));
             context.drawText(client.textRenderer, name, 4, y, Configs.getHudTextColor(), Configs.useHudTextShadow());
             y += lineHeight;
         }

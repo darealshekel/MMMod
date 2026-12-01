@@ -7,6 +7,7 @@ import java.nio.file.Path;
 
 public final class ActiveSessionCheckpoint
 {
+    private static final String PROCESS_ID = java.util.UUID.randomUUID().toString();
     public record State(
             SessionData session,
             boolean paused,
@@ -95,6 +96,11 @@ public final class ActiveSessionCheckpoint
     {
         JsonObject root = new JsonObject();
         root.addProperty("session", state.session().serialise());
+        if (!state.session().originModVersion.isEmpty())
+        {
+            root.addProperty("mod_version", state.session().originModVersion);
+            root.addProperty("provenance_process", PROCESS_ID);
+        }
         root.add("efficiency", state.session().efficiency.toJson());
         root.addProperty("paused", state.paused());
         root.addProperty("autoPaused", state.autoPaused());
@@ -124,8 +130,16 @@ public final class ActiveSessionCheckpoint
         }
 
         JsonObject root = result.value();
+        return deserialize(root, result.recoveredFromBackup() ? "" : com.mmm.Reference.MOD_VERSION);
+    }
+
+    static State deserialize(JsonObject root, String runningVersion)
+    {
         String serialized = stringValue(root, "session");
-        SessionData session = SessionData.deserialise(serialized);
+        // An older client may have resumed the same session key between launches.
+        String origin = stringValue(root, "mod_version");
+        boolean continuous = PROCESS_ID.equals(stringValue(root, "provenance_process")) && origin.equals(runningVersion);
+        SessionData session = SessionData.deserialise(serialized, continuous ? origin : "");
         if (session == null)
         {
             return null;

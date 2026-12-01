@@ -62,6 +62,38 @@ public final class CloudSyncManager
     private static volatile long lastSyncUnavailableLogMs;
     private static volatile String lastSyncUnavailableReason = "";
 
+    private static final class Exclusions
+    {
+        static final ExcludedMiningOffsets STORE = new ExcludedMiningOffsets(
+                com.mmm.storage.SharedStoragePaths.root().resolve("excluded-mining-offsets.properties"));
+    }
+
+    private static String currentPlayerUuid()
+    {
+        MinecraftClient client = MinecraftClient.getInstance();
+        return client != null && client.player != null ? client.player.getUuidAsString() : "";
+    }
+
+    public static void recordExcludedBlock(String blockId)
+    {
+        Exclusions.STORE.record(currentPlayerUuid(), WorldSessionContext.getCurrentWorldId(), blockId);
+    }
+
+    public static long adjustRawPlayerTotal(long raw)
+    {
+        return adjustRawPlayerTotal(raw, "");
+    }
+
+    public static long adjustRawPlayerTotal(long raw, String objectiveTitle)
+    {
+        return Exclusions.STORE.adjustTotal(currentPlayerUuid(), WorldSessionContext.getCurrentWorldId(), objectiveTitle, raw);
+    }
+
+    public static void filterRawBlockBreakdown(Map<String, Long> blocks)
+    {
+        ExcludedMiningEvidence.filterRawBlocks(Exclusions.STORE, currentPlayerUuid(), WorldSessionContext.getCurrentWorldId(), blocks);
+    }
+
     private CloudSyncManager()
     {
     }
@@ -786,6 +818,7 @@ public final class CloudSyncManager
     }
     public static void resetForDisconnect()
     {
+        Exclusions.STORE.flush();
         latestLeaderboardSnapshot = null;
         syncStatus = SyncStatus.CONNECTED;
         syncStatusDetail = "";
@@ -1184,6 +1217,11 @@ public final class CloudSyncManager
 
     private static boolean canSync()
     {
+        if (com.mmm.timer.MmmBlockBreakDetector.hasPendingExcludedBreak())
+        {
+            syncStatusDetail = "Waiting for block break confirmation.";
+            return false;
+        }
         if (!SyncQueueManager.miningSyncAllowed()) {
             syncStatusDetail = "Sync paused: Creative/Spectator mode or no active world.";
             return false;
@@ -1276,7 +1314,7 @@ public final class CloudSyncManager
         MiningStats.ProjectProgress projectProgress = MiningStats.getActiveProjectProgress();
 
         SourceEvidence sourceEvidence = includeSource ? readSourceEvidence(client, worldInfo)
-                : new SourceEvidence(null, List.of(), MiningStats.getCurrentSourceTotalMined());
+                : new SourceEvidence(null, List.of(), 0L);
 
         JsonObject payload = new JsonObject();
         payload.addProperty("client_id", Configs.cloudClientId);
@@ -1343,6 +1381,7 @@ public final class CloudSyncManager
             payload.add("sessions", savedSessions);
         }
 
+        ExcludedMiningEvidence.preparePayload(payload, Exclusions.STORE, worldInfo.id(), sourceEvidence.playerTotalDigs());
         debugPayloadSource(worldInfo, payload);
 
         return payload;
@@ -1675,8 +1714,9 @@ public final class CloudSyncManager
                 ? latestLeaderboardSnapshot.serverName()
                 : ScoreboardSourceResolver.displayName(worldInfo.displayName(), worldInfo);
 
-        String objectiveTitle = sourceEvidence != null && sourceEvidence.scan() != null && sourceEvidence.scan().scoreboardTitle() != null && sourceEvidence.scan().scoreboardTitle().isBlank() == false
-                ? sourceEvidence.scan().scoreboardTitle()
+        String objectiveTitle = sourceEvidence != null && sourceEvidence.scan() != null && sourceEvidence.scan().playerTotalDigs() > 0L
+                && sourceEvidence.scan().playerObjective() != null && !sourceEvidence.scan().playerObjective().isBlank()
+                ? sourceEvidence.scan().playerObjective()
                 : latestLeaderboardSnapshot != null && latestLeaderboardSnapshot.objectiveTitle() != null && latestLeaderboardSnapshot.objectiveTitle().isBlank() == false
                 ? latestLeaderboardSnapshot.objectiveTitle()
                 : "Scoreboard";
@@ -1794,7 +1834,14 @@ public final class CloudSyncManager
 
     private static JsonObject buildSession(SessionData session, String status)
     {
+        return buildSession(session, status, Reference.MOD_VERSION);
+    }
+
+    static JsonObject buildSession(SessionData session, String status, String uploaderVersion)
+    {
         JsonObject sessionObject = new JsonObject();
+        if (SessionData.supportsProvenance(uploaderVersion) && !session.originModVersion.isEmpty())
+            sessionObject.addProperty("mod_version", session.originModVersion);
         sessionObject.addProperty("session_key", sessionKey(session));
         sessionObject.addProperty("started_at", toIso(session.startTimeMs));
         sessionObject.addProperty("ended_at", "ended".equals(status) ? toIso(session.endTimeMs) : null);

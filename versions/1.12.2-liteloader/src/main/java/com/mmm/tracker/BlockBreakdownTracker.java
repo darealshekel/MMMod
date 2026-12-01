@@ -1,6 +1,7 @@
 package com.mmm.tracker;
 
 import com.mmm.storage.WorldSessionContext;
+import com.mmm.timer.MmmBlockBreakDetector;
 import com.mmm.util.BlockBreakdownCatalog;
 import com.mmm.util.MmmDebugLogger;
 import java.util.LinkedHashMap;
@@ -17,6 +18,7 @@ public final class BlockBreakdownTracker
     private static boolean statsRequestPending;
     private static long nextStatsRequestAtMs;
     private static String pendingWorldId = "";
+    private static net.minecraft.client.world.ClientWorld deferredStatsWorld;
 
     private BlockBreakdownTracker()
     {
@@ -31,6 +33,15 @@ public final class BlockBreakdownTracker
 
     public static void onClientTick(Minecraft client, long now)
     {
+        if (deferredStatsWorld != null)
+        {
+            if (client == null || client.world != deferredStatsWorld) deferredStatsWorld = null;
+            else if (!MmmBlockBreakDetector.awaitingExcludedBreak())
+            {
+                deferredStatsWorld = null;
+                captureVanillaStats(client, now);
+            }
+        }
         if (statsRequestPending == false || now < nextStatsRequestAtMs)
         {
             return;
@@ -65,6 +76,11 @@ public final class BlockBreakdownTracker
             return;
         }
 
+        if (MmmBlockBreakDetector.awaitingExcludedBreak())
+        {
+            deferredStatsWorld = client.world;
+            return;
+        }
         Map<String, Long> minedBlocks = new LinkedHashMap<>();
         for (Block block : Block.REGISTRY)
         {

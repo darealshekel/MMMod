@@ -3,6 +3,7 @@
   "package": "com.mmm.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "AnimatedNameColorMixin",
     "AdvancementsScreenMixin",
     "AdvancementWidgetMixin",
     "ClientPlayNetworkHandlerMixin",
@@ -22,6 +23,7 @@
     "SoundManagerAccessor",
     "SoundSystemAccessor",
     "TeamMixin",
+    "UnearthedBossBarHudMixin",
     "WorldRendererAccessor",
     "WorldRendererMixin"
   ],

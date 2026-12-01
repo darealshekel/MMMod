@@ -1307,13 +1307,15 @@ public final class CloudSyncManager
 
     private static JsonObject buildPayload(SessionData session, String sessionStatus, boolean includeSource)
     {
+        // Personal counters are already eligible; live server evidence may still include an unacknowledged hit.
+        includeSource = includeSource && !com.mmm.timer.MmmBlockBreakDetector.awaitingExcludedBreak();
         Minecraft client = Minecraft.getInstance();
         WorldSessionContext.WorldInfo worldInfo = WorldSessionContext.getCurrentWorldInfo();
         MiningStats.GoalProgress dailyGoal = MiningStats.getDailyGoalProgress();
         MiningStats.ProjectProgress projectProgress = MiningStats.getActiveProjectProgress();
 
         SourceEvidence sourceEvidence = includeSource ? readSourceEvidence(client, worldInfo)
-                : new SourceEvidence(null, List.of(), MiningStats.getCurrentSourceTotalMined());
+                : new SourceEvidence(null, List.of(), -1L);
 
         JsonObject payload = new JsonObject();
         payload.addProperty("client_id", Configs.cloudClientId);
@@ -1476,7 +1478,7 @@ public final class CloudSyncManager
 
     private static JsonObject buildCurrentWorldTotals(WorldSessionContext.WorldInfo worldInfo)
     {
-        return buildCurrentWorldTotals(worldInfo, 0L);
+        return buildCurrentWorldTotals(worldInfo, -1L);
     }
 
     private static JsonObject buildCurrentWorldTotals(WorldSessionContext.WorldInfo worldInfo, long authoritativePlayerTotal)
@@ -1486,7 +1488,7 @@ public final class CloudSyncManager
                 worldInfo.displayName(),
                 worldInfo.kind(),
                 worldInfo.host());
-        boolean freshScoreboardArgument = authoritativePlayerTotal > 0L;
+        boolean freshScoreboardArgument = authoritativePlayerTotal >= 0L;
         long totalBlocks = SourceTotalPolicy.preferAuthoritative(
                 MiningStats.getCurrentSourceTotalMined(),
                 authoritativePlayerTotal,
@@ -1524,23 +1526,23 @@ public final class CloudSyncManager
                                                SourceScanResult scan,
                                                SourceLeaderboardSnapshot snapshot)
     {
-        if (scan != null && scan.playerTotalDigs() > 0L)
+        if (scan != null && scan.detectedStatFields().contains("player_total_digs"))
         {
             return scan.playerTotalDigs();
         }
 
         if (client == null || client.player == null || snapshot == null || snapshot.isValid() == false)
         {
-            return 0L;
+            return -1L;
         }
 
         String username = client.player.getGameProfile().getName();
-        return snapshot.entries().stream()
+        long raw = snapshot.entries().stream()
                 .filter(SourceLeaderboardEntry::isValid)
                 .filter(entry -> entry.username().equalsIgnoreCase(username))
                 .mapToLong(SourceLeaderboardEntry::digs)
-                .max()
-                .orElse(0L);
+                .max().orElse(-1L);
+        return raw < 0L ? -1L : MiningStats.adjustRawTotal(snapshot.objectiveTitle(), raw);
     }
 
     private static JsonArray buildSourceLeaderboards(List<SourceLeaderboardSnapshot> snapshots)
@@ -1569,6 +1571,13 @@ public final class CloudSyncManager
     }
 
     private static JsonObject buildSourceLeaderboard(SourceLeaderboardSnapshot snapshot)
+    {
+        Minecraft client = Minecraft.getInstance();
+        return buildAdjustedLeaderboard(SourceLeaderboardPayloadSupport.adjustLocalRow(snapshot,
+                client == null || client.player == null ? null : client.player.getGameProfile().getName()));
+    }
+
+    private static JsonObject buildAdjustedLeaderboard(SourceLeaderboardSnapshot snapshot)
     {
         if (snapshot == null || snapshot.isValid() == false)
         {
@@ -1650,7 +1659,7 @@ public final class CloudSyncManager
             object.addProperty("total_digs", scan.totalDigs());
         }
 
-        if (scan.playerTotalDigs() > 0L)
+        if (scan.detectedStatFields().contains("player_total_digs"))
         {
             object.addProperty("player_total_digs", scan.playerTotalDigs());
         }
@@ -1700,14 +1709,14 @@ public final class CloudSyncManager
                                                    WorldSessionContext.WorldInfo worldInfo,
                                                    SourceEvidence sourceEvidence)
     {
-        long scoreboardTotal = sourceEvidence == null ? 0L : Math.max(0L, sourceEvidence.playerTotalDigs());
-        boolean freshScoreboardArgument = scoreboardTotal > 0L;
+        long scoreboardTotal = sourceEvidence == null ? -1L : sourceEvidence.playerTotalDigs();
+        boolean freshScoreboardArgument = scoreboardTotal >= 0L;
         long effectivePlayerTotal = SourceTotalPolicy.preferAuthoritative(
                 MiningStats.getCurrentSourceTotalMined(),
                 scoreboardTotal,
                 freshScoreboardArgument);
         boolean scoreboardBacked = freshScoreboardArgument || MiningStats.hasAuthoritativeCurrentSourceScoreboardTotal();
-        if (effectivePlayerTotal <= 0L)
+        if (effectivePlayerTotal <= 0L && !scoreboardBacked)
         {
             return null;
         }
@@ -1837,7 +1846,14 @@ public final class CloudSyncManager
 
     private static JsonObject buildSession(SessionData session, String status)
     {
+        return buildSession(session, status, Reference.MOD_VERSION);
+    }
+
+    static JsonObject buildSession(SessionData session, String status, String uploaderVersion)
+    {
         JsonObject sessionObject = new JsonObject();
+        if (SessionData.supportsProvenance(uploaderVersion) && !session.originModVersion.isEmpty())
+            sessionObject.addProperty("mod_version", session.originModVersion);
         sessionObject.addProperty("session_key", sessionKey(session));
         sessionObject.addProperty("started_at", toIso(session.startTimeMs));
         sessionObject.addProperty("ended_at", "ended".equals(status) ? toIso(session.endTimeMs) : null);
