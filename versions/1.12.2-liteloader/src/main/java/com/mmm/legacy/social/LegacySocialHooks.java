@@ -42,7 +42,7 @@ public final class LegacySocialHooks {
             for (int index = 0; index < remote.size(); index++) {
                 extra.append(index % 4 == 0 ? "\n" : "   ");
                 extra.append(LegacySocialText.text("\u26CF ", Formatting.RED))
-                        .append(LegacySocialText.text(remote.get(index), Formatting.WHITE));
+                        .append(com.mmm.tags.LegacyNameFormatter.active(remote.get(index), LegacySocialText.text(remote.get(index), Formatting.WHITE)));
             }
             hasExtra = true;
         }

@@ -3,6 +3,6 @@
   "package": "com.mmm.legacy.mixin",
   "compatibilityLevel": "JAVA_8",
   "refmap": "mmm.refmap.json",
-  "client": ["LegacyMiningMixin", "LegacyGameGuiMixin", "LegacyLifecycleMixin", "LegacyStatsMixin", "LegacyBreakAckMixin"],
+  "client": ["LegacyMiningMixin", "LegacyGameGuiMixin", "LegacyLifecycleMixin", "LegacyStatsMixin", "LegacyBreakAckMixin", "BossOverlayAccessor"],
   "injectors": { "defaultRequire": 1 }
 }

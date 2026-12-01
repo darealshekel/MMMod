@@ -36,6 +36,9 @@ public final class LegacyClient {
     public static void tick(Minecraft client) {
         if (!initialized) return;
         if (client.world != null && client.player != null) {
+            if (Configs.Generic.SHOW_UNEARTHED_BOSS_BAR.getBooleanValue()) com.mmm.event.UnearthedEvent.refreshIfDue();
+            if (Configs.Generic.TIER_NAME_TAGS.getBooleanValue() || Configs.Generic.SHOW_ACTIVE_DIGGERS.getBooleanValue())
+                SupporterRoles.refreshIfDue();
             if (client.world != observedWorld || activeWorld == null) {
                 com.mmm.timer.MmmBlockBreakDetector.clear();
                 if (client.getSession().getProfile().getId() != null)

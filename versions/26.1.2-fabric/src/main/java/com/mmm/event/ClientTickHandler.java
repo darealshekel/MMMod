@@ -1,5 +1,7 @@
 package com.mmm.event;
 
+import com.mmm.config.Configs;
+import com.mmm.sync.SupporterRoles;
 import com.mmm.sync.WebsiteProfileTotals;
 
 import com.mmm.hud.SummaryScreen;
@@ -27,6 +29,11 @@ public class ClientTickHandler
         MmmBlockBreakDetector.onClientTick(mc);
         MmmTimerState.onClientTick(mc);
         PublicChatClient.onClientTick(mc);
+        if (mc.player != null)
+        {
+            if (Configs.Generic.SHOW_UNEARTHED_BOSS_BAR.getBooleanValue()) UnearthedEvent.refreshIfDue();
+            if (Configs.Generic.TIER_NAME_TAGS.getBooleanValue()) SupporterRoles.refreshIfDue();
+        }
         TierTagManager.onClientTick(mc);
 
         if (MmmTimerState.consumeCreditsPending() && mc.screen == null)

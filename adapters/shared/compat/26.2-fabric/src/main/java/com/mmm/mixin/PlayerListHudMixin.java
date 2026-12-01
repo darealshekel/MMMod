@@ -19,6 +19,8 @@ import com.mmm.config.Configs;
 import com.mmm.config.FeatureToggle;
 import com.mmm.social.ActiveDiggerManager;
 import com.mmm.tracker.MiningStats;
+import com.mmm.tags.ActiveDiggerTabName;
+import com.mmm.tags.AnimatedNameColor;
 import com.mmm.tags.TierTagManager;
 import com.mmm.util.UiFormat;
 import org.spongepowered.asm.mixin.Mixin;
@@ -47,7 +49,8 @@ public abstract class PlayerListHudMixin
         MutableComponent activeDecorated = ActiveDiggerManager.decorateName(entry.getProfile().name(), displayed);
         if (activeDecorated != null)
         {
-            cir.setReturnValue(activeDecorated);
+            cir.setReturnValue(Configs.Generic.TIER_NAME_TAGS.getBooleanValue() ? activeDecorated
+                    : ActiveDiggerTabName.colorUsername(entry.getProfile().name(), activeDecorated));
         }
         else if (tierDecorated != null)
         {
@@ -116,7 +119,8 @@ public abstract class PlayerListHudMixin
                     extraFooter.append(Component.literal("   "));
                 }
                 extraFooter.append(Component.literal("\u26CF").withStyle(style -> style.withColor(0xE00000)))
-                        .append(Component.literal(" " + remoteDiggers.get(index)).withStyle(ChatFormatting.WHITE));
+                        .append(Component.literal(" ").withStyle(ChatFormatting.WHITE)
+                                .append(AnimatedNameColor.username(remoteDiggers.get(index))));
             }
             hasExtraFooter = true;
         }

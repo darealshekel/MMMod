@@ -2,6 +2,7 @@ package com.mmm.tags;
 
 import com.mmm.sync.SupporterRoles;
 import java.util.IdentityHashMap;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextColor;
@@ -9,12 +10,7 @@ import net.minecraft.text.TextColor;
 public final class AnimatedNameColor {
     private record Sample(SupporterRoles.Style role, double x) {
         int rgb(long ms) {
-            if (role == SupporterRoles.Style.GOLD) {
-                double t = Math.floorMod(ms, 6400L) * (2 * Math.PI / 6400);
-                return role.rgbAt(x / 2.2 + (1 - 1 / 2.2) * (1 - Math.cos(t)) / 2);
-            }
-            // The cyan stops at 0% and 75% coincide: wrap there without a visible cut.
-            return role.rgbAt((x / 2.4 + Math.floorMod(ms, 4000L) * (.75 / 4000)) % .75);
+            return role.animatedRgb(x, ms);
         }
     }
 
@@ -41,11 +37,11 @@ public final class AnimatedNameColor {
 
     public static Text username(String name) {
         var role = SupporterRoles.styleFor(name);
-        if (role == SupporterRoles.Style.NONE || name.isEmpty() || name.length() > 16) return Text.literal(name);
-        MutableText result = Text.empty();
+        if (role == SupporterRoles.Style.NONE || name.isEmpty() || name.length() > 16) return new LiteralText(name);
+        MutableText result = new LiteralText("");
         for (int i = 0; i < name.length(); i++) {
             var color = marker(role, i, name.length());
-            result.append(Text.literal(name.substring(i,i+1)).styled(s -> s.withColor(color)));
+            result.append(new LiteralText(name.substring(i,i+1)).styled(s -> s.withColor(color)));
         }
         return result;
     }

@@ -30,7 +30,8 @@ public abstract class SocialPlayerTabMixin {
         Text original = new LiteralText(cir.getReturnValue());
         Text tier = TierTagManager.decorateName(username, original);
         Text active = ActiveDiggerManager.decorateName(username, tier == null ? original : tier);
-        if (active != null) cir.setReturnValue(active.getFormattedString());
+        if (active != null) cir.setReturnValue((tier == null
+                ? com.mmm.tags.LegacyNameFormatter.active(username, active) : active).getFormattedString());
         else if (tier != null) cir.setReturnValue(tier.getFormattedString());
     }
 

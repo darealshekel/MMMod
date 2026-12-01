@@ -40,6 +40,7 @@ unimined.minecraft {
 // Compile legacy adapters and portable MMM features, excluding modern game APIs.
 sourceSets {
     main {
+        java.include 'com/mmm/event/UnearthedEvent.java'
         java.include 'com/mmm/legacy/**', 'com/mmm/liteloader/**', 'com/mmm/config/**', 'com/mmm/storage/**'
         java.include 'com/mmm/sync/**', 'com/mmm/tracker/**', 'com/mmm/hotkey/**', 'com/mmm/util/**'
         java.include 'com/mmm/ui/BoardEditorStyle.java', 'com/mmm/ui/ToolDirectory.java', 'com/mmm/ui/SettingsNavigation.java', 'com/mmm/ui/CollectionBoardState.java', 'com/mmm/ui/ProgressShareData.java'
@@ -53,6 +54,7 @@ sourceSets {
         resources.exclude 'fabric.mod.json', 'mmm.mixins.json', 'META-INF/**'
     }
     test {
+        java.include 'com/mmm/event/UnearthedEventTest.java'
         compileClasspath += sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.runtimeClasspath
         java.include 'com/mmm/liteloader/**', 'com/mmm/config/**', 'com/mmm/storage/**'

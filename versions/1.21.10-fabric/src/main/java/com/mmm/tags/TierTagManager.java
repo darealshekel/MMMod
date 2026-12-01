@@ -12,10 +12,11 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
@@ -107,19 +108,8 @@ public final class TierTagManager
         }
         String normalized = PlayerTagPayload.normalize(username);
         PlayerTagData tag = tags.get(normalized);
-        if (tag == null)
-        {
-            return null;
-        }
-
         String displayName = knownNames.getOrDefault(normalized, username);
-        MutableText decorated = Text.empty().setStyle(original.getStyle());
-        decorated.append(Text.literal(PlayerTagPayload.formatBlocks(tag.totalBlocks()))
-                .styled(style -> style.withColor(tag.colorRgb())));
-        decorated.append(Text.literal(" | ").styled(style -> style.withColor(0x777777)));
-        decorated.append(Text.literal(displayName)
-                .setStyle(original.getStyle().withColor(0xFFFFFF)));
-        return decorated;
+        return TierNameFormatter.format(tag, displayName, original);
     }
 
     public static MutableText decorateDisplayedName(Text original)
@@ -128,8 +118,7 @@ public final class TierTagManager
         {
             return null;
         }
-        Collection<String> names = knownNames.values();
-        String username = PlayerTagPayload.findKnownUsername(original.getString(), names);
+        String username = TierNameFormatter.findDisplayedUsername(original, knownNames);
         return username.isBlank() ? null : decorateName(username, original);
     }
 
@@ -160,7 +149,7 @@ public final class TierTagManager
         // Process batches one at a time so their fallback limits are global, not per batch.
         BoundedRequests.map(batches, 1, batch -> signature.equals(observedSignature)
                 ? requestBatch(batch, signature)
-                : CompletableFuture.completedFuture(new BatchResult(Map.of(), false, false)))
+                : CompletableFuture.completedFuture(new BatchResult(Map.of(), Set.of(), false)))
                 .whenComplete((results, throwable) -> {
             try
             {
@@ -176,26 +165,21 @@ public final class TierTagManager
                 }
 
                 Map<String, PlayerTagData> next = new LinkedHashMap<>();
-                for (String name : names)
-                {
-                    PlayerTagData existing = tags.get(PlayerTagPayload.normalize(name));
-                    if (existing != null)
-                    {
-                        next.put(PlayerTagPayload.normalize(name), existing);
-                    }
-                }
-
+                Map<String, PlayerTagData> previous = tags;
                 boolean anySuccess = false;
                 boolean usedProfileFallback = false;
-                for (BatchResult result : results)
+                for (int i = 0; i < batches.size(); i++)
                 {
-                    if (!result.success())
+                    BatchResult result = results.get(i); // BoundedRequests preserves input order.
+                    anySuccess |= result.success();
+                    usedProfileFallback |= result.success() && result.profileFallback();
+                    for (String name : batches.get(i))
                     {
-                        continue;
+                        String key = PlayerTagPayload.normalize(name);
+                        PlayerTagData tag = result.tags().get(key);
+                        if (!result.resolvedNames().contains(key)) tag = previous.get(key);
+                        if (tag != null) next.put(key, tag);
                     }
-                    anySuccess = true;
-                    usedProfileFallback |= result.profileFallback();
-                    result.tags().forEach(next::put);
                 }
 
                 if (anySuccess)
@@ -231,40 +215,50 @@ public final class TierTagManager
                     }
                     Map<String, PlayerTagData> loadedTags = PlayerTagPayload.parse(response.body());
                     logResult("profile-tags", batch.size(), loadedTags.size(), response, null);
-                    return CompletableFuture.completedFuture(new BatchResult(loadedTags, true, false));
+                    Set<String> resolved = new HashSet<>();
+                    batch.forEach(name -> resolved.add(PlayerTagPayload.normalize(name)));
+                    return CompletableFuture.completedFuture(new BatchResult(loadedTags, resolved, false));
                 })
                 .thenCompose(result -> result);
     }
 
     private static CompletableFuture<BatchResult> requestProfileBatch(List<String> batch, String signature)
     {
-        return BoundedRequests.<String, Map.Entry<String, PlayerTagData>>map(batch, 4,
+        return BoundedRequests.<String, ProfileResult>map(batch, 4,
                 name -> signature.equals(observedSignature) ? requestProfile(name) : CompletableFuture.completedFuture(null))
                 .thenApply(results -> {
                     Map<String, PlayerTagData> loadedTags = new LinkedHashMap<>();
-                    for (Map.Entry<String, PlayerTagData> entry : results)
+                    Set<String> resolved = new HashSet<>();
+                    for (ProfileResult entry : results)
                     {
                         if (entry != null)
                         {
-                            loadedTags.put(entry.getKey(), entry.getValue());
+                            resolved.add(entry.key());
+                            if (entry.tag() != null) loadedTags.put(entry.key(), entry.tag());
                         }
                     }
                     logResult("profile-fallback", batch.size(), loadedTags.size(), null, null);
-                    return new BatchResult(loadedTags, !loadedTags.isEmpty(), true);
+                    return new BatchResult(loadedTags, resolved, true);
                 });
     }
 
-    private static CompletableFuture<Map.Entry<String, PlayerTagData>> requestProfile(String username)
+    private static CompletableFuture<ProfileResult> requestProfile(String username)
     {
         String encodedName = URLEncoder.encode(username, StandardCharsets.UTF_8);
         return HTTP_CLIENT.sendAsync(buildRequest(PLAYER_PROFILE_API + encodedName), HttpResponse.BodyHandlers.ofString())
                 .handle((response, throwable) -> {
+                    String key = PlayerTagPayload.normalize(username);
+                    if (throwable == null && response != null && response.statusCode() == 404
+                            && PlayerTagPayload.isMissingProfile(response.body()))
+                    {
+                        return new ProfileResult(key, null);
+                    }
                     if (!isSuccessful(response, throwable))
                     {
                         return null;
                     }
                     PlayerTagData tag = PlayerTagPayload.parseProfile(response.body(), username);
-                    return tag == null ? null : Map.entry(PlayerTagPayload.normalize(username), tag);
+                    return tag == null ? null : new ProfileResult(key, tag);
                 });
     }
 
@@ -319,7 +313,10 @@ public final class TierTagManager
         nextRefreshAtMs = 0L;
     }
 
-    private record BatchResult(Map<String, PlayerTagData> tags, boolean success, boolean profileFallback)
+    private record ProfileResult(String key, PlayerTagData tag) {}
+
+    private record BatchResult(Map<String, PlayerTagData> tags, Set<String> resolvedNames, boolean profileFallback)
     {
+        boolean success() { return !resolvedNames.isEmpty(); }
     }
 }

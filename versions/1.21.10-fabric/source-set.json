@@ -1,5 +1,14 @@
 {
   "main": {
+    "com/mmm/tags/ActiveDiggerTabName.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/tags/ActiveDiggerTabName.java",
+    "com/mmm/tags/AnimatedNameColor.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/tags/AnimatedNameColor.java",
+    "com/mmm/mixin/UnearthedBossBarHudMixin.java": "adapters/shared/compat/1.21.10-fabric/src/main/java/com/mmm/mixin/UnearthedBossBarHudMixin.java",
+    "com/mmm/tags/TierNameFormatter.java": "adapters/shared/src/main/java/com/mmm/tags/TierNameFormatter.java",
+    "com/mmm/mixin/AnimatedNameColorMixin.java": "adapters/shared/compat/1.21.10-fabric/src/main/java/com/mmm/mixin/AnimatedNameColorMixin.java",
+    "com/mmm/WebsiteDisplayHooks.java": "adapters/shared/compat/1.21.10-fabric/src/main/java/com/mmm/WebsiteDisplayHooks.java",
+    "com/mmm/event/UnearthedEvent.java": "core/src/main/java/com/mmm/event/UnearthedEvent.java",
+    "com/mmm/sync/SupporterRoles.java": "core/src/main/java/com/mmm/sync/SupporterRoles.java",
+    "com/mmm/sync/PublicWebsiteJson.java": "core/src/main/java/com/mmm/sync/PublicWebsiteJson.java",
     "com/mmm/tracker/FastLeftClickHeldItem.java": "adapters/shared/compat/1.21.6-fabric/src/main/java/com/mmm/tracker/FastLeftClickHeldItem.java",
     "com/mmm/tracker/MalilibToolPredicate.java": "adapters/shared/src/main/java/com/mmm/tracker/MalilibToolPredicate.java",
     "com/mmm/sync/ExcludedMiningEvidence.java": "core/src/main/java/com/mmm/sync/ExcludedMiningEvidence.java",
@@ -74,7 +83,7 @@
     "com/mmm/mixin/SmallDigItemRendererMixin.java": "versions/1.21.10-fabric/src/main/java/com/mmm/mixin/SmallDigItemRendererMixin.java",
     "com/mmm/mixin/SoundManagerAccessor.java": "adapters/shared/src/main/java/com/mmm/mixin/SoundManagerAccessor.java",
     "com/mmm/mixin/SoundSystemAccessor.java": "adapters/shared/src/main/java/com/mmm/mixin/SoundSystemAccessor.java",
-    "com/mmm/mixin/TeamMixin.java": "adapters/shared/src/main/java/com/mmm/mixin/TeamMixin.java",
+    "com/mmm/mixin/TeamMixin.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/mixin/TeamMixin.java",
     "com/mmm/mixin/WorldRendererAccessor.java": "adapters/shared/src/main/java/com/mmm/mixin/WorldRendererAccessor.java",
     "com/mmm/mixin/WorldRendererMixin.java": "versions/1.21.10-fabric/src/main/java/com/mmm/mixin/WorldRendererMixin.java",
     "com/mmm/MMM.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/MMM.java",
@@ -234,6 +243,9 @@
     "com/mmm/sync/CompetitionSyncSwitches.java": "core/src/main/java/com/mmm/sync/CompetitionSyncSwitches.java"
   },
   "test": {
+    "com/mmm/tags/TierNameColorsTest.java": "shared-tests/compat/1.21-fabric/src/test/java/com/mmm/tags/TierNameColorsTest.java",
+    "com/mmm/sync/SupporterPaletteTest.java": "shared-tests/src/test/java/com/mmm/sync/SupporterPaletteTest.java",
+    "com/mmm/event/UnearthedEventTest.java": "shared-tests/src/test/java/com/mmm/event/UnearthedEventTest.java",
     "com/mmm/storage/SessionOriginTest.java": "versions/1.21.10-fabric/src/test/java/com/mmm/storage/SessionOriginTest.java",
     "com/mmm/sync/ExcludedMiningEvidenceTest.java": "shared-tests/src/test/java/com/mmm/sync/ExcludedMiningEvidenceTest.java",
     "com/mmm/tracker/FastLeftClickPolicyTest.java": "shared-tests/src/test/java/com/mmm/tracker/FastLeftClickPolicyTest.java",

@@ -7,6 +7,7 @@ import java.util.Map;
 import com.mmm.config.Configs;
 import com.mmm.hud.HudModuleId;
 import com.mmm.hud.ActiveDiggersHudRenderer;
+import com.mmm.tags.AnimatedNameColor;
 import com.mmm.hud.MinedBlockOverlayRenderer;
 import com.mmm.ui.MmmUi;
 import com.mmm.util.UiFormat;
@@ -94,7 +95,7 @@ public final class TimerHudRenderer
             case HOURLY -> drawHourly(context, client, preview);
             case BLOCK_STATS -> drawBlockStats(context, client, preview);
             case NOTIFICATION -> drawNotification(context, client, preview);
-            case ACTIVE_DIGGERS -> ActiveDiggersHudRenderer.draw(context, client, preview);
+            case ACTIVE_DIGGERS -> ActiveDiggersHudRenderer.draw(context, client, preview, AnimatedNameColor::username);
             default -> {}
         }
         context.getMatrices().popMatrix();

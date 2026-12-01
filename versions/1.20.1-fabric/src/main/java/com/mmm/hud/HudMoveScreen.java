@@ -31,6 +31,12 @@ public class HudMoveScreen extends Screen
     {
         MmmUi.ensureCursorVisible();
         ControlLayout layout = this.controlLayout();
+        this.addDrawableChild(ButtonWidget.builder(unearthedToggleLabel(), button -> {
+            var setting = Configs.Generic.SHOW_UNEARTHED_BOSS_BAR;
+            setting.setBooleanValue(!setting.getBooleanValue());
+            button.setMessage(unearthedToggleLabel());
+            Configs.saveToFile();
+        }).dimensions(layout.x() + 12, layout.y() + layout.height() - 52, layout.width() - 24, 20).build());
         this.addDrawableChild(ButtonWidget.builder(Text.literal("-"), button -> adjustScale(-0.05D)).dimensions(layout.x() + 12, layout.y() + layout.height() - 28, 22, 20).build());
         this.addDrawableChild(ButtonWidget.builder(Text.literal("+"), button -> adjustScale(0.05D)).dimensions(layout.x() + 38, layout.y() + layout.height() - 28, 22, 20).build());
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Reset"), button -> {
@@ -269,6 +275,11 @@ public class HudMoveScreen extends Screen
         };
         Configs.Generic.HUD_X.setIntegerValue(Math.max(0, Math.min(820, storedX)));
         Configs.Generic.HUD_Y.setIntegerValue(Math.max(0, Math.min(460, storedY)));
+    }
+
+    private static Text unearthedToggleLabel()
+    {
+        return Text.literal("Unearthed Boss Bar: " + (Configs.Generic.SHOW_UNEARTHED_BOSS_BAR.getBooleanValue() ? "ON" : "OFF"));
     }
 
     private ControlLayout controlLayout()

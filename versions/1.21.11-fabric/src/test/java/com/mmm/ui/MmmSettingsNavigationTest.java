@@ -54,8 +54,10 @@ class MmmSettingsNavigationTest
         assertEquals(8, find(hud, "Mining totals").rows().size());
         assertEquals(6, find(hud, "Speed & time").rows().size());
         var goals = find(hud, "Goal display").rows();
-        assertEquals(5, goals.size());
-        assertFalse(goals.stream().anyMatch(row -> row.label().equals("Unearthed Boss Bar")));
+        assertEquals(6, goals.size());
+        assertTrue(goals.stream().anyMatch(row -> row.label().equals("Unearthed Boss Bar")
+                && row.kind() == ControlKind.BOOLEAN
+                && row.config() == com.mmm.config.Configs.Generic.SHOW_UNEARTHED_BOSS_BAR));
         assertEquals(2, find(hud, "HUD background").rows().size());
     }
 

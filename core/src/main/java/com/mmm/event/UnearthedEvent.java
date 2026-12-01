@@ -4,11 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
+import com.mmm.sync.PublicWebsiteJson;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -80,30 +76,17 @@ public final class UnearthedEvent {
         }
     }
 
-    // Created lazily on the worker, never from the render/tick thread. No session, cookies or credentials.
-    private static final class Website {
-        static final HttpClient CLIENT = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
-        static final HttpRequest GET = HttpRequest.newBuilder(URI.create("https://www.mmmaniacs.com/api/unearthed/event"))
-                .timeout(Duration.ofSeconds(10)).header("Accept", "application/json").GET().build();
-    }
-
     private static Snapshot fetch() {
-        HttpClient client = Website.CLIENT;
         if (!isActive()) return null; // An executor-queued request can cross the closing boundary.
         try {
-            var response = client.send(Website.GET, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() != 200) throw new IOException("Unearthed returned HTTP " + response.statusCode());
-            return parse(response.body());
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            throw new CompletionException(ex);
+            return parse(PublicWebsiteJson.UNEARTHED.read());
         } catch (IOException ex) {
             throw new CompletionException(ex);
         }
     }
 
     static Snapshot parse(String body) {
-        JsonObject event = JsonParser.parseString(body).getAsJsonObject().getAsJsonObject("event");
+        JsonObject event = new JsonParser().parse(body).getAsJsonObject().getAsJsonObject("event");
         if (event == null || !"unearthed_2026".equals(event.get("eventId").getAsString())
                 || !"live".equals(event.get("status").getAsString()))
             throw new IllegalArgumentException("Not a live Unearthed 2026 snapshot");

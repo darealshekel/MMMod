@@ -1,5 +1,6 @@
 {
   "main": [
+    "core/src/main/java/com/mmm/sync/PublicWebsiteJson.java",
     "core/src/main/java/com/mmm/event/UnearthedEvent.java",
     "core/src/main/java/com/mmm/sync/SupporterRoles.java",
     "core/src/main/java/com/mmm/sync/ExcludedMiningOffsets.java",
@@ -85,6 +86,7 @@
     "core/src/main/java/com/mmm/sync/CompetitionSyncSwitches.java"
   ],
   "test": [
+    "shared-tests/src/test/java/com/mmm/sync/SupporterPaletteTest.java",
     "shared-tests/src/test/java/com/mmm/event/UnearthedEventTest.java",
     "shared-tests/src/test/java/com/mmm/tracker/FastLeftClickPolicyTest.java",
     "shared-tests/src/test/java/com/mmm/sync/ExcludedMiningEvidenceTest.java",

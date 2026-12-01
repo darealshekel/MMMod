@@ -3,7 +3,7 @@ package com.mmm.tags;
 import com.mmm.util.MmmLog;
 import com.mmm.Reference;
 import com.mmm.config.Configs;
-import com.mmm.legacy.social.LegacySocialText;
+import com.mmm.sync.SupporterRoles;
 import com.mmm.social.ActiveDiggerManager;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -13,7 +13,6 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +25,6 @@ import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.LiteralText;
-import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 
 public final class TierTagManager
@@ -110,17 +108,7 @@ public final class TierTagManager
         }
         String normalized = PlayerTagPayload.normalize(username);
         PlayerTagData tag = tags.get(normalized);
-        if (tag == null)
-        {
-            return null;
-        }
-
-        String displayName = knownNames.getOrDefault(normalized, username);
-        Text decorated = new LiteralText("").setStyle(original.getStyle().copy());
-        decorated.append(LegacySocialText.rgb(PlayerTagPayload.formatBlocks(tag.totalBlocks()), tag.colorRgb()));
-        decorated.append(LegacySocialText.text(" | ", Formatting.DARK_GRAY));
-        decorated.append(new LiteralText(displayName).setStyle(original.getStyle().copy().setColor(Formatting.WHITE)));
-        return decorated;
+        return LegacyNameFormatter.format(username, original, tag, SupporterRoles.styleFor(username), false);
     }
 
     public static Text decorateDisplayedName(Text original)
@@ -129,8 +117,7 @@ public final class TierTagManager
         {
             return null;
         }
-        Collection<String> names = knownNames.values();
-        String username = PlayerTagPayload.findKnownUsername(Formatting.strip(original.getString()), names);
+        String username = LegacyNameFormatter.displayedName(original, knownNames);
         return username.isBlank() ? null : decorateName(username, original);
     }
 

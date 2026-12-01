@@ -1,5 +1,13 @@
 {
   "main": {
+    "com/mmm/tags/TierNameFormatter.java": "adapters/shared/src/main/java/com/mmm/tags/TierNameFormatter.java",
+    "com/mmm/tags/AnimatedNameColor.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/tags/AnimatedNameColor.java",
+    "com/mmm/mixin/AnimatedNameColorMixin.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/mixin/AnimatedNameColorMixin.java",
+    "com/mmm/mixin/UnearthedBossBarHudMixin.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/mixin/UnearthedBossBarHudMixin.java",
+    "com/mmm/tags/ActiveDiggerTabName.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/tags/ActiveDiggerTabName.java",
+    "com/mmm/event/UnearthedEvent.java": "core/src/main/java/com/mmm/event/UnearthedEvent.java",
+    "com/mmm/sync/SupporterRoles.java": "core/src/main/java/com/mmm/sync/SupporterRoles.java",
+    "com/mmm/sync/PublicWebsiteJson.java": "core/src/main/java/com/mmm/sync/PublicWebsiteJson.java",
     "com/mmm/timer/ConfirmedBreaks.java": "core/src/main/java/com/mmm/timer/ConfirmedBreaks.java",
     "com/mmm/mixin/ClientWorldMixin.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/mixin/ClientWorldMixin.java",
     "com/mmm/tracker/FastLeftClickHeldItem.java": "adapters/shared/src/main/java/com/mmm/tracker/FastLeftClickHeldItem.java",
@@ -71,7 +79,7 @@
     "com/mmm/mixin/SmallDigItemRendererMixin.java": "adapters/shared/src/main/java/com/mmm/mixin/SmallDigItemRendererMixin.java",
     "com/mmm/mixin/SoundManagerAccessor.java": "adapters/shared/src/main/java/com/mmm/mixin/SoundManagerAccessor.java",
     "com/mmm/mixin/SoundSystemAccessor.java": "adapters/shared/src/main/java/com/mmm/mixin/SoundSystemAccessor.java",
-    "com/mmm/mixin/TeamMixin.java": "adapters/shared/src/main/java/com/mmm/mixin/TeamMixin.java",
+    "com/mmm/mixin/TeamMixin.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/mixin/TeamMixin.java",
     "com/mmm/mixin/WorldRendererAccessor.java": "adapters/shared/compat/1.17.1-fabric/src/main/java/com/mmm/mixin/WorldRendererAccessor.java",
     "com/mmm/mixin/WorldRendererMixin.java": "versions/1.20.1-fabric/src/main/java/com/mmm/mixin/WorldRendererMixin.java",
     "com/mmm/MMM.java": "adapters/shared/src/main/java/com/mmm/MMM.java",
@@ -201,6 +209,9 @@
     "com/mmm/sync/PushTokenState.java": "core/src/main/java/com/mmm/sync/PushTokenState.java"
   },
   "test": {
+    "com/mmm/tags/TierNameColorsTest.java": "adapters/shared/compat/early-fabric-event/src/test/java/com/mmm/tags/TierNameColorsTest.java",
+    "com/mmm/sync/SupporterPaletteTest.java": "shared-tests/src/test/java/com/mmm/sync/SupporterPaletteTest.java",
+    "com/mmm/event/UnearthedEventTest.java": "shared-tests/src/test/java/com/mmm/event/UnearthedEventTest.java",
     "com/mmm/storage/SessionProvenanceTest.java": "versions/1.20.1-fabric/src/test/java/com/mmm/storage/SessionProvenanceTest.java",
     "com/mmm/sync/SessionVersionPayloadTest.java": "versions/1.20.1-fabric/src/test/java/com/mmm/sync/SessionVersionPayloadTest.java",
     "com/mmm/timer/ConfirmedBreaksTest.java": "shared-tests/src/test/java/com/mmm/timer/ConfirmedBreaksTest.java",

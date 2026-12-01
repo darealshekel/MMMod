@@ -2,20 +2,46 @@ package com.mmm.tags;
 
 import com.mmm.sync.SupporterRoles;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextColor;
-import net.minecraft.text.TextVisitFactory;
+import net.minecraft.text.TranslatableText;
+import net.minecraft.client.font.TextVisitFactory;
 
 final class TierNameFormatter
 {
     private static final Pattern NAME_TOKEN = Pattern.compile("[A-Za-z0-9_]+");
-    private static final Text DIVIDER = Text.literal(" | ").styled(style -> style.withColor(0x777777));
+    private static final Text DIVIDER = new LiteralText(" | ").styled(style -> style.withColor(0x777777));
 
     private TierNameFormatter() {}
+
+    // Legacy chat has no Decoration.Parameter.SENDER hook. Use the translation's
+    // sender slot, never a matching name from the message body or team label.
+    static MutableText chatSender(Text original, Function<Text, MutableText> decorate)
+    {
+        if (!(original instanceof TranslatableText chat)) return null;
+        int index = switch (chat.getKey()) {
+            case "chat.type.text", "chat.type.announcement", "chat.type.emote", "commands.message.display.incoming" -> 0;
+            case "chat.type.team.text", "chat.type.team.sent" -> 1;
+            default -> -1;
+        };
+        Object[] args = chat.getArgs();
+        if (index < 0 || args.length <= index + 1) return null;
+        Text sender = args[index] instanceof Text text ? text
+                : args[index] instanceof String s ? new LiteralText(s) : null;
+        MutableText decorated = sender == null ? null : decorate.apply(sender);
+        if (decorated == null) return null;
+        Object[] replacement = args.clone();
+        replacement[index] = decorated;
+        MutableText result = new TranslatableText(chat.getKey(), replacement).setStyle(chat.getStyle());
+        for (Text sibling : chat.getSiblings()) result.append(sibling);
+        return result;
+    }
 
     static String findDisplayedUsername(Text original, Map<String, String> names)
     {
@@ -39,20 +65,20 @@ final class TierNameFormatter
     static MutableText format(PlayerTagData tag, String username, Text original, SupporterRoles.Style roleStyle)
     {
         // Team, tab and chat hooks can see the same name in succession. Identify our
-        // own separator by content identity (also survives Text.copy), not by its label.
+        // own separator by its private color identity, not just its visible label.
         if (alreadyDecorated(original)) return null;
         boolean hasGradient = roleStyle != SupporterRoles.Style.NONE;
         if (tag == null && !hasGradient) return null;
-        MutableText result = Text.empty();
-        if (tag != null) result.append(Text.literal(PlayerTagPayload.formatBlocks(tag.totalBlocks()))
+        MutableText result = new LiteralText("");
+        if (tag != null) result.append(new LiteralText(PlayerTagPayload.formatBlocks(tag.totalBlocks()))
                         .styled(style -> style.withColor(tag.colorRgb())))
-                .append(DIVIDER.copy());
+                .append(DIVIDER.shallowCopy());
 
-        return appendUsername(result, username, original, roleStyle, false);
+        return appendUsername(result, username, original, roleStyle);
     }
 
-    static MutableText appendUsername(MutableText result, String username, Text original,
-                                      SupporterRoles.Style roleStyle, boolean keepAffixes)
+    private static MutableText appendUsername(MutableText result, String username, Text original,
+                                      SupporterRoles.Style roleStyle)
     {
         Matcher tokens = NAME_TOKEN.matcher(TextVisitFactory.removeFormattingCodes(original));
         int start = -1;
@@ -75,18 +101,16 @@ final class TierNameFormatter
                     if (marker.equals(style.getColor()) && marker != style.getColor()) style = style.withColor((TextColor)null);
                     style = style.withColor(marker);
                 }
-                result.append(Text.literal(Character.toString(cp)).setStyle(style));
-            } else if (keepAffixes) {
-                result.append(Text.literal(Character.toString(cp)).setStyle(style));
+                result.append(new LiteralText(Character.toString(cp)).setStyle(style));
             }
-            return keepAffixes || offset[0] < end;
+            return offset[0] < end;
         });
         return result;
     }
 
     private static boolean alreadyDecorated(Text text)
     {
-        if (text.getContent() == DIVIDER.getContent()) return true;
+        if (text.getStyle().getColor() == DIVIDER.getStyle().getColor() && " | ".equals(text.asString())) return true;
         for (Text child : text.getSiblings())
             if (alreadyDecorated(child)) return true;
         return false;

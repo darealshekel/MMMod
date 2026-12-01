@@ -32,6 +32,7 @@ public class HudMoveScreen extends CompatScreen
     {
         MmmUi.ensureCursorVisible();
         ControlLayout layout = this.controlLayout();
+        this.addRenderableWidget(UnearthedToggle.button(layout.x() + 12, layout.y() + layout.height() - 52, layout.width() - 24));
         this.addRenderableWidget(Button.builder(Component.literal("-"), button -> adjustScale(-0.05D)).bounds(layout.x() + 12, layout.y() + layout.height() - 28, 22, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("+"), button -> adjustScale(0.05D)).bounds(layout.x() + 38, layout.y() + layout.height() - 28, 22, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("Reset"), button -> {
@@ -275,9 +276,9 @@ public class HudMoveScreen extends CompatScreen
     private ControlLayout controlLayout()
     {
         int panelW = 284;
-        int panelH = 210;
+        int panelH = Math.min(234, this.height);
         int panelX = Math.max(12, this.width - panelW - 12);
-        int panelY = 12;
+        int panelY = Math.max(0, Math.min(12, this.height - panelH));
         return new ControlLayout(panelX, panelY, panelW, panelH);
     }
 

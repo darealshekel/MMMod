@@ -9,6 +9,7 @@ import com.mmm.config.FeatureToggle;
 import com.mmm.social.ActiveDiggerManager;
 import com.mmm.tracker.MiningStats;
 import com.mmm.tags.TierTagManager;
+import com.mmm.tags.ActiveDiggerTabName;
 import com.mmm.util.UiFormat;
 
 import com.mmm.compat.DrawContext;
@@ -62,7 +63,8 @@ public abstract class PlayerListHudMixin
         MutableText activeDecorated = ActiveDiggerManager.decorateName(entry.getProfile().getName(), displayed);
         if (activeDecorated != null)
         {
-            cir.setReturnValue(activeDecorated);
+            cir.setReturnValue(Configs.Generic.TIER_NAME_TAGS.getBooleanValue() ? activeDecorated
+                    : ActiveDiggerTabName.colorUsername(entry.getProfile().getName(), activeDecorated));
         }
         else if (tierDecorated != null)
         {

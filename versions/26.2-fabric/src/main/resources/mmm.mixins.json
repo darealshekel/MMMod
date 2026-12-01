@@ -3,6 +3,8 @@
   "package": "com.mmm.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "AnimatedNameColorMixin",
+    "UnearthedBossBarHudMixin",
     "AdvancementsScreenMixin",
     "AdvancementWidgetMixin",
     "HandledScreenAccessor",

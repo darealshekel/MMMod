@@ -1,6 +1,7 @@
 package com.mmm.tags;
 
 import com.mmm.config.Configs;
+import com.mmm.sync.SupporterRoles;
 import com.mmm.legacy.social.LegacySocialHooks;
 import com.mmm.legacy.social.LegacySocialText;
 import java.util.LinkedHashMap;
@@ -74,6 +75,37 @@ class LegacyTagTest {
         assertEquals(Formatting.GOLD, LegacySocialText.nearestColor(0xFFB300));
         Configs.Generic.TIER_NAME_TAGS.setBooleanValue(false);
         assertNull(TierTagManager.decorateName("OfflineMiner", new LiteralText("OfflineMiner")));
+    }
+
+    @Test void preservesTeamFormattingAcrossComponentsAndInlineCodes() {
+        var name = new LiteralText("[VIP] \u00a7cOff");
+        name.append(new LiteralText("lineMiner").setStyle(new net.minecraft.text.Style().setColor(Formatting.BLUE).setBold(true)));
+        name.append(" [team]");
+        var formatted = TierTagManager.decorateName("OfflineMiner", name);
+        assertEquals("123.5k | OfflineMiner", formatted.getString());
+        var glyphs = formatted.getSiblings();
+        assertEquals(Formatting.RED, glyphs.get(2).getStyle().getColor());
+        assertEquals(Formatting.BLUE, glyphs.get(5).getStyle().getColor());
+        assertTrue(glyphs.get(5).getStyle().isBold());
+        assertNull(TierTagManager.decorateName("OfflineMiner", formatted.copy()));
+        assertNull(TierTagManager.decorateName("OfflineMiner", new LiteralText("OfflineMiner vs OfflineMiner")));
+        assertNull(TierTagManager.decorateName("OfflineMiner", new LiteralText("NotOfflineMiner")));
+        assertEquals("", LegacyNameFormatter.displayedName(new LiteralText("One and Two"), Map.of("one", "One", "two", "Two")));
+    }
+
+    @Test void samplesOnlySupporterGlyphsAtDrawTimeEvenAfterCopy() {
+        var name = new LiteralText("[G] Example !").setStyle(new net.minecraft.text.Style().setColor(Formatting.AQUA).setItalic(true));
+        var styled = LegacyNameFormatter.format("Example", name, null, SupporterRoles.Style.CYAN, true);
+        assertEquals("[G] Example !", styled.getString());
+        String line = styled.copy().getFormattedString();
+        int start = line.indexOf('E'), end = line.lastIndexOf('e');
+        assertEquals(-1, LegacyNameColor.rgb(line, line.indexOf('G'), 0));
+        assertEquals(-1, LegacyNameColor.rgb(line, line.indexOf('!'), 0));
+        assertEquals(SupporterRoles.Style.CYAN.animatedRgb(0, 0), LegacyNameColor.rgb(line, start, 0));
+        assertEquals(SupporterRoles.Style.CYAN.animatedRgb(1, 1500), LegacyNameColor.rgb(line, end, 1500));
+        assertNotEquals(LegacyNameColor.rgb(line, start, 0), LegacyNameColor.rgb(line, start, 1500));
+        assertEquals("[G] Example !", Formatting.strip(line));
+        assertSame(name, LegacyNameFormatter.active("NotASupporter", name));
     }
 
     private static void seed(String name, Object value) throws Exception {

@@ -13,12 +13,17 @@ public final class HudEditorScreen extends LegacyScreen {
     private String selectedId = "mmm:MAIN";
     private boolean dragging;
     private int dx, dy;
+    private ButtonWidget eventButton;
+    private static String eventLabel() {
+        return "Unearthed Boss Bar: " + (Configs.Generic.SHOW_UNEARTHED_BOSS_BAR.getBooleanValue() ? "ON" : "OFF");
+    }
     public HudEditorScreen(Screen parent) { super(parent, "HUD Layout"); }
     private HudModules.Module selected() {
         return HudModules.modules().stream().filter(m -> m.id().equals(selectedId)).findFirst().orElse(null);
     }
     @Override public void init() {
         super.init(); buttons.clear();
+        eventButton = button(7, width - 145, 4, 141, eventLabel());
         int w = Math.max(28, Math.min(100, (width - 40) / 7));
         int x = (width - w * 7 - 24) / 2, y = height - 26;
         button(1, x, y, w, "<");
@@ -53,6 +58,11 @@ public final class HudEditorScreen extends LegacyScreen {
             int index = 0;
             for (int i = 0; i < modules.size(); i++) if (modules.get(i).id().equals(selectedId)) index = i;
             selectedId = modules.get(Math.floorMod(index + (b.id == 1 ? -1 : 1), modules.size())).id();
+        } else if (b == eventButton) {
+            var setting = Configs.Generic.SHOW_UNEARTHED_BOSS_BAR;
+            setting.setBooleanValue(!setting.getBooleanValue());
+            b.message = eventLabel();
+            Configs.saveToFile();
         } else if (module != null && b.id == 3) module.scale(-0.05);
         else if (module != null && b.id == 4) module.scale(0.05);
         else if (module != null && b.id == 5) module.toggle();
@@ -60,7 +70,9 @@ public final class HudEditorScreen extends LegacyScreen {
         else super.buttonClicked(b);
     }
     @Override protected void mouseClicked(int x, int y, int b) {
-        if (y >= height - 43) { super.mouseClicked(x, y, b); return; }
+        if (y >= height - 43 || (x >= width - 145 && x < width - 4 && y >= 4 && y < 24)) {
+            super.mouseClicked(x, y, b); return;
+        }
         if (b != 0) return;
         List<HudModules.Module> modules = HudModules.modules();
         for (int i = modules.size() - 1; i >= 0; i--) {

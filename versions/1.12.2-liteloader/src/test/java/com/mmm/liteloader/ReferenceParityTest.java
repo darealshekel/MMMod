@@ -33,8 +33,12 @@ class ReferenceParityTest {
                     : Path.of("reference-1.21/src/main/java/com/mmm", file);
             String baseline = Files.readString(reference);
             if (file.equals("config/Configs.java")) {
-                // Only the four collection preferences are adopted from the newer config model.
+                // Adopt the shipped collection preferences and the event visibility setting.
                 String latest = Files.readString(root.resolve(modern.get(logical).getAsString()));
+                String event = latest.lines().filter(line -> line.contains("ConfigBoolean SHOW_UNEARTHED_BOSS_BAR =")).findFirst().orElseThrow();
+                baseline = baseline.replace("        public static final ConfigBoolean SHOW_ACTIVE_DIGGERS",
+                        event + "\n        public static final ConfigBoolean SHOW_ACTIVE_DIGGERS")
+                        .replace("                SHOW_ACTIVE_DIGGERS,", "                SHOW_UNEARTHED_BOSS_BAR,\n                SHOW_ACTIVE_DIGGERS,");
                 var additions = latest.lines().filter(line -> line.matches(".*public static final Config(Integer|Boolean) COLLECTION_(FILTER|SORT|CATEGORY|GLOBAL) =.*")).toList();
                 assertEquals(4, additions.size());
                 baseline = baseline.replace("        public static final ConfigBoolean SHARE_COLLECTION_MILESTONES",

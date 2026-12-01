@@ -71,6 +71,8 @@ final class LegacySettingsModel {
                     page = Page.HUD;
                     section = name.startsWith("BLOCK_STATS_") ? "Block stats" : name.startsWith("TIMER_NOTIFICATION_") ? "Notification position" : name.startsWith("TIMER_") ? "Block timer" : "Main HUD";
                     if (name.equals("TIMER_CREDITS")) capability = "timer-credits";
+                } else if (name.equals("SHOW_UNEARTHED_BOSS_BAR")) {
+                    page = Page.HUD; section = "Layout";
                 } else if (name.equals("MENU_HEX_COLOR") || name.equals("MENU_OPACITY")) {
                     page = Page.COLORS; section = "Menu";
                 } else if (name.equals("ALWAYS_OVERRIDE_XP_BAR") || name.equals("SHOW_GOAL_PERCENT")) {
@@ -99,6 +101,7 @@ final class LegacySettingsModel {
                 if (page == Page.HUD && (name.endsWith("_X") || name.endsWith("_Y") || name.endsWith("_SCALE") || name.equals("HUD_ALIGNMENT")))
                     section += " position";
                 String label = switch (name) {
+                    case "SHOW_UNEARTHED_BOSS_BAR" -> "Unearthed Boss Bar";
                     case "HUD_TITLE_VISIBLE" -> "MMM Header";
                     case "HUD_GLOBAL_TOTAL_VISIBLE" -> "Global Total";
                     case "HUD_RANK_OVERTAKE_VISIBLE" -> "Rank Overtake Estimate";

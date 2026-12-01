@@ -380,117 +380,105 @@
     "kind": "test",
     "logical": "com/mmm/storage/SessionOriginTest.java",
     "target": "versions/1.21.10-fabric/src/test/java/com/mmm/storage/SessionOriginTest.java",
-    "users": ["1.21.10-fabric"],
+    "users": [
+      "1.21.10-fabric"
+    ],
     "portable": false
   },
   {
     "kind": "test",
     "logical": "com/mmm/storage/SessionProvenanceTest.java",
     "target": "versions/1.21-fabric/src/test/java/com/mmm/storage/SessionProvenanceTest.java",
-    "users": ["1.21-fabric"],
+    "users": [
+      "1.21-fabric"
+    ],
     "portable": false
   },
   {
     "kind": "test",
     "logical": "com/mmm/sync/SessionVersionPayloadTest.java",
     "target": "versions/1.21-fabric/src/test/java/com/mmm/sync/SessionVersionPayloadTest.java",
-    "users": ["1.21-fabric"],
+    "users": [
+      "1.21-fabric"
+    ],
     "portable": false
   },
   {
     "kind": "main",
     "logical": "com/mmm/event/UnearthedEvent.java",
     "target": "core/src/main/java/com/mmm/event/UnearthedEvent.java",
-    "users": ["1.21-fabric"],
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric"
+    ],
     "portable": true
   },
   {
     "kind": "test",
     "logical": "com/mmm/event/UnearthedEventTest.java",
     "target": "shared-tests/src/test/java/com/mmm/event/UnearthedEventTest.java",
-    "users": ["1.21-fabric"],
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric"
+    ],
     "portable": true
-  },
-  {
-    "kind": "main",
-    "logical": "com/mmm/tags/ActiveDiggerTabName.java",
-    "target": "versions/1.21-fabric/src/main/java/com/mmm/tags/ActiveDiggerTabName.java",
-    "users": [
-      "1.21-fabric"
-    ],
-    "portable": false
-  },
-  {
-    "kind": "main",
-    "logical": "com/mmm/tags/AnimatedNameColor.java",
-    "target": "versions/1.21-fabric/src/main/java/com/mmm/tags/AnimatedNameColor.java",
-    "users": [
-      "1.21-fabric"
-    ],
-    "portable": false
-  },
-  {
-    "kind": "main",
-    "logical": "com/mmm/mixin/AnimatedNameColorMixin.java",
-    "target": "versions/1.21-fabric/src/main/java/com/mmm/mixin/AnimatedNameColorMixin.java",
-    "users": [
-      "1.21-fabric"
-    ],
-    "portable": false
-  },
-  {
-    "kind": "main",
-    "logical": "com/mmm/mixin/UnearthedBossBarHudMixin.java",
-    "target": "versions/1.21-fabric/src/main/java/com/mmm/mixin/UnearthedBossBarHudMixin.java",
-    "users": [
-      "1.21-fabric"
-    ],
-    "portable": false
   },
   {
     "kind": "main",
     "logical": "com/mmm/sync/SupporterRoles.java",
     "target": "core/src/main/java/com/mmm/sync/SupporterRoles.java",
     "users": [
-      "1.21-fabric"
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric"
     ],
     "portable": true
   },
   {
     "kind": "main",
     "logical": "com/mmm/tags/TierNameFormatter.java",
-    "target": "versions/1.21-fabric/src/main/java/com/mmm/tags/TierNameFormatter.java",
-    "users": [
-      "1.21-fabric"
-    ],
-    "portable": false
-  },
-  {
-    "kind": "main",
-    "logical": "com/mmm/tags/TierNameFormatter.java",
     "target": "adapters/shared/src/main/java/com/mmm/tags/TierNameFormatter.java",
     "users": [
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
       "1.21.1-fabric",
       "1.21.4-fabric",
-      "1.21.6-fabric"
-    ],
-    "portable": false
-  },
-  {
-    "kind": "main",
-    "logical": "com/mmm/mixin/TeamMixin.java",
-    "target": "versions/1.21-fabric/src/main/java/com/mmm/mixin/TeamMixin.java",
-    "users": [
-      "1.21-fabric"
-    ],
-    "portable": false
-  },
-  {
-    "kind": "test",
-    "logical": "com/mmm/tags/TierNameColorsTest.java",
-    "target": "versions/1.21-fabric/src/test/java/com/mmm/tags/TierNameColorsTest.java",
-    "users": [
-      "1.21-fabric"
+      "1.21.6-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric"
     ],
     "portable": false
   },
@@ -4289,10 +4277,7 @@
     "logical": "com/mmm/mixin/PlayerListHudMixin.java",
     "target": "adapters/shared/src/main/java/com/mmm/mixin/PlayerListHudMixin.java",
     "users": [
-      "1.12.2-liteloader",
-      "1.21.1-fabric",
-      "1.21.4-fabric",
-      "1.21.6-fabric"
+      "1.12.2-liteloader"
     ],
     "portable": false
   },
@@ -4628,15 +4613,7 @@
     "logical": "com/mmm/mixin/TeamMixin.java",
     "target": "adapters/shared/src/main/java/com/mmm/mixin/TeamMixin.java",
     "users": [
-      "1.12.2-liteloader",
-      "1.17.1-fabric",
-      "1.19.4-fabric",
-      "1.20.1-fabric",
-      "1.21.1-fabric",
-      "1.21.4-fabric",
-      "1.21.6-fabric",
-      "1.21.10-fabric",
-      "1.21.11-fabric"
+      "1.12.2-liteloader"
     ],
     "portable": false
   },
@@ -7305,6 +7282,7 @@
       "1.21.6-fabric",
       "1.21.10-fabric",
       "1.21.11-fabric",
+      "26.1.2-fabric",
       "26.2-fabric",
       "26.3-fabric"
     ],
@@ -7387,6 +7365,7 @@
     "logical": "com/mmm/tags/TierTagManager.java",
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/tags/TierTagManager.java",
     "users": [
+      "26.1.2-fabric",
       "26.2-fabric",
       "26.3-fabric"
     ],
@@ -7416,15 +7395,6 @@
     "target": "versions/1.21.11-fabric/src/main/java/com/mmm/tags/TierTagManager.java",
     "users": [
       "1.21.11-fabric"
-    ],
-    "portable": false
-  },
-  {
-    "kind": "main",
-    "logical": "com/mmm/tags/TierTagManager.java",
-    "target": "versions/26.1.2-fabric/src/main/java/com/mmm/tags/TierTagManager.java",
-    "users": [
-      "26.1.2-fabric"
     ],
     "portable": false
   },
@@ -13467,6 +13437,395 @@
       "1.21.6-fabric",
       "1.21.10-fabric",
       "1.21.11-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/legacy/LegacyEventBar.java",
+    "target": "versions/1.12.2-liteloader/src/main/java/com/mmm/legacy/LegacyEventBar.java",
+    "users": [
+      "1.12.2-liteloader"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/legacy/mixin/BossOverlayAccessor.java",
+    "target": "versions/1.12.2-liteloader/src/main/java/com/mmm/legacy/mixin/BossOverlayAccessor.java",
+    "users": [
+      "1.12.2-liteloader"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/legacy/social/mixin/SocialNameColorMixin.java",
+    "target": "versions/1.12.2-liteloader/src/main/java/com/mmm/legacy/social/mixin/SocialNameColorMixin.java",
+    "users": [
+      "1.12.2-liteloader"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/tags/LegacyNameColor.java",
+    "target": "versions/1.12.2-liteloader/src/main/java/com/mmm/tags/LegacyNameColor.java",
+    "users": [
+      "1.12.2-liteloader"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/tags/LegacyNameFormatter.java",
+    "target": "versions/1.12.2-liteloader/src/main/java/com/mmm/tags/LegacyNameFormatter.java",
+    "users": [
+      "1.12.2-liteloader"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/sync/PublicWebsiteJson.java",
+    "target": "core/src/main/java/com/mmm/sync/PublicWebsiteJson.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/sync/SupporterPaletteTest.java",
+    "target": "shared-tests/src/test/java/com/mmm/sync/SupporterPaletteTest.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/tags/TierNameFormatter.java",
+    "target": "versions/1.17.1-fabric/src/main/java/com/mmm/tags/TierNameFormatter.java",
+    "users": [
+      "1.17.1-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/tags/AnimatedNameColor.java",
+    "target": "versions/1.17.1-fabric/src/main/java/com/mmm/tags/AnimatedNameColor.java",
+    "users": [
+      "1.17.1-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/AnimatedNameColorMixin.java",
+    "target": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/mixin/AnimatedNameColorMixin.java",
+    "users": [
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/UnearthedBossBarHudMixin.java",
+    "target": "adapters/shared/compat/matrix-event/src/main/java/com/mmm/mixin/UnearthedBossBarHudMixin.java",
+    "users": [
+      "1.17.1-fabric",
+      "1.19.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/TeamMixin.java",
+    "target": "versions/1.17.1-fabric/src/main/java/com/mmm/mixin/TeamMixin.java",
+    "users": [
+      "1.17.1-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/tags/TierNameColorsTest.java",
+    "target": "adapters/shared/compat/early-fabric-event/src/test/java/com/mmm/tags/TierNameColorsTest.java",
+    "users": [
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/tags/AnimatedNameColor.java",
+    "target": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/tags/AnimatedNameColor.java",
+    "users": [
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/tags/ActiveDiggerTabName.java",
+    "target": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/tags/ActiveDiggerTabName.java",
+    "users": [
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/TeamMixin.java",
+    "target": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/mixin/TeamMixin.java",
+    "users": [
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/UnearthedBossBarHudMixin.java",
+    "target": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/mixin/UnearthedBossBarHudMixin.java",
+    "users": [
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/tags/TierNameColorsTest.java",
+    "target": "shared-tests/compat/1.21-fabric/src/test/java/com/mmm/tags/TierNameColorsTest.java",
+    "users": [
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/event/CommunityFeatureHooks.java",
+    "target": "adapters/shared/compat/event-tab-1.21/src/main/java/com/mmm/event/CommunityFeatureHooks.java",
+    "users": [
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/PlayerListHudMixin.java",
+    "target": "adapters/shared/compat/event-tab-1.21/src/main/java/com/mmm/mixin/PlayerListHudMixin.java",
+    "users": [
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/AnimatedNameColorMixin.java",
+    "target": "adapters/shared/compat/text-drawer-1.21.4/src/main/java/com/mmm/mixin/AnimatedNameColorMixin.java",
+    "users": [
+      "1.21.4-fabric",
+      "1.21.6-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/AnimatedNameColorMixin.java",
+    "target": "adapters/shared/compat/1.21.10-fabric/src/main/java/com/mmm/mixin/AnimatedNameColorMixin.java",
+    "users": [
+      "1.21.10-fabric",
+      "1.21.11-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/WebsiteDisplayHooks.java",
+    "target": "adapters/shared/compat/1.21.10-fabric/src/main/java/com/mmm/WebsiteDisplayHooks.java",
+    "users": [
+      "1.21.10-fabric",
+      "1.21.11-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/tags/TierNameFormatter.java",
+    "target": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/tags/TierNameFormatter.java",
+    "users": [
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/tags/AnimatedNameColor.java",
+    "target": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/tags/AnimatedNameColor.java",
+    "users": [
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/AnimatedNameColorMixin.java",
+    "target": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/mixin/AnimatedNameColorMixin.java",
+    "users": [
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/UnearthedBossBarHudMixin.java",
+    "target": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/mixin/UnearthedBossBarHudMixin.java",
+    "users": [
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/hud/UnearthedToggle.java",
+    "target": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/hud/UnearthedToggle.java",
+    "users": [
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/tags/TierNameColorsTest.java",
+    "target": "shared-tests/compat/26.1.2-fabric/src/test/java/com/mmm/tags/TierNameColorsTest.java",
+    "users": [
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/tags/ActiveDiggerTabName.java",
+    "target": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/tags/ActiveDiggerTabName.java",
+    "users": [
+      "26.2-fabric",
+      "26.3-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/tags/LegacyChatSenderTest.java",
+    "target": "versions/1.17.1-fabric/src/test/java/com/mmm/tags/LegacyChatSenderTest.java",
+    "users": [
+      "1.17.1-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/UnearthedBossBarHudMixin.java",
+    "target": "adapters/shared/compat/event-tab-1.21/src/main/java/com/mmm/mixin/UnearthedBossBarHudMixin.java",
+    "users": [
+      "1.21.6-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/UnearthedBossBarHudMixin.java",
+    "target": "adapters/shared/compat/1.21.10-fabric/src/main/java/com/mmm/mixin/UnearthedBossBarHudMixin.java",
+    "users": [
+      "1.21.10-fabric",
+      "1.21.11-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/event/UnearthedVisibilityTest.java",
+    "target": "shared-tests/compat/26.1.2-fabric/src/test/java/com/mmm/event/UnearthedVisibilityTest.java",
+    "users": [
       "26.1.2-fabric",
       "26.2-fabric",
       "26.3-fabric"

@@ -107,6 +107,7 @@ public class Configs
         public static final ConfigBoolean SHOW_MMM_CHAT_MESSAGES = new ConfigBoolean("showMmmChatMessages", true, "Show messages from linked MMM players in Minecraft chat.");
         public static final ConfigBoolean CENSOR_MMM_CHAT = new ConfigBoolean("censorMmmChat", true, "Hide slurs in MMM chat messages.");
         public static final ConfigStringList MMM_CHAT_IGNORED_PLAYERS = new ConfigStringList("mmmChatIgnoredPlayers", ImmutableList.of(), "Minecraft players hidden from MMM chat and milestone messages.");
+        public static final ConfigBoolean SHOW_UNEARTHED_BOSS_BAR = new ConfigBoolean("showUnearthedBossBar", true, "Show community mining progress during the Unearthed event.");
         public static final ConfigBoolean SHOW_ACTIVE_DIGGERS = new ConfigBoolean("showActiveDiggers", true, "Mark active MMM miners in the player list.");
         public static final ConfigBoolean ACTIVE_DIGGERS_FRIENDS_ONLY = new ConfigBoolean("activeDiggersFriendsOnly", false, "Only mark active miners from your MMM friends list.");
         public static final ConfigInteger HUD_X = new ConfigInteger("hudX", 4, 0, 820, "Mining HUD horizontal position.");
@@ -214,6 +215,7 @@ public class Configs
                 SHOW_MMM_CHAT_MESSAGES,
                 CENSOR_MMM_CHAT,
                 MMM_CHAT_IGNORED_PLAYERS,
+                SHOW_UNEARTHED_BOSS_BAR,
                 SHOW_ACTIVE_DIGGERS,
                 ACTIVE_DIGGERS_FRIENDS_ONLY,
                 HUD_X,
@@ -325,6 +327,7 @@ public class Configs
                 SHOW_MMM_CHAT_MESSAGES,
                 CENSOR_MMM_CHAT,
                 MMM_CHAT_IGNORED_PLAYERS,
+                SHOW_UNEARTHED_BOSS_BAR,
                 SHOW_ACTIVE_DIGGERS,
                 ACTIVE_DIGGERS_FRIENDS_ONLY,
                 HUD_X,

@@ -12,7 +12,6 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -106,19 +105,8 @@ public final class TierTagManager
         }
         String normalized = PlayerTagPayload.normalize(username);
         PlayerTagData tag = tags.get(normalized);
-        if (tag == null)
-        {
-            return null;
-        }
-
         String displayName = knownNames.getOrDefault(normalized, username);
-        MutableText decorated = new net.minecraft.text.LiteralText("").setStyle(original.getStyle());
-        decorated.append(new net.minecraft.text.LiteralText(PlayerTagPayload.formatBlocks(tag.totalBlocks()))
-                .styled(style -> style.withColor(tag.colorRgb())));
-        decorated.append(new net.minecraft.text.LiteralText(" | ").styled(style -> style.withColor(0x777777)));
-        decorated.append(new net.minecraft.text.LiteralText(displayName)
-                .setStyle(original.getStyle().withColor(0xFFFFFF)));
-        return decorated;
+        return TierNameFormatter.format(tag, displayName, original);
     }
 
     public static MutableText decorateDisplayedName(Text original)
@@ -127,8 +115,7 @@ public final class TierTagManager
         {
             return null;
         }
-        Collection<String> names = knownNames.values();
-        String username = PlayerTagPayload.findKnownUsername(original.getString(), names);
+        String username = TierNameFormatter.findDisplayedUsername(original, knownNames);
         return username.isBlank() ? null : decorateName(username, original);
     }
 
@@ -138,26 +125,7 @@ public final class TierTagManager
         {
             return null;
         }
-        String raw = original.getString();
-        String username = PlayerTagPayload.findKnownUsername(raw, knownNames.values());
-        if (username.isBlank())
-        {
-            return null;
-        }
-        PlayerTagData tag = tags.get(PlayerTagPayload.normalize(username));
-        int start = raw.indexOf(username);
-        if (tag == null || start < 0)
-        {
-            return null;
-        }
-
-        MutableText line = new net.minecraft.text.LiteralText(raw.substring(0, start)).setStyle(original.getStyle());
-        line.append(new net.minecraft.text.LiteralText(PlayerTagPayload.formatBlocks(tag.totalBlocks()))
-                .styled(style -> style.withColor(tag.colorRgb())));
-        line.append(new net.minecraft.text.LiteralText(" | ").styled(style -> style.withColor(0x777777)));
-        line.append(new net.minecraft.text.LiteralText(username).setStyle(original.getStyle().withColor(0xFFFFFF)));
-        line.append(new net.minecraft.text.LiteralText(raw.substring(start + username.length())).setStyle(original.getStyle()));
-        return line;
+        return TierNameFormatter.chatSender(original, TierTagManager::decorateDisplayedName);
     }
 
     private static void addValidName(Map<String, String> names, String name)

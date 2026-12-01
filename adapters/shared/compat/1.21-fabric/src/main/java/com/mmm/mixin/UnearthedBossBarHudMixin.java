@@ -41,7 +41,7 @@ public abstract class UnearthedBossBarHudMixin
 
         var snapshot = UnearthedEvent.current().orElse(null);
         if (snapshot == null || snapshot.goal() <= 0) return;
-        long goal = snapshot.goal(), progress = Math.clamp(snapshot.progress(), 0L, goal);
+        long goal = snapshot.goal(), progress = Math.min(goal, Math.max(0L, snapshot.progress()));
         if (mmm$unearthedBar == null || progress != mmm$lastProgress || goal != mmm$lastGoal)
         {
             float fraction = (float) ((double) progress / goal);

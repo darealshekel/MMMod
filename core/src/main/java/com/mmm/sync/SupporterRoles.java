@@ -3,11 +3,6 @@ package com.mmm.sync;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -60,6 +55,16 @@ public final class SupporterRoles
             return colors[colors.length - 1];
         }
 
+        public int animatedRgb(double x, long millis)
+        {
+            if (this == GOLD) {
+                double phase = Math.floorMod(millis, 6400L) * (2 * Math.PI / 6400);
+                return rgbAt(x / 2.2 + (1 - 1 / 2.2) * (1 - Math.cos(phase)) / 2);
+            }
+            // The cyan stops at 0% and 75% coincide; wrapping there keeps the motion continuous.
+            return rgbAt((x / 2.4 + Math.floorMod(millis, 4000L) * (.75 / 4000)) % .75);
+        }
+
         private static int channel(int a, int b, double t)
         {
             return (int) Math.round((a & 255) + ((b & 255) - (a & 255)) * t);
@@ -107,14 +112,9 @@ public final class SupporterRoles
         pending = CompletableFuture.runAsync(() -> {
             try
             {
-                HttpResponse<String> response = Website.HTTP.send(Website.REQUEST, HttpResponse.BodyHandlers.ofString());
-                if (response.statusCode() == 200)
-                {
-                    Map<String, Role> loaded = parseRoles(response.body());
-                    snapshot = new Snapshot(loaded, System.nanoTime());
-                }
+                Map<String, Role> loaded = parseRoles(PublicWebsiteJson.SUPPORTER_ROLES.read());
+                snapshot = new Snapshot(loaded, System.nanoTime());
             }
-            catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
             catch (java.io.IOException | RuntimeException unavailable)
             {
                 // Retain the last complete snapshot on transport/protocol failure, up to MAX_STALE_NS.
@@ -124,7 +124,7 @@ public final class SupporterRoles
 
     static Map<String, Role> parseRoles(String body)
     {
-        JsonObject root = JsonParser.parseString(body).getAsJsonObject();
+        JsonObject root = new JsonParser().parse(body).getAsJsonObject();
         JsonElement roles = root.get("roles");
         if (roles == null || !roles.isJsonObject()) throw new IllegalArgumentException("Expected a roles object");
         Map<String, Role> result = new HashMap<>();
@@ -145,10 +145,4 @@ public final class SupporterRoles
         return Map.copyOf(result);
     }
 
-    private static final class Website
-    {
-        static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build();
-        static final HttpRequest REQUEST = HttpRequest.newBuilder(URI.create("https://www.mmmaniacs.com/api/subscriber-roles"))
-                .timeout(Duration.ofSeconds(12)).header("Accept", "application/json").GET().build();
-    }
 }

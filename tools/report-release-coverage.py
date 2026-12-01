@@ -64,7 +64,7 @@ def main():
         parser.error("output must not overwrite the baseline")
     baseline = {row["target"]: row["sha256"] for row in GATE["read_json"](args.baseline)["targets"]
                 if "sha256" in row} if args.baseline else {}
-    wrappers = [w for w in GATE["read_json"](ROOT / "versions.json") if w["id"] != "1.21.10-fabric"]
+    wrappers = GATE["read_json"](ROOT / "versions.json")
     rows = [inspect(wrapper, baseline) for wrapper in wrappers]
     report = {"observedUTC": datetime.now(timezone.utc).isoformat(), "release": "1.0.24",
               "scope": "Existing archives and XML/receipts only; no rebuild, mining or HUD runtime test. "

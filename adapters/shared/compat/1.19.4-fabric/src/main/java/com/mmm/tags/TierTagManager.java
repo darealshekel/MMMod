@@ -12,7 +12,6 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -107,19 +106,8 @@ public final class TierTagManager
         }
         String normalized = PlayerTagPayload.normalize(username);
         PlayerTagData tag = tags.get(normalized);
-        if (tag == null)
-        {
-            return null;
-        }
-
         String displayName = knownNames.getOrDefault(normalized, username);
-        MutableText decorated = Text.empty().setStyle(original.getStyle());
-        decorated.append(Text.literal(PlayerTagPayload.formatBlocks(tag.totalBlocks()))
-                .styled(style -> style.withColor(tag.colorRgb())));
-        decorated.append(Text.literal(" | ").styled(style -> style.withColor(0x777777)));
-        decorated.append(Text.literal(displayName)
-                .setStyle(original.getStyle().withColor(0xFFFFFF)));
-        return decorated;
+        return TierNameFormatter.format(tag, displayName, original);
     }
 
     public static MutableText decorateDisplayedName(Text original)
@@ -128,8 +116,7 @@ public final class TierTagManager
         {
             return null;
         }
-        Collection<String> names = knownNames.values();
-        String username = PlayerTagPayload.findKnownUsername(original.getString(), names);
+        String username = TierNameFormatter.findDisplayedUsername(original, knownNames);
         return username.isBlank() ? null : decorateName(username, original);
     }
 

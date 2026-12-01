@@ -69,6 +69,21 @@ public final class LiteModMMMBoardProbe implements Tickable {
         ticks=0;
         try {
             if(stage>0 && (mc.world==null || mc.player==null)) return;
+            if (stage == 1 && Boolean.getBoolean("mmm.eventColorProbe")) {
+                if (menu == null) {
+                    menu = new LegacyMenuScreen(null);
+                    row(mc, "Unearthed Boss Bar");
+                    LiteModMMMBoardProbeEvent.reload(false);
+                    row(mc, "Unearthed Boss Bar");
+                    LiteModMMMBoardProbeEvent.reload(true);
+                }
+                if (LiteModMMMBoardProbeEvent.step(mc)) {
+                    System.out.println("MMM_EVENT_COLOR_PROBE_OK");
+                    stopped = true;
+                    mc.stop();
+                }
+                return;
+            }
             if ((stage == 2 || stage == 8) && !launcherComplete[stage == 8 ? 1 : 0]) {
                 verifyLauncher(mc, stage == 8);
                 return;

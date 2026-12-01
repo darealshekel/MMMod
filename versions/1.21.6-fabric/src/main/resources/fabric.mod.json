@@ -11,7 +11,8 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "com.mmm.MMM"
+      "com.mmm.MMM",
+      "com.mmm.event.CommunityFeatureHooks"
     ],
     "modmenu": [
       "com.mmm.gui.ModMenuCompat"

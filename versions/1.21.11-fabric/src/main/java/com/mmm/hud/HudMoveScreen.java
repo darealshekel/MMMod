@@ -32,6 +32,12 @@ public class HudMoveScreen extends com.mmm.ui.CompatScreen
         MmmUi.ensureCursorVisible();
         MinedBlockOverlayRenderer.preparePreview(MinecraftClient.getInstance());
         ControlLayout layout = this.controlLayout();
+        this.addDrawableChild(ButtonWidget.builder(unearthedToggleLabel(), button -> {
+            var setting = Configs.Generic.SHOW_UNEARTHED_BOSS_BAR;
+            setting.setBooleanValue(!setting.getBooleanValue());
+            button.setMessage(unearthedToggleLabel());
+            Configs.saveToFile();
+        }).dimensions(layout.x() + 12, layout.y() + layout.height() - 52, layout.width() - 24, 20).build());
         this.addDrawableChild(ButtonWidget.builder(Text.literal("-"), button -> adjustScale(-0.05D)).dimensions(layout.x() + 12, layout.y() + layout.height() - 28, 22, 20).build());
         this.addDrawableChild(ButtonWidget.builder(Text.literal("+"), button -> adjustScale(0.05D)).dimensions(layout.x() + 38, layout.y() + layout.height() - 28, 22, 20).build());
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Reset"), button -> {
@@ -287,13 +293,18 @@ public class HudMoveScreen extends com.mmm.ui.CompatScreen
     private ControlLayout controlLayout()
     {
         int panelW = 284;
-        int panelH = 210;
+        int panelH = 234;
         int panelX = Math.max(12, this.width - panelW - 12);
         int panelY = 12;
         return new ControlLayout(panelX, panelY, panelW, panelH);
     }
 
     private record ControlLayout(int x, int y, int width, int height) {}
+
+    private static Text unearthedToggleLabel()
+    {
+        return Text.literal("Unearthed Boss Bar: " + (Configs.Generic.SHOW_UNEARTHED_BOSS_BAR.getBooleanValue() ? "ON" : "OFF"));
+    }
 
     private static HudModuleId[] movableModules()
     {

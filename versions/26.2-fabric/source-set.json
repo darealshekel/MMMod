@@ -1,5 +1,14 @@
 {
   "main": {
+    "com/mmm/tags/TierNameFormatter.java": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/tags/TierNameFormatter.java",
+    "com/mmm/tags/AnimatedNameColor.java": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/tags/AnimatedNameColor.java",
+    "com/mmm/mixin/AnimatedNameColorMixin.java": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/mixin/AnimatedNameColorMixin.java",
+    "com/mmm/mixin/UnearthedBossBarHudMixin.java": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/mixin/UnearthedBossBarHudMixin.java",
+    "com/mmm/hud/UnearthedToggle.java": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/hud/UnearthedToggle.java",
+    "com/mmm/tags/ActiveDiggerTabName.java": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/tags/ActiveDiggerTabName.java",
+    "com/mmm/event/UnearthedEvent.java": "core/src/main/java/com/mmm/event/UnearthedEvent.java",
+    "com/mmm/sync/SupporterRoles.java": "core/src/main/java/com/mmm/sync/SupporterRoles.java",
+    "com/mmm/sync/PublicWebsiteJson.java": "core/src/main/java/com/mmm/sync/PublicWebsiteJson.java",
     "com/mmm/timer/ConfirmedBreaks.java": "core/src/main/java/com/mmm/timer/ConfirmedBreaks.java",
     "com/mmm/mixin/ClientWorldMixin.java": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/mixin/ClientWorldMixin.java",
     "com/mmm/tracker/FastLeftClickHeldItem.java": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/tracker/FastLeftClickHeldItem.java",
@@ -216,6 +225,10 @@
     "com/mmm/ui/BoardMenuChrome.java": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/BoardMenuChrome.java"
   },
   "test": {
+    "com/mmm/event/UnearthedVisibilityTest.java": "shared-tests/compat/26.1.2-fabric/src/test/java/com/mmm/event/UnearthedVisibilityTest.java",
+    "com/mmm/tags/TierNameColorsTest.java": "shared-tests/compat/26.1.2-fabric/src/test/java/com/mmm/tags/TierNameColorsTest.java",
+    "com/mmm/sync/SupporterPaletteTest.java": "shared-tests/src/test/java/com/mmm/sync/SupporterPaletteTest.java",
+    "com/mmm/event/UnearthedEventTest.java": "shared-tests/src/test/java/com/mmm/event/UnearthedEventTest.java",
     "com/mmm/storage/SessionProvenanceTest.java": "versions/26.2-fabric/src/test/java/com/mmm/storage/SessionProvenanceTest.java",
     "com/mmm/sync/SessionVersionPayloadTest.java": "versions/26.2-fabric/src/test/java/com/mmm/sync/SessionVersionPayloadTest.java",
     "com/mmm/timer/ConfirmedBreaksTest.java": "shared-tests/src/test/java/com/mmm/timer/ConfirmedBreaksTest.java",

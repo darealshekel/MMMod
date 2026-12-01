@@ -124,6 +124,7 @@ public class Configs
         public static final ConfigBoolean HUD_SESSION_TIME_VISIBLE = new ConfigBoolean("hudSessionTimeVisible", true, "Show active and full session time.");
         public static final ConfigBoolean HUD_DAILY_RESET_VISIBLE = new ConfigBoolean("hudDailyResetVisible", true, "Show the countdown to the daily reset.");
         public static final ConfigBoolean HUD_TIMER_STATUS_VISIBLE = new ConfigBoolean("hudTimerStatusVisible", true, "Show timer status in the main HUD.");
+        public static final ConfigBoolean SHOW_UNEARTHED_BOSS_BAR = new ConfigBoolean("showUnearthedBossBar", true, "Show community mining progress during the Unearthed event.");
         public static final ConfigBoolean HUD_DAILY_GOAL_BAR_VISIBLE = new ConfigBoolean("hudDailyGoalBarVisible", false, "Show daily-goal progress and a colored bar in the main HUD.");
         public static final ConfigBoolean ALWAYS_OVERRIDE_XP_BAR = new ConfigBoolean("alwaysOverrideXpBar", false, "Always replace the vanilla XP bar with daily-goal progress instead of only while Tab is held.");
         public static final ConfigBoolean SHOW_GOAL_PERCENT = new ConfigBoolean("showGoalPercent", true, "Show daily-goal percentage instead of the vanilla XP level.");
@@ -224,6 +225,7 @@ public class Configs
                 HUD_SESSION_TIME_VISIBLE,
                 HUD_DAILY_RESET_VISIBLE,
                 HUD_TIMER_STATUS_VISIBLE,
+                SHOW_UNEARTHED_BOSS_BAR,
                 HUD_DAILY_GOAL_BAR_VISIBLE,
                 ALWAYS_OVERRIDE_XP_BAR,
                 SHOW_GOAL_PERCENT,
@@ -329,6 +331,7 @@ public class Configs
                 HUD_SESSION_TIME_VISIBLE,
                 HUD_DAILY_RESET_VISIBLE,
                 HUD_TIMER_STATUS_VISIBLE,
+                SHOW_UNEARTHED_BOSS_BAR,
                 HUD_DAILY_GOAL_BAR_VISIBLE,
                 ALWAYS_OVERRIDE_XP_BAR,
                 SHOW_GOAL_PERCENT,

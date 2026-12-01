@@ -1,5 +1,13 @@
 {
   "main": {
+    "com/mmm/legacy/LegacyEventBar.java": "versions/1.12.2-liteloader/src/main/java/com/mmm/legacy/LegacyEventBar.java",
+    "com/mmm/legacy/mixin/BossOverlayAccessor.java": "versions/1.12.2-liteloader/src/main/java/com/mmm/legacy/mixin/BossOverlayAccessor.java",
+    "com/mmm/legacy/social/mixin/SocialNameColorMixin.java": "versions/1.12.2-liteloader/src/main/java/com/mmm/legacy/social/mixin/SocialNameColorMixin.java",
+    "com/mmm/tags/LegacyNameColor.java": "versions/1.12.2-liteloader/src/main/java/com/mmm/tags/LegacyNameColor.java",
+    "com/mmm/tags/LegacyNameFormatter.java": "versions/1.12.2-liteloader/src/main/java/com/mmm/tags/LegacyNameFormatter.java",
+    "com/mmm/event/UnearthedEvent.java": "core/src/main/java/com/mmm/event/UnearthedEvent.java",
+    "com/mmm/sync/SupporterRoles.java": "core/src/main/java/com/mmm/sync/SupporterRoles.java",
+    "com/mmm/sync/PublicWebsiteJson.java": "core/src/main/java/com/mmm/sync/PublicWebsiteJson.java",
     "com/mmm/sync/ExcludedMiningOffsets.java": "core/src/main/java/com/mmm/sync/ExcludedMiningOffsets.java",
     "com/mmm/tracker/FastLeftClickPolicy.java": "core/src/main/java/com/mmm/tracker/FastLeftClickPolicy.java",
     "com/mmm/tracker/FastLeftClickGuard.java": "adapters/shared/src/main/java/com/mmm/tracker/FastLeftClickGuard.java",
@@ -299,6 +307,8 @@
     "com/mmm/util/WeeklyProgressPolicy.java": "core/src/main/java/com/mmm/util/WeeklyProgressPolicy.java"
   },
   "test": {
+    "com/mmm/sync/SupporterPaletteTest.java": "shared-tests/src/test/java/com/mmm/sync/SupporterPaletteTest.java",
+    "com/mmm/event/UnearthedEventTest.java": "shared-tests/src/test/java/com/mmm/event/UnearthedEventTest.java",
     "com/mmm/tracker/FastLeftClickPolicyTest.java": "shared-tests/src/test/java/com/mmm/tracker/FastLeftClickPolicyTest.java",
     "com/mmm/tracker/TweakerooFastLeftClickTest.java": "shared-tests/src/test/java/com/mmm/tracker/TweakerooFastLeftClickTest.java",
     "com/mmm/advancement/AdvancementReconciliationTest.java": "versions/1.12.2-liteloader/src/test/java/com/mmm/advancement/AdvancementReconciliationTest.java",

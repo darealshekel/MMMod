@@ -31,7 +31,9 @@ public final class LiteModMMM implements Tickable, HUDRenderListener {
     @Override public void onPostRenderHUD(int width, int height) {
         // LiteLoader dispatches this after both the vanilla and Forge HUD renderers.
         Minecraft client = Minecraft.getInstance();
-        if (client.player == null || client.options.hideGui || !FeatureToggle.MMM_MINING_TRACKER.getBooleanValue()) return;
+        if (client.player == null || client.world == null || client.options.hideGui) return;
+        com.mmm.legacy.LegacyEventBar.draw(client);
+        if (!FeatureToggle.MMM_MINING_TRACKER.getBooleanValue()) return;
         LegacyDrawContext context = new LegacyDrawContext();
         MiningHudRenderer.render(context, client);
         TimerHudRenderer.render(context, client);
