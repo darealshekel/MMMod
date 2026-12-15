@@ -22,6 +22,10 @@ public final class MmmClientCommands
     public static void register()
     {
         ClientCommandManager.DISPATCHER.register(ClientCommandManager.literal("mmm")
+                .then(ClientCommandManager.literal("push").executes(context -> {
+                    feedback(context, Formatting.YELLOW, com.mmm.sync.CloudSyncManager.requestCompetitionPush());
+                    return 1;
+                }))
                 .then(buildTimerCommand())
                 .then(buildScoreboardCommand()));
         ClientCommandManager.DISPATCHER.register(ClientCommandManager.literal("sbhelper")

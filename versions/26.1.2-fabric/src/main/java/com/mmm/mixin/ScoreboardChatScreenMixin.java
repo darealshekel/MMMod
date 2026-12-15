@@ -42,7 +42,7 @@ public abstract class ScoreboardChatScreenMixin extends Screen
     @Inject(method = "init", at = @At("TAIL"))
     private void mmm$initializeChannel(CallbackInfo ci)
     {
-        if (this.input == null)
+        if (!mmm$channelTabsEnabled() || this.input == null)
         {
             return;
         }
@@ -64,7 +64,7 @@ public abstract class ScoreboardChatScreenMixin extends Screen
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void mmm$renderChannelTabs(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci)
     {
-        if (this.input == null)
+        if (!mmm$channelTabsEnabled() || this.input == null)
         {
             return;
         }
@@ -74,13 +74,15 @@ public abstract class ScoreboardChatScreenMixin extends Screen
         mmm$drawTab(context, Channel.MINECRAFT, x, y, mouseX, mouseY);
         x += mmm$tabWidth(Channel.MINECRAFT);
         mmm$drawTab(context, Channel.MMM, x, y, mouseX, mouseY);
+        x += mmm$tabWidth(Channel.MMM) + 2;
+        mmm$drawTab(context, Channel.OFF, x, y, mouseX, mouseY);
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void mmm$selectChannel(MouseButtonEvent input, boolean doubleClick,
                                    CallbackInfoReturnable<Boolean> cir)
     {
-        if (input.button() != 0 || this.input == null)
+        if (!mmm$channelTabsEnabled() || input.button() != 0 || this.input == null)
         {
             return;
         }
@@ -104,12 +106,19 @@ public abstract class ScoreboardChatScreenMixin extends Screen
             mmm$switchChannel(Channel.MMM);
             cir.setReturnValue(true);
         }
+        else if (mmm$isInside(mouseX, mouseY, x + mmm$tabWidth(Channel.MMM) + 2, y, mmm$tabWidth(Channel.OFF), TAB_HEIGHT))
+        {
+            mmm$switchChannel(Channel.MINECRAFT);
+            Configs.Generic.SHOW_MMM_CHAT_MESSAGES.setBooleanValue(false);
+            Configs.saveToFile();
+            cir.setReturnValue(true);
+        }
     }
 
     @Inject(method = "handleChatInput(Ljava/lang/String;Z)V", at = @At("HEAD"), cancellable = true)
     private void mmm$sendPublicMessage(String message, boolean addToHistory, CallbackInfo ci)
     {
-        if (mmm$selectedChannel != Channel.MMM)
+        if (!mmm$channelTabsEnabled() || mmm$selectedChannel != Channel.MMM)
         {
             return;
         }
@@ -209,6 +218,13 @@ public abstract class ScoreboardChatScreenMixin extends Screen
         this.setFocused(this.input);
     }
 
+    private boolean mmm$channelTabsEnabled()
+    {
+        boolean enabled = Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue();
+        if (!enabled) mmm$selectedChannel = Channel.MINECRAFT;
+        return enabled;
+    }
+
     private int mmm$tabWidth(Channel channel)
     {
         return this.font.width(channel.label) + 12;
@@ -222,7 +238,7 @@ public abstract class ScoreboardChatScreenMixin extends Screen
     private enum Channel
     {
         MINECRAFT("MINECRAFT"),
-        MMM("MMM");
+        MMM("MMM"), OFF("Turn off MMM");
 
         private final String label;
 

@@ -132,7 +132,7 @@ public final class PublicChatClient
             ActiveDiggerManager.clear();
             return;
         }
-        sendPendingAdvancement();
+        if (Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) sendPendingAdvancement();
         if ((connecting || connected) && streamExpired(System.currentTimeMillis(), lastStreamActivityMs))
         {
             disconnect();
@@ -152,6 +152,7 @@ public final class PublicChatClient
 
     public static boolean sendMessage(String rawMessage)
     {
+        if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return false;
         MinecraftClient client = MinecraftClient.getInstance();
         String message = normalizeMessage(rawMessage);
         if (client == null
@@ -169,7 +170,7 @@ public final class PublicChatClient
         }
 
         JsonObject payload = new JsonObject();
-        payload.addProperty("minecraftUuid", client.player.getUuidAsString());
+        payload.addProperty("minecraftUuid", WebsiteLinkManager.accountUuid(client));
         payload.addProperty("clientId", Configs.cloudClientId);
         payload.addProperty("message", message);
         sending = true;
@@ -236,12 +237,13 @@ public final class PublicChatClient
 
     public static java.util.concurrent.CompletableFuture<Boolean> sendCollectionMessage(String message)
     {
+        if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return java.util.concurrent.CompletableFuture.completedFuture(false);
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.player == null || !WebsiteLinkManager.isCurrentPlayerLinked() || sending
                 || message.isBlank() || message.length() > MAX_MESSAGE_LENGTH)
             return java.util.concurrent.CompletableFuture.completedFuture(false);
         JsonObject payload = new JsonObject();
-        payload.addProperty("minecraftUuid", client.player.getUuidAsString());
+        payload.addProperty("minecraftUuid", WebsiteLinkManager.accountUuid(client));
         payload.addProperty("clientId", Configs.cloudClientId);
         payload.addProperty("message", message);
         try {
@@ -262,6 +264,7 @@ public final class PublicChatClient
 
     public static void publishMilestone(int threshold, MiningStats.GoalProgress progress)
     {
+        if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return;
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null
                 || client.player == null
@@ -275,7 +278,7 @@ public final class PublicChatClient
 
         JsonObject payload = new JsonObject();
         payload.addProperty("roomId", PUBLIC_ROOM_ID);
-        payload.addProperty("minecraftUuid", client.player.getUuidAsString());
+        payload.addProperty("minecraftUuid", WebsiteLinkManager.accountUuid(client));
         payload.addProperty("clientId", Configs.cloudClientId);
         payload.addProperty("threshold", threshold);
         payload.addProperty("current", Math.max(0L, progress.current()));
@@ -311,6 +314,7 @@ public final class PublicChatClient
 
     public static void publishAdvancement(String title, String description)
     {
+        if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return;
         String safeTitle = normalizeMessage(title);
         String safeDescription = normalizeMessage(description);
         String message = "earned the MMM advancement [" + safeTitle + "] - " + safeDescription;
@@ -331,7 +335,7 @@ public final class PublicChatClient
                 loadAnnouncements();
                 if (PENDING_ADVANCEMENT_MESSAGES.size() < 512)
                 {
-                    PENDING_ADVANCEMENT_MESSAGES.addLast(new Announcement(com.mmm.storage.AccountSessionStorage.normalize(client.player.getUuidAsString()),
+                    PENDING_ADVANCEMENT_MESSAGES.addLast(new Announcement(com.mmm.storage.AccountSessionStorage.normalize(WebsiteLinkManager.accountUuid(client)),
                             client.player.getName().getString(), message));
                     saveAnnouncements();
                 }
@@ -358,7 +362,7 @@ public final class PublicChatClient
         {
             loadAnnouncements();
             message = PENDING_ADVANCEMENT_MESSAGES.stream()
-                    .filter(item -> item.player().equals(com.mmm.storage.AccountSessionStorage.normalize(client.player.getUuidAsString()))).findFirst().orElse(null);
+                    .filter(item -> item.player().equals(com.mmm.storage.AccountSessionStorage.normalize(WebsiteLinkManager.accountUuid(client)))).findFirst().orElse(null);
         }
         if (message != null)
         {
@@ -410,7 +414,7 @@ public final class PublicChatClient
         lastStreamActivityMs = System.currentTimeMillis();
         long connectionGeneration = generation;
         String endpoint = BASE_ENDPOINT + "/events?room=" + encode(PUBLIC_ROOM_ID)
-                + "&minecraftUuid=" + encode(client.player.getUuidAsString())
+                + "&minecraftUuid=" + encode(WebsiteLinkManager.accountUuid(client))
                 + "&clientId=" + encode(Configs.cloudClientId);
         try
         {
@@ -611,6 +615,7 @@ public final class PublicChatClient
     {
         MinecraftClient client = MinecraftClient.getInstance();
         client.execute(() -> {
+            if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return;
             if (client.player == null
                     || Configs.Generic.RECEIVE_GOAL_MILESTONES.getBooleanValue() == false
                     || username.equalsIgnoreCase(client.player.getName().getString()))
@@ -647,6 +652,7 @@ public final class PublicChatClient
             return;
         }
         client.execute(() -> {
+            if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return;
             if (client.player != null)
             {
                 client.player.sendMessage(Text.literal("[MMM] ").formatted(Formatting.DARK_GRAY)
@@ -696,7 +702,7 @@ public final class PublicChatClient
         }
 
         JsonObject payload = new JsonObject();
-        payload.addProperty("minecraftUuid", client.player.getUuidAsString());
+        payload.addProperty("minecraftUuid", WebsiteLinkManager.accountUuid(client));
         payload.addProperty("clientId", Configs.cloudClientId);
         payload.addProperty("active", active);
         sendingPresence = true;

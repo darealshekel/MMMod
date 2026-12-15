@@ -29,12 +29,26 @@ public final class SpeedGraphRenderer
         float scaleStep = Configs.getGraphScaleStep();
 
         int[] hudBounds = MiningHudRenderer.getBounds(client);
+        int width = Math.max(100, hudBounds[2] - hudBounds[0]);
+        if (HudPart.GRAPH.free()) {
+            int[] target = MiningHudRenderer.bounds(client, HudPart.GRAPH);
+            float scale = HudPart.GRAPH.scale();
+            context.push();
+            context.translate(target[0], target[1], 0);
+            context.scale(scale, scale, 1);
+            drawGraph(context, client, count, scaleStep, 0, 0, width, target[0] + (target[2] - target[0]) / 2);
+            context.pop();
+            return;
+        }
         int x = hudBounds[0];
-        int width = hudBounds[2] - hudBounds[0];
         int screenHeight = new net.minecraft.client.render.Window(client).getHeight();
         boolean graphFitsBelow = hudBounds[3] + GAP + GRAPH_HEIGHT <= screenHeight;
         int y = graphFitsBelow ? hudBounds[3] + GAP : hudBounds[1] - GAP - GRAPH_HEIGHT;
+        drawGraph(context, client, count, scaleStep, x, y, width, x + width / 2);
+    }
 
+    private static void drawGraph(LegacyDrawContext context, Minecraft client, int count, float scaleStep,
+                                  int x, int y, int width, int centerX) {
         float[] history = MiningSpeedTracker.getSpeedHistory();
         int writeIdx = MiningSpeedTracker.getHistoryIndex();
         int bufferSize = history.length;
@@ -90,7 +104,7 @@ public final class SpeedGraphRenderer
         }
 
         int screenWidth = new net.minecraft.client.render.Window(client).getWidth();
-        boolean labelsOnLeft = (x + width / 2) > screenWidth / 2;
+        boolean labelsOnLeft = centerX > screenWidth / 2;
         renderGridLines(context, client.textRenderer, x, y, width, floor, ceiling, opacity, scaleStep, labelsOnLeft);
     }
 

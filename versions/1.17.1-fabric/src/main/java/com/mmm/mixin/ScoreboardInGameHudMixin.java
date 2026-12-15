@@ -29,6 +29,7 @@ public abstract class ScoreboardInGameHudMixin
     private void mmm$renderConfiguredScoreboard(MatrixStack matrices, ScoreboardObjective objective, CallbackInfo ci)
     {
         ci.cancel();
+        if (com.mmm.leaderboard.WebsiteSidebar.replaces(this.client.world)) return;
         if (!Configs.Generic.SCOREBOARD_VISIBLE.getBooleanValue()
                 || this.client.currentScreen instanceof ScoreboardMoveScreen)
         {

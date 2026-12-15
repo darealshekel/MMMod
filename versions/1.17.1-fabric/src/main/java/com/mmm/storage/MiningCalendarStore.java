@@ -86,6 +86,38 @@ public final class MiningCalendarStore
         return sumDaysWithin(DAYS, weekStart, currentDay);
     }
 
+    public static synchronized int achievementStreak(String uuid)
+    {
+        activatePlayer(uuid);
+        return longestMiningStreakDays(DAYS, 10_000L);
+    }
+
+    static int longestMiningStreakDays(Map<String, Long> days, long minimumBlocks)
+    {
+        if (days == null || days.isEmpty())
+        {
+            return 0;
+        }
+
+        List<LocalDate> activeDays = days.entrySet().stream()
+                .filter(entry -> entry.getValue() != null && entry.getValue() >= Math.max(1L, minimumBlocks))
+                .map(entry -> parseDay(entry.getKey()))
+                .filter(day -> day != null)
+                .distinct()
+                .sorted()
+                .toList();
+        int longest = 0;
+        int current = 0;
+        LocalDate previous = null;
+        for (LocalDate day : activeDays)
+        {
+            current = previous != null && day.equals(previous.plusDays(1L)) ? current + 1 : 1;
+            longest = Math.max(longest, current);
+            previous = day;
+        }
+        return longest;
+    }
+
     static long sumDaysWithin(Map<String, Long> days, LocalDate startInclusive, LocalDate endInclusive)
     {
         if (days == null || startInclusive == null || endInclusive == null || endInclusive.isBefore(startInclusive))
@@ -119,14 +151,8 @@ public final class MiningCalendarStore
             return;
         }
         String payloadPlayerKey = stringValue(payload, "minecraft_uuid");
-        if (payloadPlayerKey.isBlank())
-        {
-            activateCurrentPlayer();
-        }
-        else
-        {
-            activatePlayer(payloadPlayerKey);
-        }
+        if (payloadPlayerKey.isBlank()) return;
+        activatePlayer(payloadPlayerKey);
 
         for (JsonElement element : payload.getAsJsonArray("daily_mining"))
         {
@@ -169,10 +195,7 @@ public final class MiningCalendarStore
     private static void activateCurrentPlayer()
     {
         MinecraftClient client = MinecraftClient.getInstance();
-        String playerKey = client != null && client.player != null
-                ? client.player.getUuidAsString()
-                : activePlayerKey;
-        activatePlayer(playerKey);
+        activatePlayer(com.mmm.sync.WebsiteLinkManager.accountUuid(client));
     }
 
     private static void activatePlayer(String playerKey)

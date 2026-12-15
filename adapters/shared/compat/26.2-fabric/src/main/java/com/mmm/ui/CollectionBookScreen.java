@@ -112,7 +112,7 @@ public final class CollectionBookScreen extends CompatScreen
         searchField.setMaxLength(64);
         searchField.setHint(Component.literal("Search blocks..."));
         searchField.setValue(search);
-        searchField.visible = selected == null;
+        GameUi.show(searchField, selected == null);
         searchField.setResponder(value -> {
             search = value; page = 0;
             if (!value.isBlank() && category == null) category = BlockRankingCategory.ALL;
@@ -534,7 +534,7 @@ public final class CollectionBookScreen extends CompatScreen
         return super.mouseScrolled(mx, my, horizontal, vertical);
     }
     @Override public boolean keyPressed(int key, int scan, int modifiers) {
-        if (!searchField.isFocused() && minecraft.options.keyInventory.matches(new net.minecraft.client.input.KeyEvent(key, scan, modifiers))) { onClose(); return true; }
+        if (!searchField.isFocused() && minecraft.options.keyInventory.matches(GameUi.key(key, scan, modifiers))) { onClose(); return true; }
         return super.keyPressed(key, scan, modifiers);
     }
     @Override public void onClose() { BoardPlatform.open(parent); }

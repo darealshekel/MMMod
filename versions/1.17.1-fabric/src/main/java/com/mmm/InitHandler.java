@@ -27,12 +27,20 @@ public final class InitHandler
         WorldLoadListener worldListener = new WorldLoadListener();
         ClientTickHandler tickHandler = new ClientTickHandler();
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> worldListener.onJoin(client));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> worldListener.onDisconnect(client));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            worldListener.onDisconnect(client);
+            com.mmm.advancement.MmmAdvancementManager.disconnect();
+        });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             worldListener.pollWorldChange(client);
             tickHandler.onClientTick(client);
+            if (client.player != null && client.world != null) com.mmm.advancement.MmmAdvancementManager.tick(
+                    com.mmm.storage.WorldSessionContext.getCurrentWorldId());
+            com.mmm.leaderboard.WebsiteSidebar.tick(client.player == null ? null : client.world);
         });
         HudRenderCallback.EVENT.register((matrices, tickDelta) ->
                 RenderHandler.renderHud(new DrawContext(MinecraftClient.getInstance(), matrices)));
+        HudRenderCallback.EVENT.register((matrices, tickDelta) -> com.mmm.scoreboard.ScoreboardHudRenderer.renderWebsite(
+                new DrawContext(MinecraftClient.getInstance(), matrices)));
     }
 }

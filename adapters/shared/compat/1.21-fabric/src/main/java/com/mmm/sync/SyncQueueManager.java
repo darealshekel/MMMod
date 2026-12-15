@@ -14,6 +14,7 @@ import com.mmm.config.Configs;
 import com.mmm.util.MmmDebugLogger;
 
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.MinecraftClient;
 
 public final class SyncQueueManager
 {
@@ -130,14 +131,7 @@ public final class SyncQueueManager
 
     static String liveStateKey(JsonObject payload)
     {
-        JsonObject world = payload != null && payload.has("world") && payload.get("world").isJsonObject()
-                ? payload.getAsJsonObject("world") : new JsonObject();
-        com.google.gson.JsonArray identity = new com.google.gson.JsonArray();
-        identity.add(payloadUuid(payload).toLowerCase(Locale.ROOT));
-        identity.add(world.has("key") ? world.get("key") : com.google.gson.JsonNull.INSTANCE);
-        identity.add(world.has("source_key") ? world.get("source_key") : com.google.gson.JsonNull.INSTANCE);
-        identity.add(payload != null && payload.has("sync_scope") ? payload.get("sync_scope") : com.google.gson.JsonNull.INSTANCE);
-        return "cloud-live-state:" + identity;
+        return SyncSnapshotIdentity.key(payload);
     }
 
     public static void enqueueCloudFinishedSession(String sessionKey, JsonObject payload)
@@ -311,7 +305,13 @@ public final class SyncQueueManager
             notifyWaitingForResponse(item);
             if (item.type != SyncItemType.WEBSITE_LINK_CLAIM && !miningSyncAllowed())
                 return SyncSendResult.retry(-1, "Mining sync waits for Survival or Adventure mode.", "");
+            String sentToken = headers.get("x-mmm-client-sync-token");
+            SyncSendResult mismatch = requestAccountError(item, sentToken);
+            if (mismatch != null) return mismatch;
             HttpResponse<String> response = ApiClient.postJsonBlocking(endpoint, secret, requestBody, headers);
+            // A delayed reply must not clear or replace a newer account's credentials.
+            if (requestAccountError(item, sentToken) != null)
+                return SyncSendResult.drop(409, "Account changed while the request was in flight.", "");
             long elapsedMs = Math.max(0L, System.currentTimeMillis() - requestStartedAtMs);
             int statusCode = response.statusCode();
             String body = response.body() == null ? "" : response.body();
@@ -344,10 +344,9 @@ public final class SyncQueueManager
                 return SyncSendResult.success(statusCode, body);
             }
 
-            if (item.type == SyncItemType.WEBSITE_LINK_CLAIM
-                    && (isPermanentLinkFailure(statusCode, body) || statusCode == 401 || statusCode == 403))
+            if (item.type == SyncItemType.WEBSITE_LINK_CLAIM)
             {
-                return SyncSendResult.drop(statusCode, extractError(body, "Could not claim link code."), body);
+                return SyncSendResult.linkFailure(statusCode, extractError(body, "Link request failed (HTTP " + statusCode + ")."), body);
             }
             if (item.type != SyncItemType.WEBSITE_LINK_CLAIM && (statusCode == 401 || statusCode == 403))
             {
@@ -374,6 +373,17 @@ public final class SyncQueueManager
             MMM.LOGGER.warn("{} request-failed id={} type={} error={}", LOG_PREFIX, item.id, item.type, detail);
             return SyncSendResult.retry(-1, detail, "");
         }
+    }
+
+    private static SyncSendResult requestAccountError(QueuedSyncItem item, String sentToken)
+    {
+        boolean claim = item.type == SyncItemType.WEBSITE_LINK_CLAIM;
+        String current = WebsiteLinkManager.accountUuid(MinecraftClient.getInstance());
+        SyncSendResult mismatch = WebsiteLinkManager.accountError(item.payload, claim, current, Configs.websiteLinkedMinecraftUuid);
+        if (mismatch != null) return mismatch;
+        if (!claim && (sentToken == null || sentToken.isBlank() || !sentToken.equals(Configs.websiteSyncToken)))
+            return SyncSendResult.retry(-1, "Website credential changed before sync.", "");
+        return null;
     }
 
     private static String resolveEndpoint(SyncItemType type)
@@ -489,18 +499,6 @@ public final class SyncQueueManager
                 || normalized.contains("sync token")
                 || normalized.contains("another installation")
                 || normalized.contains("unauthorized");
-    }
-
-    private static boolean isPermanentLinkFailure(int statusCode, String body)
-    {
-        if (statusCode != 400 && statusCode != 404 && statusCode != 410)
-        {
-            return false;
-        }
-
-        String error = extractError(body, "");
-        String normalized = error.toLowerCase(Locale.ROOT);
-        return normalized.contains("invalid") || normalized.contains("expired") || normalized.contains("already");
     }
 
     private static boolean isPermanentSyncFailure(int statusCode, String detail)
@@ -813,7 +811,7 @@ public final class SyncQueueManager
             {
                 case CLOUD_LIVE_STATE, CLOUD_FINISHED_SESSION -> CloudSyncManager.onQueueRetry(item.type, result.detail(), nextRetryAtMs);
                 case PLAYER_TOTAL_DIGS -> DigsSyncManager.onQueueRetry(result.detail(), nextRetryAtMs);
-                case WEBSITE_LINK_CLAIM -> WebsiteLinkManager.onQueueRetry(result.detail(), nextRetryAtMs);
+                case WEBSITE_LINK_CLAIM -> WebsiteLinkManager.onQueueRetry(result.statusCode(), nextRetryAtMs);
             }
         }
 

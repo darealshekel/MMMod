@@ -12,7 +12,6 @@ import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.ReadOnlyScoreInfo;
 import net.minecraft.world.scores.Scoreboard;
 import com.mmm.config.Configs;
-import com.mmm.config.FeatureToggle;
 import com.mmm.tracker.MiningStats;
 import com.mmm.tags.TierTagManager;
 import com.mmm.util.UiFormat;
@@ -37,6 +36,10 @@ public abstract class PlayerListHudMixin
     private void mmm$applyTierNameTag(PlayerInfo entry, CallbackInfoReturnable<Component> cir)
     {
         MutableComponent decorated = TierTagManager.decorateName(entry.getProfile().name(), cir.getReturnValue());
+        if (com.mmm.social.ActiveDiggerManager.markInTab(entry.getProfile().name()))
+        {
+            decorated = Component.literal("\u26CF ").withStyle(ChatFormatting.RED).append(decorated != null ? decorated : cir.getReturnValue());
+        }
         if (decorated != null)
         {
             cir.setReturnValue(decorated);
@@ -79,8 +82,7 @@ public abstract class PlayerListHudMixin
     @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void mmm$addDailyGoalToPlayerList(GuiGraphicsExtractor context, int scaledWindowWidth, Scoreboard scoreboard, Objective objective, CallbackInfo ci)
     {
-        if (!FeatureToggle.MMM_MINING_TRACKER.getBooleanValue()
-                || !FeatureToggle.MMM_DAILY_GOAL.getBooleanValue())
+        if (!Configs.hasDailyGoal())
         {
             return;
         }

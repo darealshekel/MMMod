@@ -23,4 +23,12 @@ record SyncSendResult(Outcome outcome, int statusCode, String detail, String res
         RETRY,
         DROP
     }
+
+    static SyncSendResult linkFailure(int status, String detail, String body)
+    {
+        return switch (status) {
+            case 400, 401, 403, 404, 409, 410, 413, 422 -> drop(status, detail, body);
+            default -> retry(status, detail, body);
+        };
+    }
 }

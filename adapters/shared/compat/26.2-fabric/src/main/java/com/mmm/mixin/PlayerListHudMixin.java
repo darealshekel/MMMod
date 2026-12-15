@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.mmm.config.Configs;
-import com.mmm.config.FeatureToggle;
 import com.mmm.social.ActiveDiggerManager;
 import com.mmm.tracker.MiningStats;
 import com.mmm.tags.ActiveDiggerTabName;
@@ -125,8 +124,7 @@ public abstract class PlayerListHudMixin
             hasExtraFooter = true;
         }
 
-        if (FeatureToggle.MMM_MINING_TRACKER.getBooleanValue()
-                && FeatureToggle.MMM_DAILY_GOAL.getBooleanValue())
+        if (Configs.hasDailyGoal())
         {
             MiningStats.GoalProgress progress = MiningStats.getDailyGoalProgress();
             if (progress.enabled())

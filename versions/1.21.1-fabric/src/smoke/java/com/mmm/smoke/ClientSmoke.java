@@ -30,7 +30,7 @@ public final class ClientSmoke implements ClientModInitializer
                 if (System.currentTimeMillis() - started > 180_000L)
                     throw new AssertionError("Runtime test timed out in phase " + phase);
                 if (phase == 0 && client.getOverlay() == null && (client.currentScreen instanceof TitleScreen
-                        || Boolean.getBoolean("mmm.boardSmoke") && client.currentScreen instanceof net.minecraft.client.gui.screen.AccessibilityOnboardingScreen))
+                        || client.currentScreen instanceof net.minecraft.client.gui.screen.AccessibilityOnboardingScreen))
                 {
                     phase = 1;
                     CreateWorldScreen.create(client, client.currentScreen);

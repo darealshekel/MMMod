@@ -111,10 +111,7 @@ public final class GoalSoundLibrary
         Minecraft client = Minecraft.getInstance();
         if (client != null && client.getSoundManager() != null)
         {
-            client.getSoundManager().play(SimpleSoundInstance.forUI(
-                    threshold >= 100 ? MmmSounds.GOAL_COMPLETE : MmmSounds.GOAL_SUCCESS,
-                    1.0F,
-                    1.0F));
+            client.getSoundManager().play(com.mmm.ui.GameUi.sound(threshold >= 100 ? MmmSounds.GOAL_COMPLETE : MmmSounds.GOAL_SUCCESS));
         }
     }
 

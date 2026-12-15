@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerScoreEntry;
 import com.mmm.config.Configs;
+import com.mmm.leaderboard.WebsiteSidebar;
 import com.mmm.config.Configs.ScoreboardPosition;
 
 public final class ScoreboardHudRenderer
@@ -24,6 +25,13 @@ public final class ScoreboardHudRenderer
 
     private ScoreboardHudRenderer()
     {
+    }
+
+    public static void renderWebsite(GuiGraphicsExtractor context)
+    {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player != null && !client.options.hideGui && !(client.screen instanceof ScoreboardMoveScreen)
+                && WebsiteSidebar.replaces(client.level)) render(context, client, null);
     }
 
     public static Bounds render(GuiGraphicsExtractor context, Minecraft client, Objective objective)
@@ -99,16 +107,23 @@ public final class ScoreboardHudRenderer
             return cachedLayout;
         }
 
-        List<PlayerScoreEntry> sortedEntries = ScoreboardService.getSortedEntries(objective);
-        int pageSize = Configs.Generic.SCOREBOARD_MAX_ENTRIES.getIntegerValue();
-        ScoreboardState.clampPage(sortedEntries.size(), Math.max(1, pageSize));
-        int from = pageSize <= 0 ? 0 : Math.min(ScoreboardState.getPageOffset(), sortedEntries.size());
-        int to = pageSize <= 0 ? 0 : Math.min(sortedEntries.size(), from + pageSize);
-        List<ScoreboardService.RenderEntry> entries = ScoreboardService.getRenderEntries(
-                objective, sortedEntries, from, to);
+        List<ScoreboardService.RenderEntry> entries;
+        if (objective == null) {
+            entries = WebsiteSidebar.INSTANCE.rows(Configs.Generic.SCOREBOARD_MAX_ENTRIES.getIntegerValue()).stream()
+                    .map(row -> new ScoreboardService.RenderEntry(row.name(), Component.literal("#" + row.rank() + " " + row.name()),
+                            Component.literal(WebsiteSidebar.score(row.blocks())), 0)).toList();
+        } else {
+            List<PlayerScoreEntry> sortedEntries = ScoreboardService.getSortedEntries(objective);
+            int pageSize = Configs.Generic.SCOREBOARD_MAX_ENTRIES.getIntegerValue();
+            ScoreboardState.clampPage(sortedEntries.size(), Math.max(1, pageSize));
+            int from = pageSize <= 0 ? 0 : Math.min(ScoreboardState.getPageOffset(), sortedEntries.size());
+            int to = pageSize <= 0 ? 0 : Math.min(sortedEntries.size(), from + pageSize);
+            entries = ScoreboardService.getRenderEntries(
+                    objective, sortedEntries, from, to);
+        }
 
         Font renderer = client.font;
-        Component title = objective.getDisplayName();
+        Component title = objective == null ? Component.literal(WebsiteSidebar.INSTANCE.title()) : objective.getDisplayName();
         int separatorWidth = renderer.width(": ");
         int contentWidth = renderer.width(title);
         for (ScoreboardService.RenderEntry entry : entries)

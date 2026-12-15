@@ -13,9 +13,8 @@ final class LegacyAfkProbe {
         ticks++;
         if (ticks == 1) {
             client.openScreen(null);
-            FeatureToggle.MMM_MINING_TRACKER.setBooleanValue(true);
             FeatureToggle.MMM_HUD.setBooleanValue(true);
-            FeatureToggle.MMM_DAILY_GOAL.setBooleanValue(true);
+            Configs.Generic.DAILY_GOAL.setIntegerValue(Configs.MIN_DAILY_GOAL);
             FeatureToggle.MMM_HUD_GOAL_PROGRESS.setBooleanValue(true);
             FeatureToggle.MMM_BLOCK_ESP.setBooleanValue(true);
             Configs.Generic.ALWAYS_OVERRIDE_XP_BAR.setBooleanValue(true);

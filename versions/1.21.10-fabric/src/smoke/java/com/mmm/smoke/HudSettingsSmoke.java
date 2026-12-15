@@ -60,7 +60,7 @@ final class HudSettingsSmoke
                         phase++;
                     }
                     case 1 -> {
-                        checkInline("Everyday settings", "Mining Tracker", "Main HUD", "Daily Goal", "Move HUD");
+                        checkInline("Everyday settings", "Main HUD", "Daily Goal", "Move HUD");
                         shot(client, "01-everyday.png");
                         press(client, "Hotkeys");
                         phase = 20;
@@ -72,7 +72,7 @@ final class HudSettingsSmoke
                     }
                     case 21 -> {
                         check(client.currentScreen == settings, "Hotkeys lost the Settings parent");
-                        checkInline("Everyday settings", "Mining Tracker");
+                        checkInline("Everyday settings", "Main HUD");
                         press(client, "Tools");
                         phase = 23;
                     }

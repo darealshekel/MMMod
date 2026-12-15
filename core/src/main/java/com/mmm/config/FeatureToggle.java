@@ -9,23 +9,19 @@ import com.mmm.hotkey.MmmHotkey;
 
 public enum FeatureToggle implements IConfigBoolean
 {
-    MMM_MINING_TRACKER("mmmMiningTracker", true, "", "Turns all MMM mining tracking on or off."),
-    MMM_DAILY_GOAL("mmmDailyGoal", true, "", "Tracks your daily mining goal."),
     MMM_BLOCK_ESP("mmmBlockEsp", false, "", "Highlights the block under your crosshair."),
     MMM_FLAT_DIGGER("mmmFlatDigger", false, "", "Stops you from digging below your feet."),
     MMM_PERIMETER_WALL_DIG_HELPER("mmmPerimeterWallDigHelper", false, "", "Protects the configured perimeter floor blocks."),
     MMM_NOTIFICATIONS("mmmGoalNotifications", true, "", "Shows a message when you reach a goal milestone."),
     MMM_SOUND_ALERTS("mmmGoalSoundAlerts", true, "", "Plays a sound at your chosen milestone."),
     MMM_SUMMARY_ON_EXIT("mmmSummaryOnExit", true, "", "Opens your session summary when you leave."),
-    MMM_CARRY_GOAL_PROGRESS("mmmCarryGoalProgress", true, "", "Keeps today's progress between sessions."),
     MMM_HUD("mmmMiningHud", true, "", "Shows the main mining HUD."),
     MMM_HUD_PROJECT("mmmMiningHudProject", true, "", "Shows your active project."),
-    MMM_HUD_TOTAL_MINED("mmmMiningHudTotalMined", true, "", "Enables the mining total lines."),
     MMM_HUD_GOAL_PROGRESS("mmmMiningHudGoalProgress", true, "", "Replaces the XP bar with daily-goal progress while Tab is held."),
     MMM_HUD_BLOCKS_PER_HOUR("mmmMiningHudBlocksPerHour", true, "", "Shows Blocks/hr and Blocks/sec."),
     MMM_HUD_ETA("mmmMiningHudEta", true, "", "Shows the estimated time to your goal."),
     MMM_HUD_BOUNDING_BOX("mmmMiningHudBoundingBox", false, "", "Adds one background behind the main HUD."),
-    MMM_HUD_SPEED_GRAPH("mmmMiningHudSpeedGraph", true, "", "Shows your live mining-speed graph."),
+    MMM_HUD_SPEED_GRAPH("mmmMiningHudSpeedGraphEnabled", false, "", "Shows your live mining-speed graph."),
     MMM_TOGGLE_TAB("mmmToggleTab", false, "", "Keeps the player list open without holding Tab.");
 
     public static final ImmutableList<FeatureToggle> VALUES = ImmutableList.copyOf(values());

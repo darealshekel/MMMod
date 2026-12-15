@@ -32,7 +32,7 @@ public final class RankOvertakeClient
     private static String username = "", playerKey = "";
     private static long generation, nextRefresh, nextHudUpdate, nextPageAttempt, nextSave;
     private static boolean inFlight, dirty, freshAfterSync;
-    private static RankLocalProgress progress = new RankLocalProgress();
+    private static RankProjectionLedger progress = new RankProjectionLedger();
     private static RankOvertakeEstimate.Player websitePlayer;
     private static final Map<Integer, RankOvertakeEstimate.Player> rows = new HashMap<>();
     private static List<String> lines = List.of("Rank Overtake: Loading...");
@@ -41,20 +41,43 @@ public final class RankOvertakeClient
     private RankOvertakeClient() {}
     public static List<String> hudLines() { return lines; }
     public static void onWebsiteSync() { SYNCED.set(true); }
-    public static void onAcceptedBlock()
+    static JsonObject syncReceipt(String world)
     {
-        if (progress.website() >= 0)
-        {
-            progress.mined();
-            dirty = true;
-        }
+        selectAccount(MinecraftClient.getInstance());
+        if (dirty) save(System.currentTimeMillis());
+        return progress.receipt(world);
     }
 
-    public static void onClientTick(MinecraftClient client)
+    static void acknowledge(String uploader, JsonObject receipt)
+    {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client == null || uploader.isBlank()) return;
+        client.execute(() -> {
+            if (!uploader.equalsIgnoreCase(WebsiteLinkManager.accountUuid(client))) return;
+            selectAccount(client);
+            progress.acknowledge(receipt);
+            dirty = true;
+            onWebsiteSync();
+        });
+    }
+
+    public static void onAcceptedBlock()
+    {
+        selectAccount(MinecraftClient.getInstance());
+        progress.mined(com.mmm.storage.WorldSessionContext.getCurrentWorldId());
+        dirty = true;
+    }
+
+    private static void selectAccount(MinecraftClient client)
     {
         String key = client.getSession().getUuidOrNull() == null ? client.getSession().getUsername()
                 : client.getSession().getUuidOrNull().toString();
         if (!key.equals(playerKey)) activate(key, client.getSession().getUsername());
+    }
+
+    public static void onClientTick(MinecraftClient client)
+    {
+        selectAccount(client);
         long now = System.currentTimeMillis();
         if (dirty && (now >= nextSave || client.player == null)) save(now);
         if (SYNCED.getAndSet(false)) { freshAfterSync = true; nextRefresh = 0; }
@@ -95,7 +118,7 @@ public final class RankOvertakeClient
         playerKey = key;
         username = name;
         generation++;
-        progress = new RankLocalProgress();
+        progress = new RankProjectionLedger();
         websitePlayer = null;
         rows.clear();
         nextRefresh = nextHudUpdate = nextPageAttempt = 0;
@@ -105,7 +128,7 @@ public final class RankOvertakeClient
         try
         {
             JsonObject saved = AtomicJsonStorage.readObjectWithBackup(statePath()).value();
-            if (saved != null) progress = new RankLocalProgress(saved.get("website").getAsLong(), saved.get("pending").getAsLong());
+            progress = RankProjectionLedger.load(saved);
         }
         catch (Exception error) { com.mmm.MMM.LOGGER.warn("[MMM] Could not read rank estimate state: {}", error.getMessage()); }
     }
@@ -118,9 +141,7 @@ public final class RankOvertakeClient
     private static void save(long now)
     {
         Path path = statePath();
-        JsonObject snapshot = new JsonObject();
-        snapshot.addProperty("website", progress.website());
-        snapshot.addProperty("pending", progress.pending());
+        JsonObject snapshot = progress.save();
         AsyncPersistence.submit("rank-estimate:" + path, () -> {
             try { AtomicJsonStorage.write(path, snapshot, true); }
             catch (Exception error) { throw new IllegalStateException("Could not save rank estimate", error); }

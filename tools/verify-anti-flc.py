@@ -82,20 +82,55 @@ def java_home(target):
         Path("C:/Program Files/Java/jdk-26") if jv == "26" else SCOOP / "temurin21-jdk/current")
 
 
-def run(target, log_path, final, online):
-    project = ROOT / "versions" / target
+def toolchain(target):
     legacy = target.endswith("-liteloader")
     modern = target.startswith("26.")
     gv = "8.7" if legacy else "9.7.0" if modern else "9.4.1"
+    if target == "26.4-fabric":
+        gv = "9.9.0"
     jv = "26" if modern else "21"
     launchers = [SCOOP / "gradle" / gv / "bin/gradle.bat"]
     distro = SCOOP / "gradle/current/.gradle/wrapper/dists" / f"gradle-{gv}-bin"
     launchers.extend(distro.glob(f"*/gradle-{gv}/bin/gradle.bat"))
+    if target == "26.4-fabric":
+        launchers.append(ROOT / "versions" / target / "gradlew.bat")
+    if legacy:
+        launchers.append(ROOT.parent / "MMMod-1.12.2-LiteLoader-v1.0.20/tools/gradle-8.7/bin/gradle.bat")
     gradle = os.getenv("GRADLE_" + gv.replace(".", "_")) or next(
         (str(path) for path in launchers if path.is_file()), None)
     java = java_home(target)
-    if not gradle or not (Path(java) / "bin/java.exe").is_file():
-        raise ValueError(f"Missing Gradle {gv} or Java {jv}")
+    if not gradle or not Path(gradle).is_file():
+        raise ValueError(f"Missing Gradle {gv} launcher")
+    if not all((Path(java) / "bin" / tool).is_file() for tool in ("java.exe", "javac.exe", "javap.exe")):
+        raise ValueError(f"Missing JDK {jv} under {java}")
+    return gradle, java
+
+
+def legacy_client():
+    client = HOME / "caches/fabric-loom/1.12.2/minecraft-client.jar"
+    if hashlib.sha1(client.read_bytes()).hexdigest() != "0f275bc1547d01fa5f56ba34bdc87d981ee12daf":
+        raise ValueError("Cached official 1.12.2 client SHA-1 mismatch")
+    return client
+
+
+def preflight(target):
+    gradle, java = toolchain(target)
+    mc = target.split("-")[0]
+    cache = HOME / "caches"
+    required = [cache / "modules-2/files-2.1", cache / "fabric-loom" / mc]
+    if target.endswith("-liteloader"):
+        required.append(cache / "unimined")
+        legacy_client()
+    for path in required:
+        if not path.is_dir():
+            raise ValueError(f"Missing dependency cache: {path}")
+    return f"{gradle} | {java} | {cache}"
+
+
+def run(target, log_path, final, online):
+    project = ROOT / "versions" / target
+    legacy = target.endswith("-liteloader")
+    gradle, java = toolchain(target)
     env = dict(os.environ, JAVA_HOME=java, GRADLE_USER_HOME=str(HOME),
                MMM_COLLECTIONS_LIVE="false", MMM_LEADERBOARD_LIVE="false")
     cmd = [gradle, "-p", str(project), "--no-daemon", "--console=plain",
@@ -104,9 +139,7 @@ def run(target, log_path, final, online):
         cmd.insert(1, "--offline")
     if legacy:
         # The project's download task opens a URL even in offline mode.
-        client = HOME / "caches/fabric-loom/1.12.2/minecraft-client.jar"
-        if hashlib.sha1(client.read_bytes()).hexdigest() != "0f275bc1547d01fa5f56ba34bdc87d981ee12daf":
-            raise ValueError("Cached official 1.12.2 client SHA-1 mismatch")
+        client = legacy_client()
         dest = project / "build/searge-refmap/client-1.12.2.jar"
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(client, dest)
@@ -160,15 +193,28 @@ def verify_output(target, final):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
         "Seed .gradle/verify-anti-flc/caches from your offline Gradle home. Set JAVA_HOME_21, "
-        "JAVA_HOME_26 and GRADLE_8_7, GRADLE_9_4_1, GRADLE_9_7_0 (launcher paths) "
+        "JAVA_HOME_26 and GRADLE_8_7, GRADLE_9_4_1, GRADLE_9_7_0, GRADLE_9_9_0 (launcher paths) "
         "to override installation discovery."))
     parser.add_argument("targets", nargs="*", metavar="WRAPPER")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--preflight", action="store_true", help="Inspect local tools and cache directories; no Gradle invocation, dependency resolution or writes")
     parser.add_argument("--final", action="store_true", help="Require anti-FLC tests and packaged invocation chain")
-    parser.add_argument("--audit-built", action="store_true", help="Audit existing final outputs without running Gradle")
+    modes.add_argument("--audit-built", action="store_true", help="Audit existing final outputs without running Gradle")
     parser.add_argument("--online", action="store_true", help="Allow Gradle to resolve missing dependencies")
     args = parser.parse_args()
     if set(args.targets) - set(IDS):
         parser.error("unknown wrapper")
+    if args.preflight:
+        if args.final or args.online:
+            parser.error("--preflight cannot be combined with --final or --online")
+        failed = False
+        for target in args.targets or IDS:
+            try:
+                print(f"{target}: FOUND {preflight(target)}")
+            except (ValueError, OSError) as exc:
+                print(f"{target}: MISSING {exc}")
+                failed = True
+        return int(failed)
     logs = ROOT / "build/verify-anti-flc" / time.strftime("%Y%m%d-%H%M%S")
     logs.mkdir(parents=True)
     print(logs, flush=True)

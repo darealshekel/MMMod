@@ -15,7 +15,7 @@ class BoardAdapterTest {
         var home = SettingsNavigation.build(inventory);
         var everyday = home.initialCategory();
         assertEquals("Everyday settings", everyday.title());
-        assertEquals(List.of("Mining Tracker", "Main HUD", "Move HUD", "Daily Goal", "MMM Chat Messages", "Collections"),
+        assertEquals(List.of("Main HUD", "Move HUD", "Daily Goal", "MMM Chat", "Collections"),
                 MmmSettingsScreen.inlineSections(everyday).getFirst().rows().stream()
                         .map(MmmSettingsScreen.SettingRow::label).toList());
         var counts = new IdentityHashMap<MmmSettingsScreen.SettingRow, Integer>();
@@ -49,10 +49,13 @@ class BoardAdapterTest {
             assertTrue(MmmSettingsScreen.searchSections(inventory, row.label()).stream()
                     .anyMatch(match -> match.rows().contains(row)), row.label());
         }
-        assertTrue(labels.containsAll(java.util.List.of("Website Link", "Move HUD", "Daily Goal", "MMM Chat Messages")));
-        assertEquals(BoardPlatform.SPEED_GRAPH, labels.contains("Speed Graph"));
-        assertEquals(BoardPlatform.SPEED_GRAPH, labels.contains("Rank Overtake Estimate"));
-        assertEquals(BoardPlatform.SPEED_GRAPH, labels.contains("Ignored Players"));
+        assertTrue(labels.containsAll(java.util.List.of("Website Link", "Move HUD", "Daily Goal", "MMM Chat")));
+        assertTrue(labels.contains("Speed Graph"));
+        String version = System.getProperty("mmm.version");
+        assertNotNull(version, "Expected the configured wrapper version");
+        boolean newerBoard = !version.endsWith("+26.1.2");
+        assertTrue(labels.contains("Rank Overtake Estimate"), "Rank Overtake Estimate");
+        assertEquals(newerBoard, labels.contains("Ignored Players"), "Ignored Players");
     }
 
     @Test void reopeningRestoresCategoryScopeSortAndFilter(@TempDir Path directory) {

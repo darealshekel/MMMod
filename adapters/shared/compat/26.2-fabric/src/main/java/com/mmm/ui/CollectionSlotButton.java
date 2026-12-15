@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import static com.mmm.ui.CollectionBoardArt.*;
 
-public final class CollectionSlotButton extends AbstractButton {
+public final class CollectionSlotButton extends GameUi.Slot {
     enum Tier {
         EARNED(0xffe7b8b8, 0, 1, 3, 38, 60, 24, 0),
         NEXT(ROSE, 8, 20, 34, 73, 34, 20, 8),
@@ -52,7 +52,7 @@ public final class CollectionSlotButton extends AbstractButton {
     void select(boolean value) { chosen = value; }
     void setTier(Tier value, long at) { tier = value; earnedAt = at; }
     @Override public void onPress(net.minecraft.client.input.InputWithModifiers input) { action.run(); }
-    @Override protected void extractContents(GuiGraphicsExtractor c, int mx, int my, float delta) {
+    @Override protected void drawButton(GuiGraphicsExtractor c) {
         int x = getX(), y = getY(), w = getWidth(), h = getHeight();
         long time = now();
         boolean hot = active && (Minecraft.getInstance().getLastInputType().isKeyboard() ? isFocused() : isHovered());

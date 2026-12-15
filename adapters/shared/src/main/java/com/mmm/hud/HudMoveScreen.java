@@ -1,8 +1,7 @@
 package com.mmm.hud;
 
 import com.mmm.config.Configs;
-import com.mmm.config.Configs.HudAlignment;
-import com.mmm.timer.MmmTimerState;
+import static com.mmm.hud.HudLayout.Editor.*;
 import com.mmm.timer.TimerHudRenderer;
 import com.mmm.ui.MmmUi;
 
@@ -15,286 +14,123 @@ import net.minecraft.text.Text;
 public class HudMoveScreen extends Screen
 {
     private final Screen parent;
-    private HudModuleId selected = HudModuleId.MAIN;
-    private boolean dragging;
-    private int dragOffsetX;
-    private int dragOffsetY;
+    private final HudLayout.Editor editor = new HudLayout.Editor();
 
-    public HudMoveScreen(Screen parent)
-    {
-        super(Text.literal("HUD"));
+    public HudMoveScreen(Screen parent) {
+        super(Text.literal("Move HUD"));
         this.parent = parent;
     }
 
+    private void button(String text, int x, int y, int w, Runnable action) {
+        addDrawableChild(ButtonWidget.builder(Text.literal(text), b -> action.run()).dimensions(x, y, w, 18).build());
+    }
+
     @Override
-    protected void init()
-    {
+    protected void init() {
         MmmUi.ensureCursorVisible();
-        ControlLayout layout = this.controlLayout();
-        this.addDrawableChild(ButtonWidget.builder(unearthedToggleLabel(), button -> {
+
+        editor.init(client, width, height);
+        int x = editor.x(), w = editor.panelWidth(), y = editor.footer();
+        button(editor.collapsed ? "+" : "_", x + w - 25, 10, 19, () -> { editor.collapsed = !editor.collapsed; clearAndInit(); });
+        if (editor.collapsed) return;
+        button(editor.left ? ">" : "<", x + w - 48, 10, 19, () -> { editor.left = !editor.left; clearAndInit(); });
+        addDrawableChild(ButtonWidget.builder(unearthedToggleLabel(), b -> {
             var setting = Configs.Generic.SHOW_UNEARTHED_BOSS_BAR;
             setting.setBooleanValue(!setting.getBooleanValue());
-            button.setMessage(unearthedToggleLabel());
-            Configs.saveToFile();
-        }).dimensions(layout.x() + 12, layout.y() + layout.height() - 52, layout.width() - 24, 20).build());
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("-"), button -> adjustScale(-0.05D)).dimensions(layout.x() + 12, layout.y() + layout.height() - 28, 22, 20).build());
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("+"), button -> adjustScale(0.05D)).dimensions(layout.x() + 38, layout.y() + layout.height() - 28, 22, 20).build());
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("Reset"), button -> {
-            TimerHudRenderer.resetLayout();
-            Configs.Generic.HUD_X.resetToDefault();
-            Configs.Generic.HUD_Y.resetToDefault();
-            Configs.Generic.HUD_SCALE.resetToDefault();
-            Configs.saveToFile();
-        }).dimensions(layout.x() + layout.width() - 150, layout.y() + layout.height() - 28, 64, 20).build());
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("Done"), button -> close()).dimensions(layout.x() + layout.width() - 80, layout.y() + layout.height() - 28, 64, 20).build());
+            b.setMessage(unearthedToggleLabel());
+        }).dimensions(x + 6, y, w - 12, 18).build());
+        button("-", x + 6, y + 23, 19, () -> editor.adjustScale(-0.05));
+        button("+", x + 28, y + 23, 19, () -> editor.adjustScale(0.05));
+        button("Reset", x + w - 112, y + 23, 51, editor::reset);
+        button("Done", x + w - 57, y + 23, 51, this::close);
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta)
-    {
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         MmmUi.ensureCursorVisible();
-        context.fill(0, 0, this.width, this.height, 0x22050505);
-
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (client != null)
-        {
-            MiningHudRenderer.render(context, client);
-            for (HudModuleId module : movableModules())
-            {
-                if (TimerHudRenderer.isVisible(module) || module == this.selected)
-                {
-                    TimerHudRenderer.drawModule(context, client, module, true);
-                }
-            }
-            drawModuleBounds(context, client);
-        }
-
-        drawControls(context, mouseX, mouseY);
-        super.render(context, mouseX, mouseY, delta);
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button)
-    {
-        if (super.mouseClicked(mouseX, mouseY, button))
-        {
-            return true;
-        }
-        if (button != 0)
-        {
-            return false;
-        }
-
-        ControlLayout layout = this.controlLayout();
-        int rowY = layout.y() + 48;
-        for (HudModuleId module : movableModules())
-        {
-            if (mouseX >= layout.x() + 12 && mouseX < layout.x() + layout.width() - 12 && mouseY >= rowY && mouseY < rowY + 22)
-            {
-                if (mouseX >= layout.x() + layout.width() - 58 && module != HudModuleId.MAIN)
-                {
-                    TimerHudRenderer.toggleVisible(module);
-                    return true;
-                }
-                this.selected = module;
-                return true;
-            }
-            rowY += 25;
-        }
-
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (client == null)
-        {
-            return false;
-        }
-
-        for (HudModuleId module : movableModules())
-        {
-            int[] bounds = TimerHudRenderer.getBounds(client, module);
-            if (mouseX >= bounds[0] && mouseX <= bounds[2] && mouseY >= bounds[1] && mouseY <= bounds[3])
-            {
-                this.selected = module;
-                this.dragging = true;
-                this.dragOffsetX = (int) mouseX - bounds[0];
-                this.dragOffsetY = (int) mouseY - bounds[1];
-                return true;
+        context.fill(0, 0, width, height, 0x33050505);
+        MiningHudRenderer.render(context, client);
+        for (var m : MODULES) {
+            if (TimerHudRenderer.isVisible(m) || editor.module == m) {
+                TimerHudRenderer.drawModule(context, client, m, true);
+                border(context, TimerHudRenderer.getBounds(client, m), editor.module == m);
             }
         }
-        return false;
-    }
-
-    @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY)
-    {
-        if (this.dragging)
-        {
-            MinecraftClient client = MinecraftClient.getInstance();
-            if (client != null)
-            {
-                int actualX = (int) mouseX - this.dragOffsetX;
-                int actualY = (int) mouseY - this.dragOffsetY;
-                if (this.selected == HudModuleId.MAIN)
-                {
-                    setMainHudPosition(client, actualX, actualY);
-                }
-                else
-                {
-                    TimerHudRenderer.setModulePosition(client, this.selected, actualX, actualY);
-                }
-                return true;
+        for (var part : PARTS) {
+            if (part != HudPart.MAIN && !part.free()) continue;
+            int[] b = HudLayout.bounds(client, part);
+            if (!HudLayout.populated(part, client)) {
+                context.fill(b[0], b[1], b[2], b[3], MmmUi.INSET);
+                MmmUi.drawTextWithin(context, textRenderer, part.label, b[0] + 2, b[1] + 2,
+                        Math.max(0, b[2] - b[0] - 4), MmmUi.MUTED, false);
             }
+            border(context, b, editor.module == null && editor.selected == part);
         }
-        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+        if (!editor.collapsed && !editor.dragging) drawPanel(context, mouseX, mouseY);
+        if (!editor.dragging) super.render(context, mouseX, mouseY, delta);
+    }
+
+    private void border(DrawContext context, int[] b, boolean active) {
+        context.drawBorder(b[0] - 1, b[1] - 1, b[2] - b[0] + 2, b[3] - b[1] + 2,
+                active ? MmmUi.accent() : MmmUi.accentSoft());
+    }
+
+    private void drawPanel(DrawContext context, int mx, int my) {
+        int x = editor.x(), w = editor.panelWidth();
+        MmmUi.card(context, x, 6, w, editor.footer() + 40, MmmUi.PANEL, MmmUi.BORDER);
+        MmmUi.drawSectionHeading(context, textRenderer, "MOVE HUD", x + 8, 15, w - 60);
+        for (int r = 0; r < editor.capacity(); r++) {
+            int i = editor.scroll + r, y = 33 + r * STEP;
+            HudPart p = editor.partAt(i);
+            HudModuleId m = editor.moduleAt(i);
+            boolean active = m == editor.module && (m != null || p == editor.selected);
+            boolean hover = mx >= x && mx < x + w && my >= y && my < y + STEP;
+            context.fill(x + 5, y, x + w - 8, y + STEP - 1, active || hover ? MmmUi.accentSoft() : MmmUi.INSET);
+            String label = m != null ? m.label() : p.label;
+            MmmUi.drawTextWithin(context, textRenderer, label, x + 10, y + 5, w - 71, active || hover ? MmmUi.TEXT : MmmUi.MUTED, false);
+            String action = m != null ? (TimerHudRenderer.isVisible(m) ? "On" : "Off")
+                    : p == HudPart.MAIN ? "" : p.free() ? "Join" : "Split";
+            MmmUi.drawTextWithin(context, textRenderer, action, x + w - 50, y + 5, 40,
+                    hover && mx >= x + w - 56 ? MmmUi.accent() : MmmUi.TEXT, false);
+        }
+        int top = 33 + editor.scroll * editor.capacity() * STEP / editor.count();
+        context.fill(x + w - 5, top, x + w - 3, top + editor.capacity() * editor.capacity() * STEP / editor.count(), MmmUi.accent());
+        MmmUi.drawTextWithin(context, textRenderer, Math.round(editor.scale() * 100) + "%", x + 55, editor.footer() + 28, 53, MmmUi.TEXT, false);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button)
-    {
-        if (button == 0)
-        {
-            this.dragging = false;
-            Configs.saveToFile();
-            MmmTimerState.save();
-        }
-        return super.mouseReleased(mouseX, mouseY, button);
+    public boolean mouseClicked(double mx, double my, int button) {
+        if (button != 0) return false;
+        if (super.mouseClicked(mx, my, button)) return true;
+        return editor.mouseClicked(mx, my, button);
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount)
-    {
-        adjustScale(verticalAmount > 0 ? 0.05D : -0.05D);
-        return true;
+    public boolean mouseDragged(double mx, double my, int button, double deltaX, double deltaY) {
+        return editor.mouseDragged(mx, my, button, deltaX, deltaY);
     }
 
     @Override
-    public void close()
-    {
-        Configs.saveToFile();
-        MmmTimerState.save();
-        MinecraftClient.getInstance().setScreen(this.parent);
+    public boolean mouseReleased(double mx, double my, int button) {
+        if (button == 0) {
+            editor.dragging = false;
+            editor.save();
+        }
+        return super.mouseReleased(mx, my, button);
     }
 
     @Override
-    public boolean shouldPause()
-    {
-        return MmmUi.shouldPauseGame();
+    public boolean mouseScrolled(double mx, double my, double horizontal, double vertical) {
+        return editor.mouseScrolled(mx, my, horizontal, vertical);
     }
 
-    @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta)
-    {
-    }
-
-    private void drawControls(DrawContext context, int mouseX, int mouseY)
-    {
-        ControlLayout layout = this.controlLayout();
-        MmmUi.card(context, layout.x(), layout.y(), layout.width(), layout.height(), MmmUi.PANEL, MmmUi.BORDER);
-        MmmUi.drawSectionHeading(context, this.textRenderer, "MOVE HUD", layout.x() + 12, layout.y() + 12, layout.width() - 24);
-        MmmUi.drawTextWithin(context, this.textRenderer, "Drag modules. Scroll or +/- to resize selected.", layout.x() + 12, layout.y() + 28, layout.width() - 24, MmmUi.MUTED, false);
-
-        int rowY = layout.y() + 48;
-        for (HudModuleId module : movableModules())
-        {
-            boolean active = module == this.selected;
-            int rowFill = active ? MmmUi.accentSoft() : MmmUi.INSET;
-            int border = active ? MmmUi.accent() : MmmUi.BORDER_SOFT;
-            context.fill(layout.x() + 12, rowY, layout.x() + layout.width() - 12, rowY + 20, rowFill);
-            context.drawBorder(layout.x() + 12, rowY, layout.width() - 24, 20, border);
-            MmmUi.drawTextWithin(context, this.textRenderer, module.label(), layout.x() + 20, rowY + 6, layout.width() - 94, active ? MmmUi.TEXT : MmmUi.MUTED, false);
-            if (module != HudModuleId.MAIN)
-            {
-                String visibility = TimerHudRenderer.isVisible(module) ? "ON" : "OFF";
-                int toggleX = layout.x() + layout.width() - 58;
-                context.drawBorder(toggleX, rowY + 3, 38, 14, TimerHudRenderer.isVisible(module) ? MmmUi.accent() : MmmUi.BORDER_SOFT);
-                MmmUi.drawTextWithin(context, this.textRenderer, visibility, toggleX + 8, rowY + 6, 26, TimerHudRenderer.isVisible(module) ? MmmUi.TEXT : MmmUi.MUTED, false);
-            }
-            rowY += 25;
-        }
-
-        String size = "Size: " + Math.round(getSelectedScale() * 100D) + "%";
-        MmmUi.drawTextWithin(context, this.textRenderer, size, layout.x() + 70, layout.y() + layout.height() - 22, 90, MmmUi.accent(), false);
-    }
-
-    private void drawModuleBounds(DrawContext context, MinecraftClient client)
-    {
-        for (HudModuleId module : movableModules())
-        {
-            if (module != HudModuleId.MAIN && TimerHudRenderer.isVisible(module) == false && module != this.selected)
-            {
-                continue;
-            }
-            int[] bounds = TimerHudRenderer.getBounds(client, module);
-            int color = module == this.selected ? MmmUi.accent() : MmmUi.accentSoft();
-            context.drawBorder(bounds[0] - 2, bounds[1] - 2, bounds[2] - bounds[0] + 4, bounds[3] - bounds[1] + 4, color);
-        }
-    }
-
-    private void adjustScale(double delta)
-    {
-        if (this.selected == HudModuleId.MAIN)
-        {
-            Configs.Generic.HUD_SCALE.setDoubleValue(Math.max(0.25D, Math.min(1.75D, Configs.Generic.HUD_SCALE.getDoubleValue() + delta)));
-            Configs.saveToFile();
-            return;
-        }
-        TimerHudRenderer.adjustScale(this.selected, delta);
-    }
-
-    private double getSelectedScale()
-    {
-        return switch (this.selected)
-        {
-            case MAIN -> Configs.Generic.HUD_SCALE.getDoubleValue();
-            case TIMER -> Configs.Generic.TIMER_HUD_SCALE.getDoubleValue();
-            case HOURLY -> Configs.Generic.HOURLY_STATS_SCALE.getDoubleValue();
-            case BLOCK_STATS -> Configs.Generic.BLOCK_STATS_SCALE.getDoubleValue();
-            case NOTIFICATION -> Configs.Generic.TIMER_NOTIFICATION_SCALE.getDoubleValue();
-        };
-    }
-
-    private void setMainHudPosition(MinecraftClient client, int actualX, int actualY)
-    {
-        int[] bounds = MiningHudRenderer.getBounds(client);
-        int width = bounds[2] - bounds[0];
-        int height = bounds[3] - bounds[1];
-        int maxX = Math.max(1, client.getWindow().getScaledWidth() - width);
-        int maxY = Math.max(1, client.getWindow().getScaledHeight() - height);
-        int clampedX = Math.max(0, Math.min(maxX, actualX));
-        int clampedY = Math.max(0, Math.min(maxY, actualY));
-        HudAlignment alignment = (HudAlignment) Configs.Generic.HUD_ALIGNMENT.getOptionListValue();
-
-        int storedX = switch (alignment)
-        {
-            case TOP_RIGHT, BOTTOM_RIGHT -> (int) Math.round((1.0D - (clampedX / (double) maxX)) * 820.0D);
-            default -> (int) Math.round((clampedX / (double) maxX) * 820.0D);
-        };
-        int storedY = switch (alignment)
-        {
-            case BOTTOM_LEFT, BOTTOM_RIGHT -> (int) Math.round((1.0D - (clampedY / (double) maxY)) * 460.0D);
-            default -> (int) Math.round((clampedY / (double) maxY) * 460.0D);
-        };
-        Configs.Generic.HUD_X.setIntegerValue(Math.max(0, Math.min(820, storedX)));
-        Configs.Generic.HUD_Y.setIntegerValue(Math.max(0, Math.min(460, storedY)));
-    }
-
-    private ControlLayout controlLayout()
-    {
-        int panelW = 284;
-        int panelH = 210;
-        int panelX = Math.max(12, this.width - panelW - 12);
-        int panelY = 12;
-        return new ControlLayout(panelX, panelY, panelW, panelH);
-    }
-
-    private record ControlLayout(int x, int y, int width, int height) {}
+    @Override public void close() { editor.save(); client.setScreen(parent); }
+    @Override public boolean shouldPause() { return MmmUi.shouldPauseGame(); }
+    @Override public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {}
 
     private static Text unearthedToggleLabel()
     {
         return Text.literal("Unearthed Boss Bar: " + (Configs.Generic.SHOW_UNEARTHED_BOSS_BAR.getBooleanValue() ? "ON" : "OFF"));
     }
 
-    private static HudModuleId[] movableModules()
-    {
-        return new HudModuleId[] { HudModuleId.MAIN, HudModuleId.TIMER, HudModuleId.BLOCK_STATS };
-    }
 }

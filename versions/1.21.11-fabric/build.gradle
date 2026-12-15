@@ -91,6 +91,7 @@ if (project.hasProperty('smokeTest')) {
         if (project.hasProperty('achievementBadgeSmoke')) jvmArgs '-Dmmm.achievementBadgeSmoke=true'
         if (project.hasProperty('blockOverlaySmoke')) jvmArgs '-Dmmm.blockOverlaySmoke=true'
         if (project.hasProperty('hudSettingsSmoke')) jvmArgs '-Dmmm.hudSettingsSmoke=true'
+        if (project.hasProperty('hudLayoutSmoke')) jvmArgs '-Dmmm.hudLayoutSmoke=true'
     }
 }
 

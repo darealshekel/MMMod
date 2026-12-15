@@ -20,19 +20,40 @@ public final class SpeedGraphRenderer
     {
     }
 
+    static int width(int[] main) {
+        return HudPart.GRAPH.free() ? 190 : Math.max(80, main[2] - main[0]);
+    }
+
     public static void render(GuiGraphicsExtractor context, Minecraft client)
     {
+        int[] main = MiningHudRenderer.getBounds(client);
+        int width = width(main);
+        int x = main[0];
+        int y = main[3] + GAP + GRAPH_HEIGHT <= client.getWindow().getGuiScaledHeight()
+                ? main[3] + GAP : main[1] - GAP - GRAPH_HEIGHT;
+        HudPart graph = HudPart.GRAPH;
+        if (graph.free()) {
+            int[] target = graph.bounds(client, width, GRAPH_HEIGHT);
+            x = target[0];
+            y = target[1];
+        }
+        context.pose().pushMatrix();
+        context.pose().translate(x, y);
+        context.pose().scale(graph.scale(), graph.scale());
+        try {
+            draw(context, client, width, x + width * graph.scale() / 2 > client.getWindow().getGuiScaledWidth() / 2);
+        } finally {
+            context.pose().popMatrix();
+        }
+    }
+
+    private static void draw(GuiGraphicsExtractor context, Minecraft client, int width, boolean labelsOnLeft)
+    {
+        int x = 0, y = 0;
         int count = MiningSpeedTracker.getHistoryCount();
         if (count == 0) return;
 
         float scaleStep = Configs.getGraphScaleStep();
-
-        int[] hudBounds = MiningHudRenderer.getBounds(client);
-        int x = hudBounds[0];
-        int width = hudBounds[2] - hudBounds[0];
-        int screenHeight = client.getWindow().getGuiScaledHeight();
-        boolean graphFitsBelow = hudBounds[3] + GAP + GRAPH_HEIGHT <= screenHeight;
-        int y = graphFitsBelow ? hudBounds[3] + GAP : hudBounds[1] - GAP - GRAPH_HEIGHT;
 
         float[] history = MiningSpeedTracker.getSpeedHistory();
         int writeIdx = MiningSpeedTracker.getHistoryIndex();
@@ -88,8 +109,6 @@ public final class SpeedGraphRenderer
             context.fill(colX, colTop, colX + 1, colTop + 1, lineColor);
         }
 
-        int screenWidth = client.getWindow().getGuiScaledWidth();
-        boolean labelsOnLeft = (x + width / 2) > screenWidth / 2;
         renderGridLines(context, client.font, x, y, width, floor, ceiling, opacity, scaleStep, labelsOnLeft);
     }
 

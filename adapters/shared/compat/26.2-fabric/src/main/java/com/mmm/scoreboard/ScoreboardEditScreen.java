@@ -165,8 +165,11 @@ public final class ScoreboardEditScreen extends CompatScreen
         this.saveButton.setRectangle(saveW, 18, x + width - backW - saveW - gap, actionY);
         this.backButton.setRectangle(backW, 18, x + width - backW, actionY);
         boolean firstVisible = y >= viewportY && y + 18 <= viewportY + viewportHeight;
-        this.addButton.visible = this.sortButton.visible = this.directionButton.visible = firstVisible;
-        this.saveButton.visible = this.backButton.visible = actionY >= viewportY && actionY + 18 <= viewportY + viewportHeight;
+        com.mmm.ui.GameUi.show(this.addButton, firstVisible);
+        com.mmm.ui.GameUi.show(this.sortButton, firstVisible);
+        com.mmm.ui.GameUi.show(this.directionButton, firstVisible);
+        com.mmm.ui.GameUi.show(this.saveButton, actionY >= viewportY && actionY + 18 <= viewportY + viewportHeight);
+        com.mmm.ui.GameUi.show(this.backButton, actionY >= viewportY && actionY + 18 <= viewportY + viewportHeight);
         y = actionY + 28;
 
         int deleteW = 58;
@@ -368,9 +371,9 @@ public final class ScoreboardEditScreen extends CompatScreen
     {
         private void setVisible(boolean visible)
         {
-            this.name.visible = visible;
-            this.score.visible = visible;
-            this.delete.visible = visible;
+            com.mmm.ui.GameUi.show(this.name, visible);
+            com.mmm.ui.GameUi.show(this.score, visible);
+            com.mmm.ui.GameUi.show(this.delete, visible);
         }
     }
 

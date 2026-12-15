@@ -199,11 +199,11 @@ final class BlockOverlaySmoke
                         {
                             int scale = client.getWindow().getScaleFactor();
                             int color = image.getColorArgb((bounds[0] + 1) * scale, (bounds[1] + 1) * scale);
-                            check((color & 0xFFFFFF) == 0x111111, "Overlay background is not #111111");
+                            check((color & 0xFFFFFF) != 0x111111, "Solid overlay background returned");
                             double overlayScale = Configs.Generic.MINED_BLOCK_OVERLAY_SCALE.getDoubleValue();
                             int barX = (int) Math.round((bounds[0] + 40 * overlayScale) * scale);
                             int barY = (int) Math.round((bounds[1] + 30 * overlayScale) * scale);
-                            check((image.getColorArgb(barX, barY) & 0xFFFFFF) == 0x111111, "Removed progress bar is still rendered");
+                            check((image.getColorArgb(barX, barY) & 0xFFFFFF) != 0x111111, "Overlay footer is not transparent");
                             boolean whiteTitle = false;
                             for (int py = (int) ((bounds[1] + 5 * overlayScale) * scale); py < (bounds[1] + 14 * overlayScale) * scale; py++)
                                 for (int px = (int) ((bounds[0] + 36 * overlayScale) * scale); px < (bounds[0] + 170 * overlayScale) * scale; px++)
@@ -229,7 +229,7 @@ final class BlockOverlaySmoke
                     check(Configs.Generic.MINED_BLOCK_OVERLAY_Y.getIntegerValue() == -1, "Reset did not restore auto Y");
                     check(Configs.Generic.MINED_BLOCK_OVERLAY_SCALE.getDoubleValue() == 1, "Reset did not restore scale");
                     editor.close();
-                    Files.writeString(Path.of("mmm-smoke-result.txt"), "PASS: continuous netherrack counts, real rank, idle fade, same-block revival, switching, toggle, completion, compact layout, cleanup, Move HUD preview, drag/resize, persistence, #111111 background, white title, no progress bar, reset");
+                    Files.writeString(Path.of("mmm-smoke-result.txt"), "PASS: continuous netherrack counts, real rank, idle fade, same-block revival, switching, toggle, completion, compact layout, cleanup, Move HUD preview, drag/resize, persistence, transparent background, white title, reset");
                     System.out.println("MMM_BLOCK_OVERLAY_SMOKE_PASS");
                     phase = 99;
                     client.scheduleStop();

@@ -99,7 +99,7 @@ public final class GoalNotificationManager
         if (milestone <= 0
                 || TRIGGERED_PICKAXE_MILESTONES.add(milestone) == false
                 || Configs.Generic.GOAL_PICKAXE_ANIMATION.getBooleanValue() == false
-                || FeatureToggle.MMM_DAILY_GOAL.getBooleanValue() == false)
+                || Configs.hasDailyGoal() == false)
         {
             return;
         }

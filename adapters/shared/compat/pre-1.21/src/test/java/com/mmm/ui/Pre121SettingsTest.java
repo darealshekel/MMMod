@@ -51,7 +51,7 @@ class Pre121SettingsTest {
         assertTrue(groups.stream().anyMatch(group -> group.section().title().equals("Digging helpers")));
         assertTrue(groups.stream().anyMatch(group -> group.section().title().equals("Goals & notifications")));
         var everyday = SettingsBoard.inlineSections(root.initialCategory());
-        assertEquals("Mining Tracker", everyday.get(0).rows().get(0).label());
+        assertEquals("Main HUD", everyday.get(0).rows().get(0).label());
     }
 
     @Test void collectionPreferencesUseThePersistedConfigRegistry() {

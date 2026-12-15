@@ -32,7 +32,7 @@ public final class RankOvertakeClient
     private static String username = "", playerKey = "";
     private static long generation, nextRefresh, nextHudUpdate, nextPageAttempt, nextSave;
     private static boolean inFlight, dirty, freshAfterSync;
-    private static RankLocalProgress progress = new RankLocalProgress();
+    private static RankProjectionLedger progress = new RankProjectionLedger();
     private static RankOvertakeEstimate.Player websitePlayer;
     private static final Map<Integer, RankOvertakeEstimate.Player> rows = new HashMap<>();
     private static List<String> lines = List.of("Rank Overtake: Loading...");
@@ -43,18 +43,43 @@ public final class RankOvertakeClient
     public static void onWebsiteSync() { SYNCED.set(true); }
     public static void onAcceptedBlock()
     {
-        if (progress.website() >= 0)
-        {
-            progress.mined();
-            dirty = true;
-        }
+        if (!selectAccount(Minecraft.getInstance())) return;
+        progress.mined(com.mmm.storage.WorldSessionContext.getCurrentWorldId());
+        dirty = true;
+    }
+
+    static JsonObject syncReceipt(String world)
+    {
+        if (!selectAccount(Minecraft.getInstance())) return null;
+        flush();
+        return progress.receipt(world);
+    }
+
+    static void acknowledge(JsonObject receipt)
+    {
+        if (!selectAccount(Minecraft.getInstance())) return;
+        progress.acknowledge(receipt);
+        dirty = true;
+    }
+
+    public static void flush()
+    {
+        if (dirty) save(System.currentTimeMillis());
+    }
+
+    private static boolean selectAccount(Minecraft client)
+    {
+        if (client == null || client.getSession() == null || client.getSession().getProfile() == null) return false;
+        String key = client.getSession().getProfile().getId() == null ? client.getSession().getUsername()
+                : client.getSession().getProfile().getId().toString();
+        if (key == null || key.isBlank()) return false;
+        if (!key.equals(playerKey)) activate(key, client.getSession().getUsername());
+        return true;
     }
 
     public static void onClientTick(Minecraft client)
     {
-        String key = client.getSession().getProfile().getId() == null ? client.getSession().getUsername()
-                : client.getSession().getProfile().getId().toString();
-        if (!key.equals(playerKey)) activate(key, client.getSession().getUsername());
+        if (!selectAccount(client)) return;
         long now = System.currentTimeMillis();
         if (dirty && (now >= nextSave || client.player == null)) save(now);
         if (SYNCED.getAndSet(false)) { freshAfterSync = true; nextRefresh = 0; }
@@ -95,7 +120,8 @@ public final class RankOvertakeClient
         playerKey = key;
         username = name;
         generation++;
-        progress = new RankLocalProgress();
+        progress = new RankProjectionLedger();
+        inFlight = false;
         websitePlayer = null;
         rows.clear();
         nextRefresh = nextHudUpdate = nextPageAttempt = 0;
@@ -105,7 +131,7 @@ public final class RankOvertakeClient
         try
         {
             JsonObject saved = AtomicJsonStorage.readObjectWithBackup(statePath()).value();
-            if (saved != null) progress = new RankLocalProgress(saved.get("website").getAsLong(), saved.get("pending").getAsLong());
+            if (saved != null) progress = RankProjectionLedger.load(saved);
         }
         catch (Exception error) { com.mmm.util.MmmLog.LOGGER.warn("[MMM] Could not read rank estimate state: {}", error.getMessage()); }
     }
@@ -118,9 +144,7 @@ public final class RankOvertakeClient
     private static void save(long now)
     {
         Path path = statePath();
-        JsonObject snapshot = new JsonObject();
-        snapshot.addProperty("website", progress.website());
-        snapshot.addProperty("pending", progress.pending());
+        JsonObject snapshot = progress.save();
         AsyncPersistence.submit("rank-estimate:" + path, () -> {
             try { AtomicJsonStorage.write(path, snapshot, true); }
             catch (Exception error) { throw new IllegalStateException("Could not save rank estimate", error); }
@@ -164,8 +188,8 @@ public final class RankOvertakeClient
                         return new Window(player, RankOvertakeEstimate.players(targets));
                     });
         }).whenComplete((result, error) -> client.executeTask(() -> {
-            inFlight = false;
             if (generation != requestGeneration) return;
+            inFlight = false;
             if (error == null)
             {
                 websitePlayer = result.player();
@@ -191,8 +215,8 @@ public final class RankOvertakeClient
         long requestGeneration = generation;
         get("pageSize=" + PAGE_SIZE + "&page=" + ((missing - 1) / PAGE_SIZE + 1))
                 .thenApply(RankOvertakeEstimate::players).whenComplete((more, error) -> client.executeTask(() -> {
-                    inFlight = false;
                     if (generation != requestGeneration) return;
+                    inFlight = false;
                     if (error == null)
                     {
                         for (var row : more) rows.put(row.rank(), row);

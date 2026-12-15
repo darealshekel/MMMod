@@ -53,6 +53,8 @@ public class Configs
             Reference.LEGACY_STORAGE_ID + ".json",
             "aetweaks.json");
     private static final String DEFAULT_CLOUD_SYNC_ENDPOINT = "https://sync.mmmaniacs.com/v1/sync";
+    public static boolean hasDailyGoal() { return Generic.DAILY_GOAL.getIntegerValue() > 0; }
+
     public static final int MIN_DAILY_GOAL = 35_000;
 
     public static boolean isDevToolsEnabled()
@@ -103,7 +105,7 @@ public class Configs
         public static final ConfigBoolean COLLECTION_GLOBAL = new ConfigBoolean("collectionGlobal", true, "Browse collections across all worlds.");
         public static final ConfigInteger MAX_BLOCKS_PER_MINUTE = new ConfigInteger("maxBlocksPerMinute", 1200, 1, 1200, "Maximum accepted local valid block breaks per minute. Excess local counts are logged and ignored.");
         public static final ConfigBoolean ABBREVIATED_NUMBERS = new ConfigBoolean("abbreviatedNumbers", false, "Show shortened large numbers such as 10M instead of 10,000,000.");
-        public static final ConfigInteger DAILY_GOAL = new ConfigInteger("dailyGoal", MIN_DAILY_GOAL, MIN_DAILY_GOAL, 1_000_000, "Daily goal target.");
+        public static final ConfigInteger DAILY_GOAL = new ConfigInteger("dailyGoal", MIN_DAILY_GOAL, 0, 1_000_000, "Daily goal target; 0 for no goal.");
         public static final ConfigBoolean GOAL_PICKAXE_ANIMATION = new ConfigBoolean("goalPickaxeAnimation", true, "Show a pickaxe animation at each main daily-goal milestone.");
         public static final ConfigBoolean SHARE_GOAL_MILESTONES = new ConfigBoolean("shareGoalMilestones", true, "Share daily-goal milestones with linked MMM players.");
         public static final ConfigBoolean SHARE_COLLECTION_MILESTONES = new ConfigBoolean("shareCollectionMilestones", true, "Share newly completed collection tiers in MMM chat.");
@@ -180,6 +182,7 @@ public class Configs
         public static final ConfigBoolean SMALL_DIG_ITEMS = new ConfigBoolean("smallDigItems", false, "Render MMM breakdown block items smaller, like the Smoll Dig Items resource pack.");
         public static final ConfigDouble SMALL_DIG_ITEM_SCALE = new ConfigDouble("smallDigItemScale", 0.2D, 0.1D, 1.0D, "Size of tracked mining block items while Small Dig Items is enabled.");
         public static final ConfigBoolean NO_SWINGING_ANIMATION = new ConfigBoolean("noSwingingAnimation", false, "Disable the local first-person hand swing animation while mining.");
+        public static final ConfigInteger MINING_SWING_SPEED = new ConfigInteger("miningSwingSpeed", 0, -20, 20, "First-person mining animation speed offset in ticks per second.");
         public static final ConfigBoolean BREAKING_INDICATORS = new ConfigBoolean("breakingIndicators", false, "Show block-breaking progress as a growing box.");
         public static final ConfigColor BREAKING_INDICATOR_START_HEX_COLOR = new ConfigColor("breakingIndicatorStartHexColor", DEFAULT_BREAKING_INDICATOR_START_HEX_COLOR, "Breaking indicator color at the start of a break.");
         public static final ConfigColor BREAKING_INDICATOR_END_HEX_COLOR = new ConfigColor("breakingIndicatorEndHexColor", DEFAULT_BREAKING_INDICATOR_END_HEX_COLOR, "Breaking indicator color when a block is almost broken.");
@@ -299,6 +302,7 @@ public class Configs
                 SMALL_DIG_ITEMS,
                 SMALL_DIG_ITEM_SCALE,
                 NO_SWINGING_ANIMATION,
+                MINING_SWING_SPEED,
                 BREAKING_INDICATORS,
                 BREAKING_INDICATOR_START_HEX_COLOR,
                 BREAKING_INDICATOR_END_HEX_COLOR,
@@ -425,6 +429,7 @@ public class Configs
                 SMALL_DIG_ITEMS,
                 SMALL_DIG_ITEM_SCALE,
                 NO_SWINGING_ANIMATION,
+                MINING_SWING_SPEED,
                 BREAKING_INDICATORS,
                 BREAKING_INDICATOR_START_HEX_COLOR,
                 BREAKING_INDICATOR_END_HEX_COLOR,
@@ -636,7 +641,7 @@ public class Configs
             websiteLastSuccessfulSyncMs = now;
             syncTimestampRecovered = true;
         }
-        if (Generic.DAILY_GOAL.getIntegerValue() < MIN_DAILY_GOAL)
+        if (hasDailyGoal() && Generic.DAILY_GOAL.getIntegerValue() < MIN_DAILY_GOAL)
         {
             Generic.DAILY_GOAL.setIntegerValue(MIN_DAILY_GOAL);
             dailyGoalMigrated = true;
@@ -1402,7 +1407,7 @@ public class Configs
     }
     private static int clampDailyGoal(long value)
     {
-        return (int) Math.max(MIN_DAILY_GOAL, Math.min(1_000_000L, value));
+        return com.mmm.util.DailyProgressPolicy.clampTarget(value, MIN_DAILY_GOAL);
     }
 
     private static Path crossVersionStatePath(String uuid)

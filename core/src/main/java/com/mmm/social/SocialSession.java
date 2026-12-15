@@ -81,10 +81,10 @@ final class SocialSession {
         sink.clearPresence();
     }
 
-    synchronized void tick(boolean active) {
+    synchronized void tick(boolean active, boolean chatEnabled) {
         if (identity == null) return;
         long now = clock.getAsLong();
-        if (!sending && !advancements.isEmpty() && now >= nextAdvancementAt) {
+        if (chatEnabled && !sending && !advancements.isEmpty() && now >= nextAdvancementAt) {
             String message = advancements.peekFirst();
             long version = generation;
             nextAdvancementAt = now + 2_500;

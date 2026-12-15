@@ -101,7 +101,7 @@ class SettingsNavigationTest
 
     @Test void mainHudTopicsSplitByPurposeOnlyInHudContent()
     {
-        Row totals = row("Mining Totals"), speed = row("Mining Speed"), goal = row("Goal ETA"), background = row("Main Background");
+        Row totals = row("Global Total"), speed = row("Mining Speed"), goal = row("Goal ETA"), background = row("Main Background");
         var root = SettingsNavigation.<Row, Section>build(List.of(section("HUD content", "HUD",
                 row("MMM Header"), totals, row("World Total"), speed, goal, background)));
         assertEquals(2, find(root, "Mining totals").rows().size());

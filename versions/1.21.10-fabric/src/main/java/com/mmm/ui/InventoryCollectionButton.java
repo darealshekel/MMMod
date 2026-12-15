@@ -24,6 +24,7 @@ public final class InventoryCollectionButton extends ClickableWidget {
         position();
     }
     public static void register() {
+        com.mmm.hud.MiningHudRenderer.registerHud();
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (!(screen instanceof InventoryScreen) && !(screen instanceof CreativeInventoryScreen)) return;
             var button = new InventoryCollectionButton(screen);

@@ -9,7 +9,6 @@ import java.util.Map;
 
 import com.mmm.Reference;
 import com.mmm.config.Configs;
-import com.mmm.config.FeatureToggle;
 import com.mmm.hud.HudMoveScreen;
 import com.mmm.hud.SummaryScreen;
 import com.mmm.sync.CloudSyncManager;
@@ -606,6 +605,10 @@ abstract class SettingsBoard extends BoardPlatform.BoardScreen
                 {
                     MinecraftClient.getInstance().setScreen(new GoalSoundSettingsScreen(this));
                 }
+                else if ("Auto Fill Items".equals(row.label()))
+                {
+                    MinecraftClient.getInstance().setScreen(new AutoFillItemsScreen(this));
+                }
                 else if ("Perimeter Block List".equals(row.label()))
                 {
                     MinecraftClient.getInstance().setScreen(new PerimeterBlockListScreen(this));
@@ -753,6 +756,8 @@ abstract class SettingsBoard extends BoardPlatform.BoardScreen
             value = config == Configs.Generic.MENU_OPACITY
                     ? integerConfig.getIntegerValue() + "%"
                     : Integer.toString(integerConfig.getIntegerValue());
+            if (config == Configs.Generic.MINING_SWING_SPEED)
+                value = (current > 0 ? "+" : "") + value + " ticks/s";
         }
         else
         {
@@ -970,7 +975,7 @@ abstract class SettingsBoard extends BoardPlatform.BoardScreen
     private static void organizeSections(List<SettingsSection> sections)
     {
         List<SettingRow> everyday = new ArrayList<>();
-        java.util.Set<String> quickLabels = java.util.Set.of("Mining Tracker", "Main HUD", "Move HUD", "Daily Goal", "MMM Chat Messages");
+        java.util.Set<String> quickLabels = java.util.Set.of("Main HUD", "Move HUD", "Daily Goal", "MMM Chat");
         List<SettingsSection> grouped = new ArrayList<>();
         for (SettingsSection section : sections)
         {
@@ -990,7 +995,7 @@ abstract class SettingsBoard extends BoardPlatform.BoardScreen
             };
             grouped.add(new SettingsSection(section.sidebarItem(), title, section.description(), List.copyOf(remaining)));
         }
-        List<String> order = List.of("Mining Tracker", "Main HUD", "Move HUD", "Daily Goal", "MMM Chat Messages");
+        List<String> order = List.of("Main HUD", "Move HUD", "Daily Goal", "MMM Chat");
         everyday.sort(java.util.Comparator.comparingInt(row -> order.indexOf(row.label())));
         everyday.add(new SettingRow("Collections", "Inspect block collections and milestones.", null, ControlKind.ACTION));
         sections.clear();

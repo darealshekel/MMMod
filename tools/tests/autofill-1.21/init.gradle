@@ -1,0 +1,35 @@
+// Select a different test mod for this invocation only. Keep the normal Loom smoke run configuration.
+gradle.afterProject { p ->
+    if (p != p.rootProject || p.projectDir.name != '1.21-fabric') {
+        throw new GradleException('Expected the standalone 1.21-fabric project')
+    }
+    def run = p.findProperty('smokeRunRoot') ?: ''
+    if (!p.hasProperty('smokeTest') || !(run ==~ /build\/autofill-smoke\/[a-f0-9]{32}/)) {
+        throw new GradleException('Use tools/tests/autofill-1.21/run.py with a fresh run directory')
+    }
+    def tests = p.file('../../tools/tests/autofill-1.21')
+    p.sourceSets.smoke.java.setSrcDirs([new File(tests, 'java')])
+    p.sourceSets.smoke.resources.setSrcDirs([new File(tests, 'resources')])
+    if (p.hasProperty('packagedAutofillSmoke')) {
+        def named = p.tasks.register('namedAutofillProbe', Jar) {
+            from(p.sourceSets.smoke.output)
+            archiveFileName.set('probe-named.jar')
+            destinationDirectory.set(p.file(run))
+        }
+        def remapType = p.plugins.getPlugin('fabric-loom').class.classLoader.loadClass('net.fabricmc.loom.task.RemapJarTask')
+        p.tasks.register('remapAutofillProbe', remapType) {
+            inputFile.set(named.flatMap { it.archiveFile })
+            archiveFileName.set('probe.jar')
+            destinationDirectory.set(p.file(run))
+            addNestedDependencies.set(false)
+        }
+    }
+    p.tasks.named('runClient') {
+        systemProperty 'mmm.autofillSmokeRoot', p.file(run).canonicalPath
+        systemProperty 'jdk.net.hosts.file', p.file(run + '/hosts').canonicalPath
+        systemProperty 'http.proxyHost', '127.0.0.1'
+        systemProperty 'http.proxyPort', '9'
+        systemProperty 'https.proxyHost', '127.0.0.1'
+        systemProperty 'https.proxyPort', '9'
+    }
+}

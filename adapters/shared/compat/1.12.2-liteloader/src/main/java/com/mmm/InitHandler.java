@@ -29,7 +29,9 @@ public final class InitHandler
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             worldListener.pollWorldChange(client);
             tickHandler.onClientTick(client);
+            com.mmm.leaderboard.WebsiteSidebar.tick(client.player == null ? null : client.world);
         });
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> RenderHandler.renderHud(drawContext));
+        HudRenderCallback.EVENT.register((drawContext, tickCounter) -> com.mmm.scoreboard.ScoreboardHudRenderer.renderWebsite(drawContext));
     }
 }

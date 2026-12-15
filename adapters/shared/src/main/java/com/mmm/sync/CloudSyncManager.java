@@ -344,6 +344,15 @@ public final class CloudSyncManager
                 MiningCalendarStore.markPayloadSynced(payload);
             }
         }
+        JsonObject rank = getObject(getObject(payload, "_local_progress"), "rank");
+        String world = getString(getObject(payload, "world"), "key", "");
+        if (rank != null && !skippedByCadence && !world.isBlank()
+                && world.equals(getString(rank, "world", ""))
+                && "source".equals(getString(payload, "sync_scope", ""))
+                && RankProjectionLedger.accepted(responseObject(responseBody)))
+        {
+            RankOvertakeClient.acknowledge(getString(payload, "minecraft_uuid", ""), rank.deepCopy());
+        }
         applySuccessfulSyncResponse(payload, responseBody);
 
         if (type == SyncItemType.CLOUD_LIVE_STATE && skippedByCadence == false)
@@ -1374,14 +1383,19 @@ public final class CloudSyncManager
 
         JsonObject payload = new JsonObject();
         payload.addProperty("client_id", Configs.cloudClientId);
-        payload.addProperty("minecraft_uuid", client != null && client.player != null ? client.player.getUuidAsString() : null);
-        payload.addProperty("username", resolveUsername(client));
+        WebsiteLinkManager.addUploaderIdentity(payload, client);
         payload.addProperty("mod_version", Reference.MOD_VERSION);
         payload.addProperty("minecraft_version", client != null ? client.getGameVersion() : null);
         payload.addProperty("sync_origin", "client_evidence");
         payload.addProperty("game_mode", SyncQueueManager.currentGameMode());
         payload.addProperty("sync_scope", includeSource ? "source" : "personal");
         payload.add("world", buildWorld(worldInfo));
+        if (includeSource)
+        {
+            JsonObject receipt = new JsonObject();
+            receipt.add("rank", RankOvertakeClient.syncReceipt(worldInfo.id()));
+            payload.add("_local_progress", receipt);
+        }
         payload.add("lifetime_totals", buildLifetimeTotals());
         payload.add("mining_records", buildMiningRecords());
         JsonArray dailyMining = MiningCalendarStore.pendingEntries();

@@ -1,6 +1,966 @@
 [
   {
     "kind": "main",
+    "logical": "com/mmm/hud/HudPositions.java",
+    "target": "core/src/main/java/com/mmm/hud/HudPositions.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/hud/HudPart.java",
+    "target": "versions/1.12.2-liteloader/src/main/java/com/mmm/hud/HudPart.java",
+    "users": [
+      "1.12.2-liteloader"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/legacy/visual/mixin/MiningSwingInputMixin.java",
+    "target": "versions/1.12.2-liteloader/src/main/java/com/mmm/legacy/visual/mixin/MiningSwingInputMixin.java",
+    "users": [
+      "1.12.2-liteloader"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/legacy/visual/mixin/SwingDurationAccessor.java",
+    "target": "versions/1.12.2-liteloader/src/main/java/com/mmm/legacy/visual/mixin/SwingDurationAccessor.java",
+    "users": [
+      "1.12.2-liteloader"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/feature/MiningSwing.java",
+    "target": "core/src/main/java/com/mmm/feature/MiningSwing.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/event/RenderHandler.java",
+    "target": "adapters/shared/compat/1.12.2-liteloader/src/main/java/com/mmm/event/RenderHandler.java",
+    "users": [
+      "1.12.2-liteloader"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/hud/HudPositionsTest.java",
+    "target": "shared-tests/src/test/java/com/mmm/hud/HudPositionsTest.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/feature/MiningSwingTest.java",
+    "target": "shared-tests/src/test/java/com/mmm/feature/MiningSwingTest.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/hud/HudLayout.java",
+    "target": "adapters/shared/src/main/java/com/mmm/hud/HudLayout.java",
+    "users": [
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.10-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/MiningSwingInputMixin.java",
+    "target": "adapters/shared/compat/yarn-swing/src/main/java/com/mmm/mixin/MiningSwingInputMixin.java",
+    "users": [
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/MiningSwingRenderMixin.java",
+    "target": "adapters/shared/compat/1.17.1-fabric/src/main/java/com/mmm/mixin/MiningSwingRenderMixin.java",
+    "users": [
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/SwingDurationAccessor.java",
+    "target": "adapters/shared/compat/yarn-swing/src/main/java/com/mmm/mixin/SwingDurationAccessor.java",
+    "users": [
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/hud/HudPart.java",
+    "target": "adapters/shared/src/main/java/com/mmm/hud/HudPart.java",
+    "users": [
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "1.21.10-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/event/RenderHandler.java",
+    "target": "versions/1.20.1-fabric/src/main/java/com/mmm/event/RenderHandler.java",
+    "users": [
+      "1.20.1-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/event/RenderHandler.java",
+    "target": "adapters/shared/src/main/java/com/mmm/event/RenderHandler.java",
+    "users": [
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/MiningSwingRenderMixin.java",
+    "target": "adapters/shared/compat/yarn-swing/src/main/java/com/mmm/mixin/MiningSwingRenderMixin.java",
+    "users": [
+      "1.21.10-fabric",
+      "1.21.11-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/hud/HudLayout.java",
+    "target": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/hud/HudLayout.java",
+    "users": [
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/MiningSwingInputMixin.java",
+    "target": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/mixin/MiningSwingInputMixin.java",
+    "users": [
+      "26.1.2-fabric",
+      "26.2-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/MiningSwingRenderMixin.java",
+    "target": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/mixin/MiningSwingRenderMixin.java",
+    "users": [
+      "26.1.2-fabric",
+      "26.2-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/SwingDurationAccessor.java",
+    "target": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/mixin/SwingDurationAccessor.java",
+    "users": [
+      "26.1.2-fabric",
+      "26.2-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/hud/HudPart.java",
+    "target": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/hud/HudPart.java",
+    "users": [
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/MiningSwingInputMixin.java",
+    "target": "adapters/shared/compat/26.3-fabric/src/main/java/com/mmm/mixin/MiningSwingInputMixin.java",
+    "users": [
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/MiningSwingRenderMixin.java",
+    "target": "adapters/shared/compat/26.3-fabric/src/main/java/com/mmm/mixin/MiningSwingRenderMixin.java",
+    "users": [
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/SwingDurationAccessor.java",
+    "target": "adapters/shared/compat/26.3-fabric/src/main/java/com/mmm/mixin/SwingDurationAccessor.java",
+    "users": [
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/sync/SyncSnapshotIdentityTest.java",
+    "target": "shared-tests/src/test/java/com/mmm/sync/SyncSnapshotIdentityTest.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/sync/SyncSnapshotIdentity.java",
+    "target": "core/src/main/java/com/mmm/sync/SyncSnapshotIdentity.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/sync/RankProjectionLedger.java",
+    "target": "core/src/main/java/com/mmm/sync/RankProjectionLedger.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/sync/RankProjectionLedgerTest.java",
+    "target": "shared-tests/src/test/java/com/mmm/sync/RankProjectionLedgerTest.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/tracker/NativeWorldPlaytimeTest.java",
+    "target": "shared-tests/src/test/java/com/mmm/tracker/NativeWorldPlaytimeTest.java",
+    "users": [
+      "1.17.1-fabric",
+      "26.1.2-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/advancement/OwnedAchievementProgressTest.java",
+    "target": "shared-tests/src/test/java/com/mmm/advancement/OwnedAchievementProgressTest.java",
+    "users": [
+      "1.17.1-fabric",
+      "26.1.2-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/tracker/NativeWorldPlaytime.java",
+    "target": "core/src/main/java/com/mmm/tracker/NativeWorldPlaytime.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/tracker/NativePlaytimeStat.java",
+    "target": "adapters/shared/compat/pre-1.21/src/main/java/com/mmm/tracker/NativePlaytimeStat.java",
+    "users": [
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/tracker/NativePlaytimeStat.java",
+    "target": "adapters/shared/src/main/java/com/mmm/tracker/NativePlaytimeStat.java",
+    "users": [
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/advancement/MmmAdvancementManager.java",
+    "target": "adapters/shared/compat/owned-achievements/src/main/java/com/mmm/advancement/MmmAdvancementManager.java",
+    "users": [
+      "1.17.1-fabric",
+      "26.1.2-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/advancement/OwnedAchievementProgress.java",
+    "target": "adapters/shared/compat/owned-achievements/src/main/java/com/mmm/advancement/OwnedAchievementProgress.java",
+    "users": [
+      "1.17.1-fabric",
+      "26.1.2-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/advancement/AchievementPlatform.java",
+    "target": "versions/1.17.1-fabric/src/main/java/com/mmm/advancement/AchievementPlatform.java",
+    "users": [
+      "1.17.1-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/advancement/AchievementPlatform.java",
+    "target": "versions/26.1.2-fabric/src/main/java/com/mmm/advancement/AchievementPlatform.java",
+    "users": [
+      "26.1.2-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/leaderboard/LeaderboardData.java",
+    "target": "core/compat/1.17.1-fabric/src/main/java/com/mmm/leaderboard/LeaderboardData.java",
+    "users": [
+      "1.17.1-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/leaderboard/WebsiteSidebar.java",
+    "target": "adapters/shared/compat/optional-sidebar/src/main/java/com/mmm/leaderboard/WebsiteSidebar.java",
+    "users": [
+      "1.17.1-fabric",
+      "1.20.1-fabric",
+      "26.1.2-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/leaderboard/WebsiteSidebarTest.java",
+    "target": "shared-tests/src/test/java/com/mmm/leaderboard/WebsiteSidebarTest.java",
+    "users": [
+      "1.17.1-fabric",
+      "1.20.1-fabric",
+      "26.1.2-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/hud/ActiveDiggersPanel.java",
+    "target": "adapters/shared/src/main/java/com/mmm/hud/ActiveDiggersPanel.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/tracker/CompetitionSession.java",
+    "target": "core/src/main/java/com/mmm/tracker/CompetitionSession.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.20.1-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/tracker/CompetitionSessionTest.java",
+    "target": "shared-tests/src/test/java/com/mmm/tracker/CompetitionSessionTest.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.20.1-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/sync/ExplicitCompetitionPush.java",
+    "target": "core/src/main/java/com/mmm/sync/ExplicitCompetitionPush.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/sync/ExplicitCompetitionPushTest.java",
+    "target": "shared-tests/src/test/java/com/mmm/sync/ExplicitCompetitionPushTest.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.20.1-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/AutoFillScreenMixin.java",
+    "target": "adapters/shared/compat/yarn-autofill/src/main/java/com/mmm/mixin/AutoFillScreenMixin.java",
+    "users": [
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/AutoFillScreenMixin.java",
+    "target": "adapters/shared/compat/1.17.1-fabric/src/main/java/com/mmm/mixin/AutoFillScreenMixin.java",
+    "users": [
+      "1.17.1-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/ui/AutoFillItemsScreen.java",
+    "target": "versions/1.17.1-fabric/src/main/java/com/mmm/ui/AutoFillItemsScreen.java",
+    "users": [
+      "1.17.1-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/legacy/settings/AutoFillItemsScreen.java",
+    "target": "versions/1.12.2-liteloader/src/main/java/com/mmm/legacy/settings/AutoFillItemsScreen.java",
+    "users": [
+      "1.12.2-liteloader"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/legacy/inventory/ShulkerAutoFill.java",
+    "target": "versions/1.12.2-liteloader/src/main/java/com/mmm/legacy/inventory/ShulkerAutoFill.java",
+    "users": [
+      "1.12.2-liteloader"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/AutoFillInputMixin.java",
+    "target": "adapters/shared/compat/yarn-autofill/src/main/java/com/mmm/mixin/AutoFillInputMixin.java",
+    "users": [
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/AutoFillInteractionMixin.java",
+    "target": "adapters/shared/compat/1.17.1-fabric/src/main/java/com/mmm/mixin/AutoFillInteractionMixin.java",
+    "users": [
+      "1.17.1-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/AutoFillInteractionMixin.java",
+    "target": "adapters/shared/compat/1.19.4-fabric/src/main/java/com/mmm/mixin/AutoFillInteractionMixin.java",
+    "users": [
+      "1.19.4-fabric",
+      "1.20.1-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/AutoFillInteractionMixin.java",
+    "target": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/mixin/AutoFillInteractionMixin.java",
+    "users": [
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/ui/AutoFillItemsScreen.java",
+    "target": "adapters/shared/src/main/java/com/mmm/ui/AutoFillItemsScreen.java",
+    "users": [
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/ui/AutoFillItemsScreen.java",
+    "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/AutoFillItemsScreen.java",
+    "users": [
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/inventory/ShulkerAutoFill.java",
+    "target": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/inventory/ShulkerAutoFill.java",
+    "users": [
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/inventory/AutoFillScreenAccess.java",
+    "target": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/inventory/AutoFillScreenAccess.java",
+    "users": [
+      "26.1.2-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/inventory/AutoFillScreenAccess.java",
+    "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/inventory/AutoFillScreenAccess.java",
+    "users": [
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/inventory/AutoFillItemsEditorTest.java",
+    "target": "shared-tests/src/test/java/com/mmm/inventory/AutoFillItemsEditorTest.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/inventory/YarnShulkerAutoFill.java",
+    "target": "adapters/shared/compat/yarn-autofill/src/main/java/com/mmm/inventory/YarnShulkerAutoFill.java",
+    "users": [
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/AutoFillInventoryMixin.java",
+    "target": "adapters/shared/compat/yarn-autofill/src/main/java/com/mmm/mixin/AutoFillInventoryMixin.java",
+    "users": [
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/inventory/YarnAutoFillPlatform.java",
+    "target": "adapters/shared/compat/1.17.1-fabric/src/main/java/com/mmm/inventory/YarnAutoFillPlatform.java",
+    "users": [
+      "1.17.1-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/inventory/YarnAutoFillPlatform.java",
+    "target": "adapters/shared/compat/1.19.4-fabric/src/main/java/com/mmm/inventory/YarnAutoFillPlatform.java",
+    "users": [
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/inventory/YarnAutoFillPlatform.java",
+    "target": "adapters/shared/compat/1.21.6-fabric/src/main/java/com/mmm/inventory/YarnAutoFillPlatform.java",
+    "users": [
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "1.21.6-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/inventory/ShulkerOpenIntent.java",
+    "target": "core/src/main/java/com/mmm/inventory/ShulkerOpenIntent.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/inventory/AutoFillItemsEditor.java",
+    "target": "core/src/main/java/com/mmm/inventory/AutoFillItemsEditor.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/inventory/AutoFillItems.java",
+    "target": "core/src/main/java/com/mmm/inventory/AutoFillItems.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/inventory/AutoFillItemsTest.java",
+    "target": "shared-tests/src/test/java/com/mmm/inventory/AutoFillItemsTest.java",
+    "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": true
+  },
+  {
+    "kind": "main",
     "logical": "com/mmm/storage/ActiveSessionCheckpoint.java",
     "target": "core/compat/1.12.2-liteloader/src/main/java/com/mmm/storage/ActiveSessionCheckpoint.java",
     "users": [
@@ -47,7 +1007,8 @@
     "users": [
       "1.19.4-fabric",
       "1.21.1-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -171,9 +1132,10 @@
   {
     "kind": "main",
     "logical": "com/mmm/storage/SessionData.java",
-    "target": "versions/26.3-fabric/src/main/java/com/mmm/storage/SessionData.java",
+    "target": "adapters/shared/compat/26.3-fabric/src/main/java/com/mmm/storage/SessionData.java",
     "users": [
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -234,7 +1196,8 @@
     "users": [
       "1.19.4-fabric",
       "1.21.1-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -255,7 +1218,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/sync/CloudSyncManager.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -324,7 +1288,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/tracker/MiningStats.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -420,7 +1385,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -441,7 +1407,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -462,7 +1429,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -514,7 +1482,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -552,7 +1521,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -586,7 +1556,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/tracker/FastLeftClickHeldItem.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -600,7 +1571,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -620,7 +1592,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -641,7 +1614,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -662,7 +1636,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -683,7 +1658,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -704,7 +1680,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -723,16 +1700,19 @@
     "target": "core/src/main/java/com/mmm/advancement/MmmAdvancementDefinition.java",
     "users": [
       "1.12.2-liteloader",
+      "1.17.1-fabric",
       "1.19.4-fabric",
       "1.20.1-fabric",
       "1.21-fabric",
       "1.21.1-fabric",
-      "1.21.4-fabric",
-      "1.21.6-fabric",
       "1.21.10-fabric",
       "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -758,7 +1738,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/advancement/MmmAdvancementManager.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -777,16 +1758,19 @@
     "target": "core/src/main/java/com/mmm/advancement/MmmAdvancementSnapshot.java",
     "users": [
       "1.12.2-liteloader",
+      "1.17.1-fabric",
       "1.19.4-fabric",
       "1.20.1-fabric",
       "1.21-fabric",
       "1.21.1-fabric",
-      "1.21.4-fabric",
-      "1.21.6-fabric",
       "1.21.10-fabric",
       "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -858,9 +1842,10 @@
   {
     "kind": "main",
     "logical": "com/mmm/advancement/MmmAdvancementTree.java",
-    "target": "versions/26.3-fabric/src/main/java/com/mmm/advancement/MmmAdvancementTree.java",
+    "target": "adapters/shared/compat/26.3-fabric/src/main/java/com/mmm/advancement/MmmAdvancementTree.java",
     "users": [
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -879,7 +1864,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -904,7 +1890,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/config/Callbacks.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -945,7 +1932,8 @@
       "1.21.6-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -1029,7 +2017,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -1060,7 +2049,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -1081,7 +2071,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -1101,7 +2092,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -1129,7 +2121,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -1158,7 +2151,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -1187,7 +2181,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -1216,7 +2211,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -1245,7 +2241,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -1274,7 +2271,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -1303,7 +2301,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -1334,7 +2333,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -1355,7 +2355,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -1376,7 +2377,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -1397,7 +2399,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -1418,7 +2421,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -1437,7 +2441,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -1468,7 +2473,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -1488,7 +2494,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -1511,7 +2518,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/event/ClientTickHandler.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -1563,32 +2571,11 @@
   {
     "kind": "main",
     "logical": "com/mmm/event/RenderHandler.java",
-    "target": "adapters/shared/src/main/java/com/mmm/event/RenderHandler.java",
-    "users": [
-      "1.21.1-fabric",
-      "1.21.4-fabric",
-      "1.21.6-fabric",
-      "1.21.11-fabric"
-    ],
-    "portable": false
-  },
-  {
-    "kind": "main",
-    "logical": "com/mmm/event/RenderHandler.java",
-    "target": "adapters/shared/compat/1.12.2-liteloader/src/main/java/com/mmm/event/RenderHandler.java",
-    "users": [
-      "1.12.2-liteloader",
-      "1.20.1-fabric"
-    ],
-    "portable": false
-  },
-  {
-    "kind": "main",
-    "logical": "com/mmm/event/RenderHandler.java",
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/event/RenderHandler.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -1607,15 +2594,6 @@
     "target": "versions/1.19.4-fabric/src/main/java/com/mmm/event/RenderHandler.java",
     "users": [
       "1.19.4-fabric"
-    ],
-    "portable": false
-  },
-  {
-    "kind": "main",
-    "logical": "com/mmm/event/RenderHandler.java",
-    "target": "versions/1.21-fabric/src/main/java/com/mmm/event/RenderHandler.java",
-    "users": [
-      "1.21-fabric"
     ],
     "portable": false
   },
@@ -1650,7 +2628,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -1896,7 +2875,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -1939,7 +2919,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/feature/PerimeterWallDigHelper.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -1989,7 +2970,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -2048,7 +3030,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -2169,9 +3152,10 @@
   {
     "kind": "main",
     "logical": "com/mmm/gui/GuiConfigs.java",
-    "target": "versions/26.3-fabric/src/main/java/com/mmm/gui/GuiConfigs.java",
+    "target": "adapters/shared/compat/26.3-fabric/src/main/java/com/mmm/gui/GuiConfigs.java",
     "users": [
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -2192,7 +3176,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -2213,7 +3198,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -2271,9 +3257,10 @@
   {
     "kind": "main",
     "logical": "com/mmm/hotkey/MmmHotkey.java",
-    "target": "versions/26.3-fabric/src/main/java/com/mmm/hotkey/MmmHotkey.java",
+    "target": "adapters/shared/compat/26.3-fabric/src/main/java/com/mmm/hotkey/MmmHotkey.java",
     "users": [
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -2301,7 +3288,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -2397,7 +3385,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -2437,7 +3426,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/hud/HudMoveScreen.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -2520,7 +3510,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/hud/MiningHudRenderer.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -2615,7 +3606,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/hud/SessionHistoryScreen.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -2686,7 +3678,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -2726,7 +3719,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/hud/SummaryScreen.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -2875,7 +3869,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -2885,15 +3880,19 @@
     "target": "core/src/main/java/com/mmm/leaderboard/LeaderboardClient.java",
     "users": [
       "1.12.2-liteloader",
+      "1.17.1-fabric",
       "1.19.4-fabric",
+      "1.20.1-fabric",
       "1.21-fabric",
       "1.21.1-fabric",
-      "1.21.4-fabric",
-      "1.21.6-fabric",
       "1.21.10-fabric",
       "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -2904,14 +3903,17 @@
     "users": [
       "1.12.2-liteloader",
       "1.19.4-fabric",
+      "1.20.1-fabric",
       "1.21-fabric",
       "1.21.1-fabric",
-      "1.21.4-fabric",
-      "1.21.6-fabric",
       "1.21.10-fabric",
       "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -2935,7 +3937,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/leaderboard/LeaderboardSidebar.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -3822,7 +4825,7 @@
   {
     "kind": "main",
     "logical": "com/mmm/mixin/AdvancementsScreenMixin.java",
-    "target": "versions/26.3-fabric/src/main/java/com/mmm/mixin/AdvancementsScreenMixin.java",
+    "target": "adapters/shared/compat/26.3-fabric/src/main/java/com/mmm/mixin/AdvancementsScreenMixin.java",
     "users": [
       "26.3-fabric"
     ],
@@ -3850,7 +4853,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/mixin/AdvancementWidgetMixin.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -3878,7 +4882,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -3912,7 +4917,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -3966,7 +4972,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -4003,7 +5010,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -4054,9 +5062,10 @@
   {
     "kind": "main",
     "logical": "com/mmm/mixin/HeldItemRendererMixin.java",
-    "target": "versions/26.3-fabric/src/main/java/com/mmm/mixin/HeldItemRendererMixin.java",
+    "target": "adapters/shared/compat/26.3-fabric/src/main/java/com/mmm/mixin/HeldItemRendererMixin.java",
     "users": [
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -4190,9 +5199,10 @@
   {
     "kind": "main",
     "logical": "com/mmm/mixin/KeyboardMixin.java",
-    "target": "versions/26.3-fabric/src/main/java/com/mmm/mixin/KeyboardMixin.java",
+    "target": "adapters/shared/compat/26.3-fabric/src/main/java/com/mmm/mixin/KeyboardMixin.java",
     "users": [
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -4266,7 +5276,7 @@
   {
     "kind": "main",
     "logical": "com/mmm/mixin/MmmPressableWidgetMixin.java",
-    "target": "versions/26.3-fabric/src/main/java/com/mmm/mixin/MmmPressableWidgetMixin.java",
+    "target": "adapters/shared/compat/26.3-fabric/src/main/java/com/mmm/mixin/MmmPressableWidgetMixin.java",
     "users": [
       "26.3-fabric"
     ],
@@ -4423,7 +5433,7 @@
   {
     "kind": "main",
     "logical": "com/mmm/mixin/ScoreboardChatScreenMixin.java",
-    "target": "versions/26.3-fabric/src/main/java/com/mmm/mixin/ScoreboardChatScreenMixin.java",
+    "target": "adapters/shared/compat/26.3-fabric/src/main/java/com/mmm/mixin/ScoreboardChatScreenMixin.java",
     "users": [
       "26.3-fabric"
     ],
@@ -4459,7 +5469,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/mixin/ScoreboardInGameHudMixin.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -4510,7 +5521,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -4575,7 +5587,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -4604,7 +5617,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -4624,7 +5638,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -4742,7 +5757,8 @@
       "1.21.6-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -4790,7 +5806,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -4820,7 +5837,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -4860,7 +5878,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/scoreboard/ScoreboardEditScreen.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -4946,7 +5965,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/scoreboard/ScoreboardHudRenderer.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -5022,7 +6042,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/scoreboard/ScoreboardMoveScreen.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -5098,7 +6119,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/scoreboard/ScoreboardRecordsScreen.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -5174,7 +6196,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/scoreboard/ScoreboardScreen.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -5252,7 +6275,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/scoreboard/ScoreboardService.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -5317,7 +6341,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -5352,7 +6377,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/social/ActiveDiggerManager.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -5380,7 +6406,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -5399,7 +6426,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -5422,7 +6450,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/social/PublicChatClient.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -5522,7 +6551,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -5557,7 +6587,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -5601,7 +6632,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -5665,7 +6697,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -5703,7 +6736,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -5721,7 +6755,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -5761,7 +6796,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -5776,7 +6812,8 @@
       "1.21.6-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -5819,7 +6856,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/storage/MiningCalendarStore.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -5873,7 +6911,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -5910,7 +6949,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -5947,7 +6987,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -5985,7 +7026,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -6015,7 +7057,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -6039,7 +7082,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/sync/CarpetFakePlayerDetector.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -6081,7 +7125,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/sync/DigsSyncManager.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -6134,7 +7179,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -6182,7 +7228,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -6225,7 +7272,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -6264,7 +7312,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -6288,7 +7337,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/sync/PlayerDigsParser.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -6355,7 +7405,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -6380,7 +7431,8 @@
       "1.21.6-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -6413,7 +7465,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/sync/RankOvertakeClient.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -6449,7 +7502,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -6485,7 +7539,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -6528,7 +7583,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/sync/ScoreboardReader.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -6576,7 +7632,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -6597,7 +7654,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -6624,7 +7682,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -6662,7 +7721,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -6692,7 +7752,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -6716,7 +7777,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/sync/SourceLeaderboardPayloadSupport.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -6786,7 +7848,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -6825,7 +7888,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -6848,7 +7912,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -6906,7 +7971,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -6933,7 +7999,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -6972,7 +8039,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -6993,7 +8061,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -7018,7 +8087,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -7066,7 +8136,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -7087,7 +8158,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -7121,7 +8193,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -7160,7 +8233,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -7185,7 +8259,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -7237,7 +8312,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -7284,7 +8360,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -7305,7 +8382,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -7325,7 +8403,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -7367,7 +8446,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -7415,7 +8495,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -7448,7 +8529,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/timer/MmmBlockBreakDetector.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -7508,7 +8590,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/timer/MmmClientCommands.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -7561,7 +8644,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -7603,7 +8687,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/timer/TimerCreditsScreen.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -7660,7 +8745,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/timer/TimerHudRenderer.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -7750,7 +8836,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -7784,7 +8871,8 @@
       "1.21.6-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -7804,23 +8892,19 @@
     "target": "core/src/main/java/com/mmm/tracker/CollectionProgress.java",
     "users": [
       "1.12.2-liteloader",
+      "1.17.1-fabric",
       "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
       "1.21.1-fabric",
+      "1.21.10-fabric",
+      "1.21.11-fabric",
       "1.21.4-fabric",
       "1.21.6-fabric",
-      "1.21.11-fabric",
+      "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
-    ],
-    "portable": true
-  },
-  {
-    "kind": "main",
-    "logical": "com/mmm/tracker/CollectionProgress.java",
-    "target": "core/compat/1.21-fabric/src/main/java/com/mmm/tracker/CollectionProgress.java",
-    "users": [
-      "1.21.10-fabric",
-      "1.21-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -7838,7 +8922,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -7854,7 +8939,8 @@
       "1.21.6-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -7887,7 +8973,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/tracker/EfficiencyTracker.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -7926,7 +9013,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -7992,9 +9080,10 @@
   {
     "kind": "main",
     "logical": "com/mmm/tracker/GoalNotificationManager.java",
-    "target": "versions/26.3-fabric/src/main/java/com/mmm/tracker/GoalNotificationManager.java",
+    "target": "adapters/shared/compat/26.3-fabric/src/main/java/com/mmm/tracker/GoalNotificationManager.java",
     "users": [
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -8015,7 +9104,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/tracker/LiveCollections.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -8079,7 +9169,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -8116,7 +9207,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -8147,7 +9239,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/tracker/PinnedCollection.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -8195,7 +9288,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -8213,7 +9307,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -8234,7 +9329,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -8257,7 +9353,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/GoalSoundSettingsScreen.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -8325,7 +9422,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/MmmChatIgnoreListScreen.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -8376,7 +9474,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/MmmColorEditorScreen.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -8501,15 +9600,6 @@
   },
   {
     "kind": "main",
-    "logical": "com/mmm/ui/MmmSettingsScreen.java",
-    "target": "versions/26.3-fabric/src/main/java/com/mmm/ui/MmmSettingsScreen.java",
-    "users": [
-      "26.3-fabric"
-    ],
-    "portable": false
-  },
-  {
-    "kind": "main",
     "logical": "com/mmm/ui/MmmUi.java",
     "target": "adapters/shared/src/main/java/com/mmm/ui/MmmUi.java",
     "users": [
@@ -8526,7 +9616,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/MmmUi.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -8603,7 +9694,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/PerimeterBlockListScreen.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -8722,9 +9814,10 @@
   {
     "kind": "main",
     "logical": "com/mmm/ui/PlayerProfileScreen.java",
-    "target": "versions/26.3-fabric/src/main/java/com/mmm/ui/PlayerProfileScreen.java",
+    "target": "adapters/shared/compat/26.3-fabric/src/main/java/com/mmm/ui/PlayerProfileScreen.java",
     "users": [
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -8747,7 +9840,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/ProjectManagerScreen.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -8815,7 +9909,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/SyncScoreboardScreen.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -8933,15 +10028,6 @@
   },
   {
     "kind": "main",
-    "logical": "com/mmm/ui/WebsiteLinkScreen.java",
-    "target": "versions/26.3-fabric/src/main/java/com/mmm/ui/WebsiteLinkScreen.java",
-    "users": [
-      "26.3-fabric"
-    ],
-    "portable": false
-  },
-  {
-    "kind": "main",
     "logical": "com/mmm/update/ReleaseCheck.java",
     "target": "core/src/main/java/com/mmm/update/ReleaseCheck.java",
     "users": [
@@ -8953,7 +10039,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -8995,7 +10082,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/update/UpdateNotifier.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -9029,7 +10117,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/util/BlockBreakdownCatalog.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -9086,7 +10175,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -9114,7 +10204,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -9159,7 +10250,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -9198,7 +10290,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -9226,7 +10319,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -9256,7 +10350,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -9399,7 +10494,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/mixin/HandledScreenAccessor.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -9420,7 +10516,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/CollectionBookScreen.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -9472,7 +10569,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/CollectionRankText.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -9494,7 +10592,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/CollectionSlotButton.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -9534,7 +10633,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/InventoryCollectionButton.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -9574,7 +10674,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/LeaderboardScreen.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -9615,7 +10716,8 @@
     "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/RedBookIcon.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -9662,8 +10764,19 @@
     "logical": "com/mmm/config/PlaytimeFormat.java",
     "target": "core/src/main/java/com/mmm/config/PlaytimeFormat.java",
     "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
       "1.21.10-fabric",
-      "1.21-fabric"
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -9699,8 +10812,19 @@
     "logical": "com/mmm/tracker/PlaytimeState.java",
     "target": "core/src/main/java/com/mmm/tracker/PlaytimeState.java",
     "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
+      "1.21-fabric",
+      "1.21.1-fabric",
       "1.21.10-fabric",
-      "1.21-fabric"
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -9759,7 +10883,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -9781,7 +10906,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -9818,7 +10944,7 @@
   {
     "kind": "main",
     "logical": "com/mmm/ui/CompatScreen.java",
-    "target": "versions/26.3-fabric/src/main/java/com/mmm/ui/CompatScreen.java",
+    "target": "adapters/shared/compat/26.3-fabric/src/main/java/com/mmm/ui/CompatScreen.java",
     "users": [
       "26.3-fabric"
     ],
@@ -9850,7 +10976,8 @@
     "target": "adapters/shared/src/main/java/com/mmm/advancement/MmmAdvancementScreenAccess.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -9878,7 +11005,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -9910,7 +11038,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -9931,7 +11060,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -9952,7 +11082,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -9973,7 +11104,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -9991,7 +11123,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10028,7 +11161,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10090,7 +11224,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10116,7 +11251,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10351,7 +11487,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10407,7 +11544,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10432,7 +11570,8 @@
       "1.21.6-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10469,7 +11608,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10488,7 +11628,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10552,7 +11693,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10582,7 +11724,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10612,7 +11755,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10632,7 +11776,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10659,7 +11804,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10698,7 +11844,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10722,7 +11869,8 @@
       "1.21.6-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10770,7 +11918,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10801,7 +11950,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10820,7 +11970,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10841,7 +11992,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10862,7 +12014,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10891,7 +12044,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10923,7 +12077,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10942,7 +12097,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -10991,7 +12147,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11007,7 +12164,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11045,7 +12203,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11074,7 +12233,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11106,7 +12266,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11133,7 +12294,8 @@
       "1.21.6-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11168,7 +12330,8 @@
     "target": "shared-tests/compat/26.2-fabric/src/test/java/com/mmm/sync/RankOvertakeEstimateTest.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11188,7 +12351,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11231,7 +12395,8 @@
     "target": "shared-tests/compat/26.2-fabric/src/test/java/com/mmm/sync/ScoreboardReaderTest.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11261,7 +12426,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11280,7 +12446,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11311,7 +12478,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11332,7 +12500,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11353,7 +12522,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11374,7 +12544,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11400,7 +12571,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11440,7 +12612,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11461,7 +12634,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11479,7 +12653,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11522,7 +12697,8 @@
       "1.21.6-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11545,8 +12721,7 @@
       "1.21.4-fabric",
       "1.21.6-fabric",
       "1.21.11-fabric",
-      "26.2-fabric",
-      "26.3-fabric"
+      "26.2-fabric"
     ],
     "portable": false
   },
@@ -11582,7 +12757,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11600,7 +12776,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11618,7 +12795,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11639,7 +12817,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11668,7 +12847,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11686,7 +12866,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11707,7 +12888,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11725,7 +12907,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11746,7 +12929,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11763,7 +12947,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11800,7 +12985,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11831,7 +13017,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11852,7 +13039,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11887,7 +13075,8 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11966,9 +13155,10 @@
   {
     "kind": "test",
     "logical": "com/mmm/ui/CompatScreenInputTest.java",
-    "target": "versions/26.3-fabric/src/test/java/com/mmm/ui/CompatScreenInputTest.java",
+    "target": "adapters/shared/compat/26.3-fabric/src/test/java/com/mmm/ui/CompatScreenInputTest.java",
     "users": [
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11989,7 +13179,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -11998,6 +13189,8 @@
     "logical": "com/mmm/tracker/SessionAntiCheatCounters.java",
     "target": "core/src/main/java/com/mmm/tracker/SessionAntiCheatCounters.java",
     "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
       "1.19.4-fabric",
       "1.20.1-fabric",
       "1.21-fabric",
@@ -12005,7 +13198,11 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "1.21.4-fabric",
-      "1.21.6-fabric"
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -12014,6 +13211,8 @@
     "logical": "com/mmm/tracker/WeeklyFastest100kTracker.java",
     "target": "core/src/main/java/com/mmm/tracker/WeeklyFastest100kTracker.java",
     "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
       "1.19.4-fabric",
       "1.20.1-fabric",
       "1.21-fabric",
@@ -12021,7 +13220,11 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "1.21.4-fabric",
-      "1.21.6-fabric"
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -12030,6 +13233,8 @@
     "logical": "com/mmm/sync/PushTokenState.java",
     "target": "core/src/main/java/com/mmm/sync/PushTokenState.java",
     "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
       "1.19.4-fabric",
       "1.20.1-fabric",
       "1.21-fabric",
@@ -12037,7 +13242,11 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "1.21.4-fabric",
-      "1.21.6-fabric"
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -12046,6 +13255,8 @@
     "logical": "com/mmm/tracker/WeeklyFastest100kTrackerTest.java",
     "target": "shared-tests/src/test/java/com/mmm/tracker/WeeklyFastest100kTrackerTest.java",
     "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
       "1.19.4-fabric",
       "1.20.1-fabric",
       "1.21-fabric",
@@ -12053,7 +13264,11 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "1.21.4-fabric",
-      "1.21.6-fabric"
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -12062,6 +13277,8 @@
     "logical": "com/mmm/tracker/SessionAntiCheatCountersTest.java",
     "target": "shared-tests/src/test/java/com/mmm/tracker/SessionAntiCheatCountersTest.java",
     "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
       "1.19.4-fabric",
       "1.20.1-fabric",
       "1.21-fabric",
@@ -12069,7 +13286,11 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "1.21.4-fabric",
-      "1.21.6-fabric"
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -12078,6 +13299,8 @@
     "logical": "com/mmm/sync/PushTokenStateTest.java",
     "target": "shared-tests/src/test/java/com/mmm/sync/PushTokenStateTest.java",
     "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
       "1.19.4-fabric",
       "1.20.1-fabric",
       "1.21-fabric",
@@ -12085,7 +13308,11 @@
       "1.21.10-fabric",
       "1.21.11-fabric",
       "1.21.4-fabric",
-      "1.21.6-fabric"
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -12106,7 +13333,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -12115,13 +13343,20 @@
     "logical": "com/mmm/sync/CompetitionSyncSwitches.java",
     "target": "core/src/main/java/com/mmm/sync/CompetitionSyncSwitches.java",
     "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
       "1.19.4-fabric",
+      "1.20.1-fabric",
       "1.21-fabric",
       "1.21.1-fabric",
       "1.21.10-fabric",
       "1.21.11-fabric",
       "1.21.4-fabric",
-      "1.21.6-fabric"
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -12155,7 +13390,8 @@
       "1.21.6-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -12207,7 +13443,24 @@
     "target": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/event/RenderHandler.java",
     "users": [
       "1.21-fabric",
-      "1.21.10-fabric",
+      "1.21.10-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/event/RenderHandler.java",
+    "target": "versions/1.21.11-fabric/src/main/java/com/mmm/event/RenderHandler.java",
+    "users": [
+      "1.21.11-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/hud/HudPart.java",
+    "target": "versions/1.21.11-fabric/src/main/java/com/mmm/hud/HudPart.java",
+    "users": [
       "1.21.11-fabric"
     ],
     "portable": false
@@ -12933,9 +14186,20 @@
     "logical": "com/mmm/hud/MinedBlockOverlayState.java",
     "target": "core/src/main/java/com/mmm/hud/MinedBlockOverlayState.java",
     "users": [
+      "1.12.2-liteloader",
+      "1.17.1-fabric",
+      "1.19.4-fabric",
+      "1.20.1-fabric",
       "1.21-fabric",
+      "1.21.1-fabric",
       "1.21.10-fabric",
-      "1.21.11-fabric"
+      "1.21.11-fabric",
+      "1.21.4-fabric",
+      "1.21.6-fabric",
+      "26.1.2-fabric",
+      "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -12974,7 +14238,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -12995,7 +14260,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -13016,7 +14282,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -13037,7 +14304,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -13130,7 +14398,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -13221,7 +14490,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -13399,7 +14669,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -13419,7 +14690,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -13439,7 +14711,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -13505,7 +14778,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": true
   },
@@ -13526,7 +14800,8 @@
       "1.21.11-fabric",
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -13724,7 +14999,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -13735,7 +15011,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -13746,7 +15023,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -13757,7 +15035,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -13768,7 +15047,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -13779,7 +15059,8 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -13789,7 +15070,8 @@
     "target": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/tags/ActiveDiggerTabName.java",
     "users": [
       "26.2-fabric",
-      "26.3-fabric"
+      "26.3-fabric",
+      "26.4-fabric"
     ],
     "portable": false
   },
@@ -13828,8 +15110,304 @@
     "users": [
       "26.1.2-fabric",
       "26.2-fabric",
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/ui/GameUi.java",
+    "target": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/ui/GameUi.java",
+    "users": [
+      "26.1.2-fabric",
+      "26.2-fabric",
       "26.3-fabric"
     ],
     "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/InitHandler.java",
+    "target": "versions/26.4-fabric/src/main/java/com/mmm/InitHandler.java",
+    "users": [
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/feature/BlockEspRenderer.java",
+    "target": "versions/26.4-fabric/src/main/java/com/mmm/feature/BlockEspRenderer.java",
+    "users": [
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/feature/BreakingIndicatorRenderer.java",
+    "target": "versions/26.4-fabric/src/main/java/com/mmm/feature/BreakingIndicatorRenderer.java",
+    "users": [
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/hud/GoalProgressTexture.java",
+    "target": "versions/26.4-fabric/src/main/java/com/mmm/hud/GoalProgressTexture.java",
+    "users": [
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/AdvancementsScreenMixin.java",
+    "target": "versions/26.4-fabric/src/main/java/com/mmm/mixin/AdvancementsScreenMixin.java",
+    "users": [
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/ExperienceBarMixin.java",
+    "target": "versions/26.4-fabric/src/main/java/com/mmm/mixin/ExperienceBarMixin.java",
+    "users": [
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/FluidStateModelSetMixin.java",
+    "target": "versions/26.4-fabric/src/main/java/com/mmm/mixin/FluidStateModelSetMixin.java",
+    "users": [
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/InGameHudMixin.java",
+    "target": "versions/26.4-fabric/src/main/java/com/mmm/mixin/InGameHudMixin.java",
+    "users": [
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/MmmPressableWidgetMixin.java",
+    "target": "versions/26.4-fabric/src/main/java/com/mmm/mixin/MmmPressableWidgetMixin.java",
+    "users": [
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/PlayerListHudMixin.java",
+    "target": "versions/26.4-fabric/src/main/java/com/mmm/mixin/PlayerListHudMixin.java",
+    "users": [
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/ScoreboardChatScreenMixin.java",
+    "target": "versions/26.4-fabric/src/main/java/com/mmm/mixin/ScoreboardChatScreenMixin.java",
+    "users": [
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/mixin/WorldRendererMixin.java",
+    "target": "versions/26.4-fabric/src/main/java/com/mmm/mixin/WorldRendererMixin.java",
+    "users": [
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/ui/BoardItemIcon.java",
+    "target": "versions/26.4-fabric/src/main/java/com/mmm/ui/BoardItemIcon.java",
+    "users": [
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/ui/CompatScreen.java",
+    "target": "versions/26.4-fabric/src/main/java/com/mmm/ui/CompatScreen.java",
+    "users": [
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/ui/GameUi.java",
+    "target": "versions/26.4-fabric/src/main/java/com/mmm/ui/GameUi.java",
+    "users": [
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/ui/MmmSettingsScreen.java",
+    "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/MmmSettingsScreen.java",
+    "users": [
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/ui/WebsiteLinkScreen.java",
+    "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/WebsiteLinkScreen.java",
+    "users": [
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/ui/CollectionBoardArt.java",
+    "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/CollectionBoardArt.java",
+    "users": [
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/ui/ProgressShareScreen.java",
+    "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/ProgressShareScreen.java",
+    "users": [
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/ui/CollectionPreferences.java",
+    "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/CollectionPreferences.java",
+    "users": [
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/ui/BoardPlatform.java",
+    "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/BoardPlatform.java",
+    "users": [
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/tracker/CollectionMessages.java",
+    "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/tracker/CollectionMessages.java",
+    "users": [
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/ui/WebsiteLauncher.java",
+    "target": "adapters/shared/compat/26.3-fabric/src/main/java/com/mmm/ui/WebsiteLauncher.java",
+    "users": [
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/ui/BoardItemIcon.java",
+    "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/BoardItemIcon.java",
+    "users": [
+      "26.3-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "main",
+    "logical": "com/mmm/ui/BoardMenuChrome.java",
+    "target": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/BoardMenuChrome.java",
+    "users": [
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/storage/SessionProvenanceTest.java",
+    "target": "adapters/shared/compat/26.3-fabric/src/test/java/com/mmm/storage/SessionProvenanceTest.java",
+    "users": [
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/sync/SessionVersionPayloadTest.java",
+    "target": "adapters/shared/compat/26.3-fabric/src/test/java/com/mmm/sync/SessionVersionPayloadTest.java",
+    "users": [
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/ui/BoardAdapterTest.java",
+    "target": "adapters/shared/compat/26.2-fabric/src/test/java/com/mmm/ui/BoardAdapterTest.java",
+    "users": [
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "test",
+    "logical": "com/mmm/ui/PreWorldBoardSmoke.java",
+    "target": "adapters/shared/compat/26.2-fabric/src/smoke/java/com/mmm/ui/PreWorldBoardSmoke.java",
+    "users": [
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": false
+  },
+  {
+    "kind": "resources",
+    "logical": "assets/mmm/chat-censor-terms.txt",
+    "target": "core/src/main/resources/assets/mmm/chat-censor-terms.txt",
+    "users": [
+      "26.3-fabric",
+      "26.4-fabric"
+    ],
+    "portable": true
   }
 ]

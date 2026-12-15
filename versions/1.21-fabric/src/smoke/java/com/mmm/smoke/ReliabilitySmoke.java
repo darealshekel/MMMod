@@ -1,6 +1,5 @@
 package com.mmm.smoke;
 
-import com.mmm.config.FeatureToggle;
 import com.mmm.tracker.MiningStats;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -46,7 +45,6 @@ final class ReliabilitySmoke {
                     client.onWindowFocusChanged(true);
                     client.mouse.lockCursor();
                     client.options.pauseOnLostFocus = false;
-                    FeatureToggle.MMM_MINING_TRACKER.setBooleanValue(true);
                     MiningStats.finaliseSession();
                     MiningStats.startNewSession();
                     BlockPos anchor = client.player.getBlockPos();

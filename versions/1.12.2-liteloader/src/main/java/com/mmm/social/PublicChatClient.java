@@ -45,26 +45,30 @@ public final class PublicChatClient {
         drainClientTasks();
         if (++ticks < 20) return;
         ticks = 0;
-        SESSION.tick(MiningStats.isActivelyMining());
+        SESSION.tick(MiningStats.isActivelyMining(), Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue());
     }
 
     public static void sendMessage(String message) {
+        if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return;
         SESSION.identify(identity(Minecraft.getInstance()));
         SESSION.send(message, true);
     }
 
     public static CompletableFuture<Boolean> sendCollectionMessage(String message) {
+        if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return java.util.concurrent.CompletableFuture.completedFuture(false);
         SESSION.identify(identity(Minecraft.getInstance()));
         return SESSION.send(message, false);
     }
 
     public static void publishMilestone(int threshold, MiningStats.GoalProgress progress) {
+        if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return;
         if (progress == null || !Configs.Generic.SHARE_GOAL_MILESTONES.getBooleanValue()) return;
         SESSION.identify(identity(Minecraft.getInstance()));
         SESSION.publishMilestone(threshold, progress.current(), progress.target());
     }
 
     public static void publishAdvancement(String title, String description) {
+        if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return;
         String safeTitle = SocialSession.normalizeMessage(title);
         String safeDescription = SocialSession.normalizeMessage(description);
         String message = "earned the MMM advancement [" + safeTitle + "] - " + safeDescription;
@@ -104,7 +108,7 @@ public final class PublicChatClient {
 
     private static void show(Text message) {
         Minecraft client = Minecraft.getInstance();
-        if (client != null && client.player != null) client.player.addMessage(message, false);
+        if (Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue() && client != null && client.player != null) client.player.addMessage(message, false);
     }
 
     private static final class ClientSink implements SocialSession.Sink {

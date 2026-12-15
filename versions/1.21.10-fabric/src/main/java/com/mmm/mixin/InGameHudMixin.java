@@ -67,8 +67,7 @@ public abstract class InGameHudMixin
     @Unique
     private MiningStats.GoalProgress mmm$getVisibleGoalProgress()
     {
-        if (!FeatureToggle.MMM_MINING_TRACKER.getBooleanValue()
-                || !FeatureToggle.MMM_DAILY_GOAL.getBooleanValue()
+        if (!Configs.hasDailyGoal()
                 || !FeatureToggle.MMM_HUD_GOAL_PROGRESS.getBooleanValue()
                 || this.client.options == null
                 || (!Configs.Generic.ALWAYS_OVERRIDE_XP_BAR.getBooleanValue()

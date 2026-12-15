@@ -86,7 +86,7 @@ public final class LiveCollections {
                 finishCatchUp(client);
             }));
         }
-        if (!sending && !outbox.isEmpty() && now >= sendAt && Configs.Generic.SHARE_COLLECTION_MILESTONES.getBooleanValue()) {
+        if (Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue() && !sending && !outbox.isEmpty() && now >= sendAt && Configs.Generic.SHARE_COLLECTION_MILESTONES.getBooleanValue()) {
             sending = true;
             String message = outbox.peekFirst();
             PublicChatClient.sendCollectionMessage(message).whenComplete((ok, error) -> client.execute(() -> {
@@ -131,6 +131,7 @@ public final class LiveCollections {
             message += com.mmm.social.MilestoneChatText.streakSuffix(
                     com.mmm.storage.MiningCalendarStore.currentMiningStreakDays(System.currentTimeMillis()));
             com.mmm.advancement.AchievementCardRenderer.showCollection(collection, name, goal);
+            if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) continue;
             if (WebsiteLinkManager.isCurrentPlayerLinked() && Configs.Generic.SHARE_COLLECTION_MILESTONES.getBooleanValue()) {
                 if (outbox.size() < 512) outbox.addLast(message);
             } else {

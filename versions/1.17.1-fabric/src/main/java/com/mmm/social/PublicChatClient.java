@@ -63,37 +63,77 @@ public final class PublicChatClient
     private static volatile long generation;
     private static volatile long nextConnectionAttemptMs;
     private static int tickCounter;
+    private static Object streamWorld;
+    private static String streamPlayer, streamToken, streamClientId;
+    private static boolean streamPresence, sendingPresence;
+    private static Boolean lastPresence;
+    private static long nextPresenceMs;
 
     private PublicChatClient()
     {
     }
 
-    public static void onClientTick(MinecraftClient client)
+    public static synchronized void onClientTick(MinecraftClient client)
     {
-        if (++tickCounter < 20)
-        {
-            return;
-        }
-        tickCounter = 0;
-
-        if (client == null
-                || client.player == null
-                || WebsiteLinkManager.isCurrentPlayerLinked() == false
-                || (Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue() == false
-                    && Configs.Generic.RECEIVE_GOAL_MILESTONES.getBooleanValue() == false))
+        boolean presence = wantsPresence();
+        if (client == null || client.player == null || client.world == null
+                || (!presence && !Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue())
+                || !WebsiteLinkManager.isCurrentPlayerLinked()
+                || Configs.cloudClientId == null || Configs.cloudClientId.isBlank()
+                || Configs.websiteSyncToken == null || Configs.websiteSyncToken.isBlank())
         {
             disconnect();
             return;
         }
-        if (connected || connecting || System.currentTimeMillis() < nextConnectionAttemptMs)
+        String player = client.player.getUuidAsString();
+        if (streamWorld != null && (streamWorld != client.world || !player.equals(streamPlayer)
+                || !Configs.websiteSyncToken.equals(streamToken) || !Configs.cloudClientId.equals(streamClientId)
+                || streamPresence != presence))
         {
+            disconnect();
+            nextConnectionAttemptMs = 0;
+        }
+        if (++tickCounter < 20) return;
+        tickCounter = 0;
+        if (connected)
+        {
+            if (streamPresence) sendPresence(player);
             return;
         }
+        if (connecting || System.currentTimeMillis() < nextConnectionAttemptMs) return;
         connect(client);
+    }
+
+    public static java.util.concurrent.CompletableFuture<Boolean> sendCollectionMessage(String message)
+    {
+        if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return java.util.concurrent.CompletableFuture.completedFuture(false);
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client == null || client.player == null || !WebsiteLinkManager.isCurrentPlayerLinked() || sending
+                || message.isBlank() || message.length() > MAX_MESSAGE_LENGTH)
+            return java.util.concurrent.CompletableFuture.completedFuture(false);
+        JsonObject payload = new JsonObject();
+        payload.addProperty("minecraftUuid", Configs.websiteLinkedMinecraftUuid);
+        payload.addProperty("clientId", Configs.cloudClientId);
+        payload.addProperty("message", message);
+        try {
+            sending = true;
+            return HTTP_CLIENT.sendAsync(jsonRequest("/chat", payload), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+                    .thenApply(response -> {
+                        if (response.statusCode() >= 400) return false;
+                        JsonObject body = new JsonParser().parse(response.body()).getAsJsonObject();
+                        if (!body.has("ok") || !body.get("ok").getAsBoolean() || !body.has("event")) return false;
+                        handleChatEvent(body.getAsJsonObject("event"));
+                        return true;
+                    }).whenComplete((ok, error) -> sending = false);
+        } catch (RuntimeException error) {
+            sending = false;
+            return java.util.concurrent.CompletableFuture.completedFuture(false);
+        }
     }
 
     public static void sendMessage(String rawMessage)
     {
+        if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return;
         MinecraftClient client = MinecraftClient.getInstance();
         String message = normalizeMessage(rawMessage);
         if (client == null
@@ -162,6 +202,7 @@ public final class PublicChatClient
 
     public static void publishMilestone(int threshold, MiningStats.GoalProgress progress)
     {
+        if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return;
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null
                 || client.player == null
@@ -213,6 +254,7 @@ public final class PublicChatClient
         {
             return;
         }
+        resetPresence();
         generation += 1L;
         connecting = false;
         connected = false;
@@ -238,6 +280,11 @@ public final class PublicChatClient
             return;
         }
 
+        streamWorld = client.world;
+        streamPlayer = client.player.getUuidAsString();
+        streamToken = Configs.websiteSyncToken;
+        streamClientId = Configs.cloudClientId;
+        streamPresence = wantsPresence();
         connecting = true;
         long connectionGeneration = generation;
         String endpoint = BASE_ENDPOINT + "/events?room=" + encode(PUBLIC_ROOM_ID)
@@ -315,11 +362,15 @@ public final class PublicChatClient
                     if (data.isEmpty() == false)
                     {
                         JsonObject event = new JsonParser().parse(data.toString()).getAsJsonObject();
-                        if ("chat".equals(eventName))
+                        if ("social-state".equals(eventName) || "presence".equals(eventName))
+                        {
+                            receivePresence(connectionGeneration, eventName, event);
+                        }
+                        else if ("chat".equals(eventName) && Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue())
                         {
                             handleChatEvent(event);
                         }
-                        else if ("milestone".equals(eventName))
+                        else if ("milestone".equals(eventName) && Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue())
                         {
                             handleMilestoneEvent(event);
                         }
@@ -410,6 +461,7 @@ public final class PublicChatClient
     {
         MinecraftClient client = MinecraftClient.getInstance();
         client.execute(() -> {
+            if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return;
             if (client.player == null
                     || Configs.Generic.RECEIVE_GOAL_MILESTONES.getBooleanValue() == false
                     || username.equalsIgnoreCase(client.player.getName().getString()))
@@ -446,6 +498,7 @@ public final class PublicChatClient
             return;
         }
         client.execute(() -> {
+            if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return;
             if (client.player != null)
             {
                 client.player.sendMessage(new net.minecraft.text.LiteralText("[MMM] ").formatted(Formatting.DARK_GRAY)
@@ -474,10 +527,78 @@ public final class PublicChatClient
         {
             return;
         }
+        resetPresence();
+        generation++;
         connecting = false;
         connected = false;
         activeStream = null;
         nextConnectionAttemptMs = System.currentTimeMillis() + retryDelayMs;
+    }
+
+    private static boolean wantsPresence()
+    {
+        return Configs.Generic.ACTIVE_DIGGERS_HUD.getBooleanValue() || Configs.Generic.SHOW_ACTIVE_DIGGERS.getBooleanValue();
+    }
+
+    private static void resetPresence()
+    {
+        ActiveDiggerManager.clear();
+        streamWorld = null;
+        streamPlayer = streamToken = streamClientId = null;
+        streamPresence = sendingPresence = false;
+        lastPresence = null;
+        nextPresenceMs = 0;
+    }
+
+    private static synchronized void receivePresence(long source, String name, JsonObject event)
+    {
+        if (source != generation || !connected || !streamPresence || !wantsPresence()) return;
+        if ("social-state".equals(name)) ActiveDiggerManager.applySocialState(event);
+        else if ("presence".equals(name)) ActiveDiggerManager.applyPresence(event);
+    }
+
+    private static void sendPresence(String player)
+    {
+        boolean active = MiningStats.isActivelyMining();
+        long now = System.currentTimeMillis();
+        if (sendingPresence || (now < nextPresenceMs && (lastPresence == null || lastPresence == active))) return;
+        long source = generation;
+        JsonObject payload = new JsonObject();
+        payload.addProperty("minecraftUuid", player);
+        payload.addProperty("clientId", streamClientId);
+        payload.addProperty("active", active);
+        sendingPresence = true;
+        nextPresenceMs = now + 20_000L;
+        try
+        {
+            HTTP_CLIENT.sendAsync(jsonRequest("/presence", payload), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+                    .whenComplete((response, error) -> finishPresence(source, active, response, error));
+        }
+        catch (RuntimeException failure) { finishPresence(source, active, null, failure); }
+    }
+
+    private static synchronized void finishPresence(long source, boolean active, HttpResponse<String> response, Throwable error)
+    {
+        if (source != generation || !connected || !streamPresence) return;
+        sendingPresence = false;
+        lastPresence = null;
+        if (response != null && (response.statusCode() == 401 || response.statusCode() == 403))
+        {
+            disconnect();
+            nextConnectionAttemptMs = System.currentTimeMillis() + AUTH_RETRY_DELAY_MS;
+            return;
+        }
+        if (error == null && response != null && response.statusCode() / 100 == 2 && wantsPresence())
+        {
+            try
+            {
+                ActiveDiggerManager.applyFriends(new JsonParser().parse(response.body()).getAsJsonObject());
+                lastPresence = active;
+                return;
+            }
+            catch (RuntimeException ignored) {}
+        }
+        ActiveDiggerManager.applyFriends(null);
     }
 
     private static HttpRequest jsonRequest(String path, JsonObject payload)

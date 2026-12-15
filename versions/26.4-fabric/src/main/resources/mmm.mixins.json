@@ -1,0 +1,39 @@
+{
+  "required": true,
+  "package": "com.mmm.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AnimatedNameColorMixin",
+    "UnearthedBossBarHudMixin",
+    "AdvancementsScreenMixin",
+    "AdvancementWidgetMixin",
+    "HandledScreenAccessor",
+    "ClientPlayNetworkHandlerMixin",
+    "ClientWorldMixin",
+    "ClientPlayerInteractionManagerAccessor",
+    "ClientPlayerInteractionManagerMixin",
+    "DecorationParameterMixin",
+    "ExperienceBarMixin",
+    "FluidStateModelSetMixin",
+    "HeldItemRendererMixin",
+    "MiningSwingInputMixin",
+    "MiningSwingRenderMixin",
+    "SwingDurationAccessor",
+    "InGameHudMixin",
+    "KeyboardMixin",
+    "MmmPressableWidgetMixin",
+    "SmallDigItemEntityRendererMixin",
+    "SmallDigItemRenderStateMixin",
+    "SmallDigItemRendererMixin",
+    "PlayerListHudMixin",
+    "ScoreboardChatScreenMixin",
+    "ScoreboardInGameHudMixin",
+    "SoundManagerAccessor",
+    "SoundSystemAccessor",
+    "TeamMixin",
+    "WorldRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

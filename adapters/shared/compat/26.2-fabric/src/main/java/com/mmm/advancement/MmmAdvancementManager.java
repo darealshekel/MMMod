@@ -193,7 +193,8 @@ public final class MmmAdvancementManager
         MmmAdvancementSnapshot snapshot = snapshot();
         for (MmmAdvancementDefinition definition : MmmAdvancementDefinition.ORDERED)
         {
-            if (definition.isReached(snapshot))
+            // First use is handled separately once history is ready.
+            if (definition != MmmAdvancementDefinition.FIRST_TIME && definition.isReached(snapshot))
             {
                 UNLOCKED.add(definition);
             }

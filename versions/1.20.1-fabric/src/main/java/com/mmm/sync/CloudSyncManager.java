@@ -184,6 +184,17 @@ public final class CloudSyncManager
         SyncQueueManager.forceFlush(reason == null || reason.isBlank() ? "manual sync" : reason);
     }
 
+    public static String requestCompetitionPush()
+    {
+        return ExplicitCompetitionPush.INSTANCE.request(Configs.websiteLinkedMinecraftUuid, System.currentTimeMillis(), ticket -> {
+            if (!canSync() || !hasLiveContext()) return false;
+            refreshLeaderboardSnapshot(MinecraftClient.getInstance(), System.currentTimeMillis(), true);
+            SessionData live = MiningStats.isSessionActive() ? MiningStats.getCurrentSession() : null;
+            JsonObject payload = buildPayload(live, live == null ? null : getCurrentSessionStatus(), true);
+            return SyncQueueManager.enqueueExplicitPush(payload, ticket);
+        });
+    }
+
     public static void syncFinishedSession(SessionData session)
     {
         if (canSync() == false || SessionHistory.isQualifyingSession(session) == false)
@@ -289,6 +300,7 @@ public final class CloudSyncManager
     }
     static void onQueueSuccess(SyncItemType type, JsonObject payload, String responseBody)
     {
+        ExplicitCompetitionPush.INSTANCE.mirror(payload, Configs.websiteLinkedMinecraftUuid, responseBody);
         if (type != SyncItemType.CLOUD_LIVE_STATE && type != SyncItemType.CLOUD_FINISHED_SESSION)
         {
             return;
@@ -314,6 +326,15 @@ public final class CloudSyncManager
             {
                 MiningCalendarStore.markPayloadSynced(payload);
             }
+        }
+        JsonObject rank = getObject(getObject(payload, "_local_progress"), "rank");
+        String world = getString(getObject(payload, "world"), "key", "");
+        if (rank != null && !skippedByCadence && !world.isBlank()
+                && world.equals(getString(rank, "world", ""))
+                && "source".equals(getString(payload, "sync_scope", ""))
+                && RankProjectionLedger.accepted(responseObject(responseBody)))
+        {
+            RankOvertakeClient.acknowledge(getString(payload, "minecraft_uuid", ""), rank.deepCopy());
         }
         applySuccessfulSyncResponse(payload, responseBody);
 
@@ -1070,6 +1091,7 @@ public final class CloudSyncManager
     {
         applySyncResponse(responseBody);
         WebsiteProfileTotals.refresh(true);
+        RankOvertakeClient.onWebsiteSync();
         long cadenceAnchorMs = sourceSyncCadenceAnchor(responseBody);
         String sourceKey = payloadSourceKey(payload);
         if (cadenceAnchorMs > 0L && sourceKey.isBlank() == false)
@@ -1344,14 +1366,19 @@ public final class CloudSyncManager
 
         JsonObject payload = new JsonObject();
         payload.addProperty("client_id", Configs.cloudClientId);
-        payload.addProperty("minecraft_uuid", client != null && client.player != null ? client.player.getUuidAsString() : null);
-        payload.addProperty("username", resolveUsername(client));
+        WebsiteLinkManager.addUploaderIdentity(payload, client);
         payload.addProperty("mod_version", Reference.MOD_VERSION);
         payload.addProperty("minecraft_version", client != null ? client.getGameVersion() : null);
         payload.addProperty("sync_origin", "client_evidence");
         payload.addProperty("game_mode", SyncQueueManager.currentGameMode());
         payload.addProperty("sync_scope", includeSource ? "source" : "personal");
         payload.add("world", buildWorld(worldInfo));
+        if (includeSource)
+        {
+            JsonObject receipt = new JsonObject();
+            receipt.add("rank", RankOvertakeClient.syncReceipt(worldInfo.id()));
+            payload.add("_local_progress", receipt);
+        }
         payload.add("lifetime_totals", buildLifetimeTotals());
         payload.add("mining_records", buildMiningRecords());
         JsonArray dailyMining = MiningCalendarStore.pendingEntries();
@@ -1408,6 +1435,7 @@ public final class CloudSyncManager
         }
 
         ExcludedMiningEvidence.preparePayload(payload, Exclusions.STORE, worldInfo.id(), sourceEvidence.playerTotalDigs());
+        MiningStats.appendCompetition(payload, session, worldInfo.id());
         debugPayloadSource(worldInfo, payload);
 
         return payload;

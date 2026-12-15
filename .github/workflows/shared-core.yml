@@ -47,6 +47,7 @@ jobs:
           - {id: 26.1.2-fabric, java: '26', gradle: '9.7.0', task: build}
           - {id: 26.2-fabric, java: '26', gradle: '9.7.0', task: build}
           - {id: 26.3-fabric, java: '26', gradle: '9.7.0', task: build}
+          - {id: 26.4-fabric, java: '26', gradle: '9.9.0', task: build}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

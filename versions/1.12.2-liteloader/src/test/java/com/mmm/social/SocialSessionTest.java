@@ -19,18 +19,18 @@ class SocialSessionTest {
     @BeforeEach void identify() { sink.identity = identity; session.identify(identity); }
 
     @Test void connectsWithRoomIdentityAndAuthenticationButNotTokenInUrl() {
-        session.tick(false);
+        session.tick(false, true);
         assertEquals(1, transport.listeners.size());
         assertTrue(transport.query.contains(PublicChatClient.PUBLIC_ROOM_ID));
         assertTrue(transport.query.contains("minecraftUuid=uuid&clientId=client+id"));
         assertFalse(transport.query.contains("secret"));
         assertEquals("secret", transport.token);
-        session.tick(false);
+        session.tick(false, true);
         assertEquals(1, transport.listeners.size());
     }
 
     @Test void postsNormalizedChatAndDeduplicatesHttpAndStreamEchoes() {
-        session.tick(false);
+        session.tick(false, true);
         CompletableFuture<Boolean> sent = session.send("  hello\nworld\u0000  ", true);
         assertEquals("hello world", transport.posts.getFirst().body.get("message").getAsString());
         assertEquals("uuid", transport.posts.getFirst().body.get("minecraftUuid").getAsString());
@@ -68,7 +68,7 @@ class SocialSessionTest {
     }
 
     @Test void ignoresMalformedEventsWithoutBreakingFollowingEvents() {
-        session.tick(false);
+        session.tick(false, true);
         transport.event("chat", "invalid json");
         transport.event("chat", "{\"eventId\":\"bad\",\"username\":\"not a username\",\"message\":\"hi\"}");
         transport.event("milestone", "{}");
@@ -78,7 +78,7 @@ class SocialSessionTest {
     }
 
     @Test void validatesRemoteMilestonesAndDeduplicates() {
-        session.tick(false);
+        session.tick(false, true);
         String milestone = "{\"eventId\":\"goal\",\"username\":\"Miner\",\"threshold\":150,\"current\":1500,\"target\":1000}";
         transport.event("milestone", milestone);
         transport.event("milestone", milestone);
@@ -88,7 +88,7 @@ class SocialSessionTest {
     }
 
     @Test void disconnectDropsQueuedUiAndLateResponsesAndClearsAdvancements() {
-        session.tick(false);
+        session.tick(false, true);
         transport.event("chat", chat("queued"));
         session.queueAdvancement("queued advancement");
         var pending = session.send("pending", false);
@@ -100,62 +100,62 @@ class SocialSessionTest {
         sink.drain();
         assertTrue(sink.messages.isEmpty());
         session.identify(identity);
-        session.tick(false);
+        session.tick(false, true);
         assertEquals(1, transport.posts.size());
     }
 
     @Test void checksLiveIdentityEvenBeforeNextTickAndReplacesToken() {
-        session.tick(false);
+        session.tick(false, true);
         transport.event("chat", chat("queued"));
         sink.identity = new SocialSession.Identity("uuid", "client id", "new token", identity.connection());
         sink.drain();
         assertTrue(sink.messages.isEmpty());
         session.identify(sink.identity);
-        session.tick(false);
+        session.tick(false, true);
         assertEquals("new token", transport.token);
         assertEquals(1, transport.closes);
     }
 
     @Test void backoffIsSixtySecondsForAuthAndFiveForDisconnect() {
-        session.tick(false);
+        session.tick(false, true);
         transport.listeners.getFirst().ended(401);
         now.addAndGet(59_999);
-        session.tick(false);
+        session.tick(false, true);
         assertEquals(1, transport.listeners.size());
         now.incrementAndGet();
-        session.tick(false);
+        session.tick(false, true);
         assertEquals(2, transport.listeners.size());
         transport.listeners.get(1).ended(0);
         now.addAndGet(4_999);
-        session.tick(false);
+        session.tick(false, true);
         assertEquals(2, transport.listeners.size());
         now.incrementAndGet();
-        session.tick(false);
+        session.tick(false, true);
         assertEquals(3, transport.listeners.size());
     }
 
     @Test void presenceSendsOnChangeAndHeartbeatAndUpdatesFriends() {
-        session.tick(false);
+        session.tick(false, true);
         transport.listeners.getFirst().opened();
-        session.tick(false);
+        session.tick(false, true);
         assertEquals("/presence", transport.posts.getFirst().path);
         assertFalse(transport.posts.getFirst().body.get("active").getAsBoolean());
         transport.complete(0, 200, "{\"friends\":[\"Miner\"]}");
         sink.drain();
         assertEquals(1, sink.friends);
-        session.tick(false);
+        session.tick(false, true);
         assertEquals(1, transport.posts.size());
-        session.tick(true);
+        session.tick(true, true);
         transport.complete(1, 200, "{}");
         now.addAndGet(20_000);
-        session.tick(true);
+        session.tick(true, true);
         assertEquals(3, transport.posts.size());
     }
 
     @Test void oldPresenceCannotRepopulateNewWorld() {
-        session.tick(false);
+        session.tick(false, true);
         transport.listeners.getFirst().opened();
-        session.tick(true);
+        session.tick(true, true);
         session.disconnect();
         transport.complete(0, 200, "{\"friends\":[\"Miner\"]}");
         sink.drain();
@@ -163,53 +163,62 @@ class SocialSessionTest {
     }
 
     @Test void failedPresenceBacksOffEvenWhenActivityChanges() {
-        session.tick(false);
+        session.tick(false, true);
         transport.listeners.getFirst().opened();
-        session.tick(false);
+        session.tick(false, true);
         transport.complete(0, 429, "{}");
         for (int second = 1; second < 60; second++) {
             now.addAndGet(1_000);
-            session.tick(second % 2 == 0);
+            session.tick(second % 2 == 0, true);
         }
         assertEquals(1, transport.posts.size());
         now.addAndGet(1_000);
-        session.tick(true);
+        session.tick(true, true);
         assertEquals(2, transport.posts.size());
         transport.complete(1, 200, "{}");
-        session.tick(false);
+        session.tick(false, true);
         assertEquals(3, transport.posts.size(), "A successful request restores immediate activity changes");
     }
 
     @Test void presenceNetworkFailuresWaitTwentySecondsAndDoNotLeakIntoNewIdentity() {
-        session.tick(false);
+        session.tick(false, true);
         transport.listeners.getFirst().opened();
-        session.tick(false);
+        session.tick(false, true);
         transport.posts.getFirst().future.completeExceptionally(new IllegalStateException("offline"));
         now.addAndGet(19_999);
-        session.tick(false);
+        session.tick(false, true);
         assertEquals(1, transport.posts.size());
         now.incrementAndGet();
-        session.tick(false);
+        session.tick(false, true);
         assertEquals(2, transport.posts.size());
         session.disconnect();
         session.identify(identity);
-        session.tick(false);
+        session.tick(false, true);
         transport.listeners.getLast().opened();
         transport.complete(1, 429, "{}");
-        session.tick(false);
+        session.tick(false, true);
         assertEquals(3, transport.posts.size());
     }
 
     @Test void advancementIsRetriedThenRemovedAfterAcknowledgment() {
         session.queueAdvancement("earned an advancement");
-        session.tick(false);
+        session.tick(false, true);
         transport.complete(0, 503, "{}");
         now.addAndGet(2_500);
-        session.tick(false);
+        session.tick(false, true);
         transport.complete(1, 200, "{\"ok\":true,\"event\":" + chat("advancement") + "}");
         now.addAndGet(2_500);
-        session.tick(false);
+        session.tick(false, true);
         assertEquals(2, transport.posts.size());
+    }
+
+    @Test void disabledChatDoesNotSendQueuedMessagesOrDisablePresence() {
+        session.queueAdvancement("queued before disabling");
+        session.tick(false, false);
+        transport.listeners.getFirst().opened();
+        session.tick(false, false);
+        assertEquals(1, transport.posts.size());
+        assertEquals("/presence", transport.posts.getFirst().path);
     }
 
     @Test void publishesMilestoneProtocolWithRoomAndClampedCounts() {
@@ -229,7 +238,7 @@ class SocialSessionTest {
     }
 
     @Test void deliveredMessagesAndMilestonesDoNotReplayAfterReconnect() {
-        session.tick(false);
+        session.tick(false, true);
         String goal = "{\"eventId\":\"goal\",\"username\":\"Miner\",\"threshold\":100,\"current\":1000,\"target\":1000}";
         transport.event("chat", chat("old"));
         transport.event("milestone", goal);
@@ -237,7 +246,7 @@ class SocialSessionTest {
         session.identify(null);
         sink.identity = new SocialSession.Identity("uuid", "client id", "secret", new Object());
         session.identify(sink.identity);
-        session.tick(false);
+        session.tick(false, true);
         transport.event("chat", chat("old"));
         transport.event("milestone", goal);
         transport.event("chat", chat("new"));
@@ -247,24 +256,24 @@ class SocialSessionTest {
     }
 
     @Test void queuedButUndeliveredMessagesCanBeReplayedAfterTransition() {
-        session.tick(false);
+        session.tick(false, true);
         transport.event("chat", chat("pending"));
         session.disconnect();
         sink.drain();
         session.identify(identity);
-        session.tick(false);
+        session.tick(false, true);
         transport.event("chat", chat("pending"));
         sink.drain();
         assertEquals(1, sink.messages.size());
     }
 
     @Test void differentAccountGetsItsOwnMessageHistory() {
-        session.tick(false);
+        session.tick(false, true);
         transport.event("chat", chat("one"));
         sink.drain();
         sink.identity = new SocialSession.Identity("another uuid", "client id", "secret", new Object());
         session.identify(sink.identity);
-        session.tick(false);
+        session.tick(false, true);
         transport.event("chat", chat("one"));
         sink.drain();
         assertEquals(2, sink.messages.size());

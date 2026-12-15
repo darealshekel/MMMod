@@ -1,5 +1,6 @@
 package com.mmm.mixin;
 
+import com.mmm.tracker.NativeWorldPlaytime;
 import com.mmm.tracker.BlockBreakdownTracker;
 import com.mmm.scoreboard.ScoreboardState;
 import net.minecraft.client.MinecraftClient;
@@ -13,11 +14,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPlayNetworkHandler.class)
-public class ClientPlayNetworkHandlerMixin
-{
+public class ClientPlayNetworkHandlerMixin implements NativeWorldPlaytime.Source {
+    @org.spongepowered.asm.mixin.Unique private final NativeWorldPlaytime mmm$clock = new NativeWorldPlaytime();
+
+    @Override public NativeWorldPlaytime mmm$worldPlaytime() { return mmm$clock; }
+
     @Inject(method = "onStatistics", at = @At("RETURN"))
     private void mmm$captureBlockBreakdown(StatisticsS2CPacket packet, CallbackInfo ci)
     {
+        mmm$clock.observe(com.mmm.tracker.NativePlaytimeStat.read(packet), System.nanoTime());
         BlockBreakdownTracker.captureVanillaStats(MinecraftClient.getInstance(), System.currentTimeMillis());
     }
 

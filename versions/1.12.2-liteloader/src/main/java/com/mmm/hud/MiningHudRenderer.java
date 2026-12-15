@@ -17,8 +17,8 @@ import com.mmm.util.UiFormat;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.TextRenderer;
-import com.mmm.legacy.LegacyDrawContext;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.screen.game.ChatScreen;
+import java.util.Map;
 
 public final class MiningHudRenderer
 {
@@ -31,7 +31,7 @@ public final class MiningHudRenderer
     private static final String ZERO_CLOCK = "00:00:00";
     private static final long HUD_MODEL_CACHE_NANOS = 50_000_000L;
 
-    private static HudFrame cachedFrame;
+    private static Map<HudPart, HudFrame> cachedFrames;
     private static boolean cachedShowTitle;
     private static boolean cachedSessionPaused;
     private static long hudModelCacheExpiresAtNanos;
@@ -40,99 +40,75 @@ public final class MiningHudRenderer
     {
     }
 
-    public static void render(LegacyDrawContext context, Minecraft client)
-    {
-        draw(context, client, false);
+    public interface InventoryBounds {
+        boolean mmm$clearOfInventory(int left, int right);
     }
 
-    public static void renderPreview(LegacyDrawContext context, Minecraft client) {
-        draw(context, client, true);
+    public static void render(LegacyDrawContext context, Minecraft client) {
+        if (client.screen instanceof com.mmm.legacy.settings.HudEditorScreen) return;
+        drawFrames(context, client, false);
     }
 
-    private static void draw(LegacyDrawContext context, Minecraft client, boolean preview)
-    {
-        if (client == null || (!preview && (FeatureToggle.MMM_MINING_TRACKER.getBooleanValue() == false ||
-            FeatureToggle.MMM_HUD.getBooleanValue() == false ||
-            client.player == null ||
-            client.options.hideGui)))
-        {
-            return;
+    public static void renderForeground(Minecraft client) {
+        drawFrames(new LegacyDrawContext(), client, true);
+    }
+
+    private static void drawFrames(LegacyDrawContext context, Minecraft client, boolean foreground) {
+        if (client.player == null || client.options.hideGui || !FeatureToggle.MMM_HUD.getBooleanValue()) return;
+        for (var entry : frames(client).entrySet()) {
+            HudPart part = entry.getKey();
+            HudFrame frame = entry.getValue();
+            if (frame.height == 8) continue;
+            int[] box = bounds(client, part);
+            boolean above = client.screen instanceof ChatScreen || client.screen instanceof InventoryBounds inventory
+                    && inventory.mmm$clearOfInventory(box[0], box[2]);
+            if (above == foreground) drawFrame(context, client, frame, part, box);
         }
+    }
 
-        boolean showTitle = Configs.Generic.HUD_TITLE_VISIBLE.getBooleanValue();
-        boolean sessionPaused = MiningStats.isSessionPaused();
-        HudFrame frame = getHudFrame(client, showTitle, sessionPaused);
-        List<HudLine> lines = frame.lines();
-        MiningStats.GoalProgress dailyGoal = frame.dailyGoal();
-        boolean showDailyGoalBar = frame.showDailyGoalBar();
-
-        if (lines.isEmpty() && !showDailyGoalBar && !frame.hasPinned())
-        {
-            return;
+    public static void renderPreview(LegacyDrawContext context, Minecraft client, HudPart part) {
+        int[] box = bounds(client, part);
+        HudFrame frame = frames(client).get(part);
+        if (frame == null || frame.height == 8) {
+            context.drawText(client.textRenderer, part.label, box[0] + 2, box[1] + 2, 0xFFFFFFFF, true);
+        } else {
+            drawFrame(context, client, frame, part, box);
         }
-        int lineHeight = frame.lineHeight();
-        int padding = frame.padding();
-        int width = frame.width();
-        int extraHeight = frame.extraHeight();
-        int totalHeight = frame.totalHeight();
+    }
 
-        float scale = (float) Configs.Generic.HUD_SCALE.getDoubleValue();
-        int scaledWidth = (int) ((width + padding * 2) * scale);
-        int scaledHeight = (int) (totalHeight * scale);
-        int x = resolveHudX(client, scaledWidth);
-        int y = resolveHudY(client, scaledHeight);
-
-        context.getMatrices().push();
-        context.getMatrices().translate(x, y, 0.0F);
-        context.getMatrices().scale(scale, scale, 1.0F);
-
+    private static void drawFrame(LegacyDrawContext context, Minecraft client, HudFrame frame, HudPart part, int[] box) {
+        float scale = part == HudPart.MAIN ? (float)Configs.Generic.HUD_SCALE.getDoubleValue() : part.scale();
+        context.push();
+        context.translate(box[0], box[1], 0);
+        context.scale(scale, scale, 1);
         if (FeatureToggle.MMM_HUD_BOUNDING_BOX.getBooleanValue())
-        {
-            int bboxX = -padding;
-            int bboxY = -2;
-            int bboxW = width + padding * 2;
-            int bboxH = lines.size() * lineHeight + extraHeight + 4;
-            context.fill(bboxX, bboxY, bboxX + bboxW, bboxY + bboxH, Configs.getHudBackgroundColor());
+            context.fill(0, 0, frame.width + 8, frame.height, Configs.getHudBackgroundColor());
+        int y = drawRows(context, client.textRenderer, frame.lines, 4, 4, frame.width);
+        if (frame.goal != null) {
+            drawGoalProgress(context, client, 4, y + 2, frame.width, frame.goal);
+            y += GOAL_BAR_EXTRA_HEIGHT;
         }
+        if (frame.pin != null) PinnedCollectionHud.render(context, client, 4, y + 3, frame.width);
+        context.pop();
+    }
 
-        int drawY = 0;
-        long now = System.currentTimeMillis();
-        boolean syncHealthy = CloudSyncManager.isHudHealthy(now) && DigsSyncManager.isHudHealthy(now);
-        int firstContentLine = 0;
-        if (showTitle)
-        {
-            String title = lines.getFirst().text();
-            int titleTextWidth = client.textRenderer.getWidth(title);
-            int syncIndicatorSize = client.textRenderer.fontHeight;
-            int titleX = syncIndicatorSize + 4;
+    private static int drawRows(LegacyDrawContext c, TextRenderer font, List<HudLine> lines, int x, int y, int width) {
+        boolean shadow = Configs.useHudTextShadow();
+        for (HudLine line : lines) {
+            int h = font.fontHeight + 2;
             if (Configs.Generic.HUD_TEXT_BACKGROUND.getBooleanValue())
-            {
-                drawLineBox(context, 0, drawY, titleX + titleTextWidth);
+                c.fill(x - 2, y - 1, x + width + 2, y + h - 1, Configs.getHudBackgroundColor());
+            if (line.part == HudPart.HEADER) {
+                long now = System.currentTimeMillis();
+                boolean healthy = CloudSyncManager.isHudHealthy(now) && DigsSyncManager.isHudHealthy(now);
+                drawSyncIndicator(c, x, y, font.fontHeight, healthy ? SYNC_OK_COLOR : SYNC_FAIL_COLOR);
+                line.draw(c, font, x + font.fontHeight + 4, y, shadow);
+            } else {
+                line.draw(c, font, x, y, shadow);
             }
-            drawSyncIndicator(context, 0, drawY, syncIndicatorSize, syncHealthy ? SYNC_OK_COLOR : SYNC_FAIL_COLOR);
-            context.drawText(client.textRenderer, title, titleX, drawY, hudTitleColor(), Configs.useHudTextShadow());
-            drawY += lineHeight;
-            firstContentLine = 1;
+            y += h;
         }
-        for (int i = firstContentLine; i < lines.size(); i++)
-        {
-            HudLine line = lines.get(i);
-            if (Configs.Generic.HUD_TEXT_BACKGROUND.getBooleanValue())
-            {
-                drawLineBox(context, 0, drawY, line.width(client.textRenderer));
-            }
-            line.draw(context, client.textRenderer, 0, drawY, Configs.useHudTextShadow());
-            drawY += lineHeight;
-        }
-
-        if (showDailyGoalBar)
-        {
-            drawGoalProgress(context, client, 0, drawY + 2, width, dailyGoal);
-            drawY += GOAL_BAR_EXTRA_HEIGHT;
-        }
-        if (frame.hasPinned()) PinnedCollectionHud.render(context, client, 0, drawY + 3, width);
-
-        context.getMatrices().pop();
+        return y;
     }
 
     private static List<HudLine> buildHudLines(boolean showTitle, boolean sessionPaused)
@@ -140,144 +116,147 @@ public final class MiningHudRenderer
         List<HudLine> lines = new ArrayList<>();
         if (showTitle)
         {
-            lines.add(HudLine.text("MMM", hudTitleColor()));
+            lines.add(HudLine.text("MMM", hudTitleColor()).in(HudPart.HEADER));
         }
 
-        boolean sessionInactive = MiningStats.isSessionActive() == false || sessionPaused;
         if (Configs.Generic.HUD_RANK_OVERTAKE_VISIBLE.getBooleanValue())
         {
             for (String line : com.mmm.sync.RankOvertakeClient.hudLines())
             {
-                lines.add(HudLine.text(line, hudTextColor()));
+                lines.add(HudLine.text(line, hudTextColor()).in(HudPart.RANK));
             }
         }
         if (FeatureToggle.MMM_HUD_PROJECT.getBooleanValue())
         {
             MiningStats.ProjectProgress project = MiningStats.getActiveProjectProgress();
-            lines.add(HudLine.blocksMined("Project: " + UiFormat.truncate(project.name(), 18) + " | ", project.blocksMined()));
+            lines.add(HudLine.blocksMined("Project: " + UiFormat.truncate(project.name(), 18) + " | ", project.blocksMined()).in(HudPart.PROJECT));
         }
-        if (FeatureToggle.MMM_HUD_TOTAL_MINED.getBooleanValue())
+        if (Configs.Generic.HUD_GLOBAL_TOTAL_VISIBLE.getBooleanValue())
         {
-            if (Configs.Generic.HUD_GLOBAL_TOTAL_VISIBLE.getBooleanValue())
-            {
-                lines.add(HudLine.blocksMined("Global Total: ", MiningStats.getGlobalTotalMinedForDisplay()));
-            }
-            if (Configs.Generic.HUD_WORLD_TOTAL_VISIBLE.getBooleanValue())
-            {
-                lines.add(HudLine.blocksMined("World Total: ", MiningStats.getCurrentSourceTotalMined()));
-            }
-            if (Configs.Generic.HUD_SESSION_TOTAL_VISIBLE.getBooleanValue())
-            {
-                lines.add(HudLine.blocksMined("Session Total: ", MiningStats.getSessionBlocksMined(), sessionInactive));
-            }
-            if (Configs.Generic.HUD_DAILY_WEEK_VISIBLE.getBooleanValue())
-            {
-                lines.add(HudLine.dualBlocksMined("Today / Week: ", MiningStats.getDailyBlocksMined(), MiningStats.getWeeklyBlocksMined()));
-            }
-            if (Configs.Generic.HUD_RECORDS_VISIBLE.getBooleanValue())
-            {
-                lines.add(HudLine.dualBlocksMined("PR Day / Week: ", MiningStats.getPersonalRecordDailyBlocks(), MiningStats.getPersonalRecordWeeklyBlocks()));
-            }
-            if (Configs.Generic.HUD_FASTEST_100K_VISIBLE.getBooleanValue())
-            {
-                String fastest100k = MiningStats.getFastest100kClock();
-                lines.add(HudLine.text("Fastest 100k: " + fastest100k, inactiveTextColor(fastest100k, false)));
-            }
+            lines.add(HudLine.blocksMined("Global Total: ", MiningStats.getGlobalTotalMinedForDisplay()).in(HudPart.GLOBAL));
+        }
+        if (Configs.Generic.HUD_WORLD_TOTAL_VISIBLE.getBooleanValue())
+        {
+            lines.add(HudLine.blocksMined("World Total: ", MiningStats.getCurrentSourceTotalMined()).in(HudPart.WORLD));
+        }
+        if (Configs.Generic.HUD_SESSION_TOTAL_VISIBLE.getBooleanValue())
+            lines.add(HudLine.blocksMined("Session Total: ", MiningStats.getSessionBlocksMined(),
+                    !MiningStats.isSessionActive() || sessionPaused).in(HudPart.TOTAL));
+        if (Configs.Generic.HUD_DAILY_WEEK_VISIBLE.getBooleanValue())
+        {
+            lines.add(HudLine.dualBlocksMined("Today / Week: ", MiningStats.getDailyBlocksMined(), MiningStats.getWeeklyBlocksMined()).in(HudPart.DAILY));
+        }
+        if (Configs.Generic.HUD_RECORDS_VISIBLE.getBooleanValue())
+        {
+            lines.add(HudLine.dualBlocksMined("PR Day / Week: ", MiningStats.getPersonalRecordDailyBlocks(), MiningStats.getPersonalRecordWeeklyBlocks()).in(HudPart.RECORDS));
+        }
+        if (Configs.Generic.HUD_FASTEST_100K_VISIBLE.getBooleanValue())
+        {
+            String fastest100k = MiningStats.getFastest100kClock();
+            lines.add(HudLine.text("Fastest 100k: " + fastest100k, inactiveTextColor(fastest100k, false)).in(HudPart.FASTEST));
         }
         if (FeatureToggle.MMM_HUD_BLOCKS_PER_HOUR.getBooleanValue())
-        {
-            lines.add(HudLine.speedStats(MiningStats.getDisplayedBlocksPerHour(), MiningStats.getDisplayedBlocksPerSecond(), MmmTimerState.getBlocksPerMinute(), false));
-        }
+            lines.add(HudLine.speedStats(MiningStats.getDisplayedBlocksPerHour(), MiningStats.getDisplayedBlocksPerSecond(),
+                    MmmTimerState.getBlocksPerMinute(), false).in(HudPart.SPEED));
         if (Configs.Generic.HOURLY_STATS_VISIBLE.getBooleanValue())
         {
             lines.add(HudLine.dualBlocksMined(
                     "Hour / Best Hour: ",
                     MmmTimerState.getCurrentHourBlocks(),
-                    MmmTimerState.getBestHourBlocks()));
+                    MmmTimerState.getBestHourBlocks()).in(HudPart.HOUR));
         }
         if (Configs.Generic.HUD_TIMER_STATUS_VISIBLE.getBooleanValue())
         {
-            lines.add(HudLine.timerStats(MmmTimerState.getRemainingMs(), MmmTimerState.isRunning()));
+            lines.add(HudLine.timerStats(MmmTimerState.getRemainingMs(), MmmTimerState.isRunning()).in(HudPart.TIMER));
         }
-        if (Configs.Generic.HUD_SESSION_TIME_VISIBLE.getBooleanValue())
+        if (Configs.Generic.HUD_SESSION_TIME_VISIBLE.getBooleanValue()) {
+            String igt = MiningStats.getSessionDurationClock();
+            String elapsed = MiningStats.getSessionWallDurationClock();
+            lines.add(HudLine.text("Session IGT: " + igt, inactiveTextColor(igt, sessionPaused)).in(HudPart.IGT));
+            lines.add(HudLine.text("Session Time: " + elapsed, inactiveTextColor(elapsed, false)).in(HudPart.TIME));
+        }
+        if (Configs.Generic.HUD_DAILY_RESET_VISIBLE.getBooleanValue() && Configs.hasDailyGoal())
         {
-            String sessionIgtClock = MiningStats.getSessionDurationClock();
-            String sessionTimeClock = MiningStats.getSessionWallDurationClock();
-            lines.add(HudLine.text("Session IGT: " + sessionIgtClock, inactiveTextColor(sessionIgtClock, sessionPaused)));
-            lines.add(HudLine.text("Session Time: " + sessionTimeClock, inactiveTextColor(sessionTimeClock, false)));
+            lines.add(HudLine.text("Daily Reset In: " + MiningStats.getDailyResetCountdownClock(), hudTextColor()).in(HudPart.RESET));
         }
-        if (Configs.Generic.HUD_DAILY_RESET_VISIBLE.getBooleanValue() && FeatureToggle.MMM_DAILY_GOAL.getBooleanValue())
-        {
-            lines.add(HudLine.text("Daily Reset In: " + MiningStats.getDailyResetCountdownClock(), hudTextColor()));
-        }
-        if (FeatureToggle.MMM_HUD_ETA.getBooleanValue() && FeatureToggle.MMM_DAILY_GOAL.getBooleanValue())
+        if (FeatureToggle.MMM_HUD_ETA.getBooleanValue() && Configs.hasDailyGoal())
         {
             String eta = MiningStats.getEstimatedTimeToDailyGoal();
-            lines.add(HudLine.text("ETA To Goal: " + eta, inactiveTextColor(eta, sessionPaused)));
+            lines.add(HudLine.text("ETA To Goal: " + eta, inactiveTextColor(eta, sessionPaused)).in(HudPart.ETA));
         }
 
         return lines;
     }
 
-    public static int[] getBounds(Minecraft client)
-    {
-        boolean showTitle = Configs.Generic.HUD_TITLE_VISIBLE.getBooleanValue();
-        boolean sessionPaused = MiningStats.isSessionPaused();
-        HudFrame frame = getHudFrame(client, showTitle, sessionPaused);
+    public static int[] getBounds(Minecraft client) { return bounds(client, HudPart.MAIN); }
 
-        int width = frame.width();
-        int padding = frame.padding();
-        int totalHeight = frame.totalHeight();
+    static void invalidate() { cachedFrames = null; }
+
+    public static int[] bounds(Minecraft client, HudPart part)
+    {
+        if (part == HudPart.HOTBAR) return part.bounds(client, client.textRenderer.getWidth(com.mmm.timer.TimerHudRenderer.hotbarLabel(client)), client.textRenderer.fontHeight + 1);
+        if (part == HudPart.GRAPH) {
+            int[] main = getBounds(client);
+            return part.bounds(client, Math.max(100, main[2] - main[0]), 80);
+        }
+        HudFrame frame = frames(client).get(part);
+        if (frame == null || frame.height == 8)
+            return part.bounds(client, client.textRenderer.getWidth(part.label) + 12, 18);
+        if (part != HudPart.MAIN) return part.bounds(client, frame.width + 8, frame.height);
         double scale = Configs.Generic.HUD_SCALE.getDoubleValue();
-        int scaledWidth = (int) ((width + padding * 2) * scale);
-        int scaledHeight = (int) (totalHeight * scale);
-        int x = resolveHudX(client, scaledWidth);
-        int y = resolveHudY(client, scaledHeight);
-        return new int[] { x, y, x + scaledWidth, y + scaledHeight };
+        int w = (int)Math.ceil((frame.width + 8) * scale);
+        int h = (int)Math.ceil(frame.height * scale);
+        int x = resolveHudX(client, w), y = resolveHudY(client, h);
+        return new int[]{x, y, x + w, y + h};
     }
 
-    private static HudFrame getHudFrame(Minecraft client, boolean showTitle, boolean sessionPaused)
+    private static Map<HudPart, HudFrame> frames(Minecraft client)
     {
         long now = System.nanoTime();
-        boolean hasPinned = PinnedCollection.view() != null;
-        if (cachedFrame != null
-                && cachedShowTitle == showTitle
-                && cachedSessionPaused == sessionPaused
-                && cachedFrame.hasPinned() == hasPinned
-                && now < hudModelCacheExpiresAtNanos)
-        {
-            return cachedFrame;
-        }
+        boolean showTitle = Configs.Generic.HUD_TITLE_VISIBLE.getBooleanValue();
+        boolean paused = MiningStats.isSessionPaused();
+        if (cachedFrames != null && cachedShowTitle == showTitle && cachedSessionPaused == paused
+                && now < hudModelCacheExpiresAtNanos) return cachedFrames;
 
-        List<HudLine> lines = List.copyOf(buildHudLines(showTitle, sessionPaused));
-        MiningStats.GoalProgress dailyGoal = MiningStats.getDailyGoalProgress();
-        boolean showDailyGoalBar = shouldShowDailyGoalBar(dailyGoal);
-        int lineHeight = client.textRenderer.fontHeight + 2;
-        int padding = 4;
-        int width = Math.max(Math.max(getTextWidth(client, lines), getGoalHeaderWidth(client, dailyGoal, showDailyGoalBar)), 190);
-        if (hasPinned) width = Math.max(width, PinnedCollectionHud.MIN_WIDTH);
-        int extraHeight = showDailyGoalBar ? GOAL_BAR_EXTRA_HEIGHT : 0;
-        if (hasPinned) extraHeight += PinnedCollectionHud.HEIGHT + 3;
-        int totalHeight = lines.size() * lineHeight + extraHeight + padding * 2;
-
-        cachedFrame = new HudFrame(lines, dailyGoal, showDailyGoalBar, hasPinned, lineHeight, padding, width, extraHeight, totalHeight);
+        Map<HudPart, List<HudLine>> grouped = new java.util.EnumMap<>(HudPart.class);
+        grouped.put(HudPart.MAIN, new ArrayList<>());
+        for (var line : buildHudLines(showTitle, paused))
+            grouped.computeIfAbsent(line.part.group(), key -> new ArrayList<>()).add(line);
+        var daily = MiningStats.getDailyGoalProgress();
+        boolean bar = shouldShowDailyGoalBar(daily);
+        var pinned = PinnedCollection.view();
+        if (bar) grouped.computeIfAbsent(HudPart.GOAL.group(), key -> new ArrayList<>());
+        if (pinned != null) grouped.computeIfAbsent(HudPart.PIN.group(), key -> new ArrayList<>());
+        cachedFrames = new java.util.EnumMap<>(HudPart.class);
+        grouped.forEach((part, lines) -> {
+            boolean goal = bar && HudPart.GOAL.group() == part;
+            var pin = HudPart.PIN.group() == part ? pinned : null;
+            int width = getTextWidth(client, lines);
+            if (goal || pin != null)
+                width = Math.max(Math.max(width, getGoalHeaderWidth(client, daily, goal)), 190);
+            if (pin != null) width = Math.max(width, PinnedCollectionHud.MIN_WIDTH);
+            int extra = (goal ? GOAL_BAR_EXTRA_HEIGHT : 0) + (pin == null ? 0 : PinnedCollectionHud.HEIGHT + 3);
+            int height = 8 + extra + lines.size() * (client.textRenderer.fontHeight + 2);
+            cachedFrames.put(part, new HudFrame(lines, goal ? daily : null, pin, width, height, extra));
+        });
         cachedShowTitle = showTitle;
-        cachedSessionPaused = sessionPaused;
+        cachedSessionPaused = paused;
         hudModelCacheExpiresAtNanos = now + HUD_MODEL_CACHE_NANOS;
-        return cachedFrame;
+        return cachedFrames;
     }
 
-    private record HudFrame(List<HudLine> lines, MiningStats.GoalProgress dailyGoal, boolean showDailyGoalBar, boolean hasPinned,
-                            int lineHeight, int padding, int width, int extraHeight, int totalHeight)
-    {
-    }
+    private record HudFrame(List<HudLine> lines, MiningStats.GoalProgress goal, PinnedCollection.View pin,
+                            int width, int height, int extraHeight) {}
 
     private record HudSegment(String text, int color)
     {
     }
 
-    private record HudLine(List<HudSegment> segments)
+    private record HudLine(List<HudSegment> segments, HudPart part)
     {
+        HudLine(List<HudSegment> segments) { this(segments, HudPart.MAIN); }
+        HudLine in(HudPart group) { return new HudLine(segments, group); }
+
         static HudLine text(String text, int color)
         {
             return new HudLine(List.of(new HudSegment(text, color)));
@@ -332,16 +311,6 @@ public final class MiningHudRenderer
                     new HudSegment(MmmTimerState.formatTime(remainingMs), numberColor)));
         }
 
-        String text()
-        {
-            StringBuilder builder = new StringBuilder();
-            for (HudSegment segment : this.segments)
-            {
-                builder.append(segment.text());
-            }
-            return builder.toString();
-        }
-
         int width(TextRenderer renderer)
         {
             int width = 0;
@@ -349,7 +318,7 @@ public final class MiningHudRenderer
             {
                 width += renderer.getWidth(segment.text());
             }
-            return width;
+            return part == HudPart.HEADER ? width + renderer.fontHeight + 4 : width;
         }
 
         void draw(LegacyDrawContext context, TextRenderer renderer, int x, int y, boolean shadow)
@@ -389,13 +358,6 @@ public final class MiningHudRenderer
         };
     }
 
-    private static void drawLineBox(LegacyDrawContext context, int x, int y, int textWidth)
-    {
-        context.fill(x - 4, y - 2, x + textWidth + 5, y + 11, Configs.getHudBackgroundColor());
-        context.fill(x - 3, y - 1, x + textWidth + 4, y, HUD_NEUTRAL_BORDER_COLOR);
-        context.drawBorder(x - 4, y - 2, textWidth + 9, 13, HUD_NEUTRAL_BORDER_COLOR);
-    }
-
     private static void drawSyncIndicator(LegacyDrawContext context, int x, int y, int size, int color)
     {
         context.fill(x, y, x + size, y + size, color);
@@ -405,7 +367,7 @@ public final class MiningHudRenderer
     private static boolean shouldShowDailyGoalBar(MiningStats.GoalProgress progress)
     {
         return Configs.Generic.HUD_DAILY_GOAL_BAR_VISIBLE.getBooleanValue()
-                && FeatureToggle.MMM_DAILY_GOAL.getBooleanValue()
+                && Configs.hasDailyGoal()
                 && progress != null
                 && progress.enabled();
     }
@@ -445,16 +407,6 @@ public final class MiningHudRenderer
             context.fill(x, barY, x + fillWidth, barY + 6, fillColor);
         }
         context.drawBorder(x, barY, width, 6, GOAL_BAR_BORDER);
-    }
-
-    private static int getTextWidth(Minecraft client, List<String> lines)
-    {
-        int width = 0;
-        for (String line : lines)
-        {
-            width = Math.max(width, client.textRenderer.getWidth(line));
-        }
-        return width;
     }
 
     private static int getTextWidth(Minecraft client, Iterable<HudLine> lines)

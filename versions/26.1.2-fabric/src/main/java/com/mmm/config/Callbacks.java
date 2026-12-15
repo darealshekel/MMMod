@@ -1,5 +1,6 @@
 package com.mmm.config;
 
+import com.mmm.inventory.AutoFillItems;
 import java.io.IOException;
 import java.nio.file.Path;
 import net.minecraft.client.Minecraft;
@@ -27,6 +28,11 @@ public final class Callbacks
 
     public static void init()
     {
+        AutoFillItems.configure(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir()
+                .resolve("mmm-autofill-items.properties").toFile());
+        Hotkeys.TOGGLE_AUTO_FILL_ITEMS.setCallback(() ->
+                MmmMessages.actionbar("Auto Fill Items: %s", AutoFillItems.toggle() ? "ON" : "OFF"));
+
         for (FeatureToggle toggle : FeatureToggle.values())
         {
             toggle.getHotkey().setCallback(() -> {

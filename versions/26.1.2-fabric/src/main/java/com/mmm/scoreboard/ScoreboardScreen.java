@@ -58,6 +58,8 @@ public final class ScoreboardScreen extends CompatScreen
         addRenderableWidget(BoardMenuChrome.backButton(this, width - MmmUi.contentLeft(width)));
 
         this.sections.add(new Section("DISPLAY", "Choose what the sidebar shows.", List.of(
+                this.toggle("MMM Leaderboard", "Show website rankings when available.", Configs.Generic.MMM_LEADERBOARD_SIDEBAR),
+                this.option("Website Ranking", "Blocks uses your pinned collection, or stone.", Configs.Generic.SIDEBAR_RANKING),
                 this.toggle("Show Scoreboard", "Hide or show the whole sidebar.", Configs.Generic.SCOREBOARD_VISIBLE),
                 this.toggle("Show Scores", "Show numbers beside each name.", Configs.Generic.SCOREBOARD_SCORES_VISIBLE),
                 this.toggle("Score Commas", "Display 100,000 instead of 100000.", Configs.Generic.SCOREBOARD_SCORE_COMMAS),

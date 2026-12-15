@@ -165,8 +165,13 @@ final class ChatParityChecks
     private static void checkDisabledChannels(MinecraftClient client, Field channel) throws Exception
     {
         ChatScreen chat = openMmmChat(client, channel);
-        check(tabLabels(client, chat).equals(List.of("MINECRAFT", "MMM")), "Enabled channel tabs were not rendered");
-        Configs.Generic.SHOW_MMM_CHAT_MESSAGES.setBooleanValue(false);
+        check(tabLabels(client, chat).equals(List.of("MINECRAFT", "MMM", "Turn off MMM")), "Enabled channel tabs were not rendered");
+        TextFieldWidget field = input(chat);
+        field.setText("private unsent draft");
+        int x = field.getX() + client.textRenderer.getWidth("MINECRAFT") + client.textRenderer.getWidth("MMM") + 28;
+        chat.mouseClicked(new Click(x, Math.max(1, field.getY() - 16) + 5, new MouseInput(0, 0)), false);
+        check(!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue(), "Off button did not disable chat");
+        check(field.getText().isEmpty(), "MMM draft leaked to Minecraft chat");
         check(tabLabels(client, chat).isEmpty(), "Disabled channel tabs were rendered");
         check(!channel.getBoolean(null), "Disabling chat left the MMM channel selected");
         clickMmmTab(client, chat);
@@ -189,7 +194,7 @@ final class ChatParityChecks
         check(!channel.getBoolean(null), "New disabled chat selected the MMM channel");
         Configs.Generic.SHOW_MMM_CHAT_MESSAGES.setBooleanValue(true);
         chat = openMmmChat(client, channel);
-        check(tabLabels(client, chat).size() == 2, "Re-enabling chat did not restore the tabs");
+        check(tabLabels(client, chat).size() == 3, "Re-enabling chat did not restore the tabs");
     }
 
     private static List<String> tabLabels(MinecraftClient client, ChatScreen chat) throws Exception

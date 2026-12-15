@@ -14,7 +14,7 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 
-public final class InventoryCollectionButton extends AbstractButton {
+public final class InventoryCollectionButton extends GameUi.Slot {
     private final Screen inventory;
     private InventoryCollectionButton(Screen inventory) {
         super(0, 0, 20, 20, Component.literal("MMM Collections"));
@@ -24,11 +24,12 @@ public final class InventoryCollectionButton extends AbstractButton {
         position();
     }
     public static void register() {
+        com.mmm.hud.MiningHudRenderer.registerHud();
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (!(screen instanceof InventoryScreen) && !(screen instanceof CreativeModeInventoryScreen)) return;
             var button = new InventoryCollectionButton(screen);
             Screens.getWidgets(screen).add(button);
-            ScreenEvents.beforeExtract(screen).register((current, context, mouseX, mouseY, delta) -> button.position());
+            GameUi.before(screen, button::position);
         });
     }
     private void position() {
@@ -45,7 +46,7 @@ public final class InventoryCollectionButton extends AbstractButton {
         if (client.player != null && client.player.containerMenu.getCarried().isEmpty())
             BoardPlatform.open(new CollectionBookScreen(inventory));
     }
-    @Override protected void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    @Override protected void drawButton(GuiGraphicsExtractor context) {
         if (isHovered() || isFocused()) {
             context.fill(getX(), getY(), getX() + width, getY() + height, 0xCC292020);
             context.outline(getX(), getY(), width, height, MmmUi.accent());

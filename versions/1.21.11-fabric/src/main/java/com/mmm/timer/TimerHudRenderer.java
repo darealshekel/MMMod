@@ -124,7 +124,7 @@ public final class TimerHudRenderer
         return switch (module)
         {
             case MAIN -> Configs.Generic.HUD_SCALE.getDoubleValue() > 0D;
-            case TIMER -> MmmTimerState.isTimerDisplayActive();
+            case TIMER -> Configs.Generic.TIMER_HUD_VISIBLE.getBooleanValue();
             case HOURLY -> Configs.Generic.HOURLY_STATS_VISIBLE.getBooleanValue();
             case BLOCK_STATS -> Configs.Generic.BLOCK_STATS_VISIBLE.getBooleanValue();
             case NOTIFICATION -> Configs.Generic.TIMER_NOTIFICATIONS.getBooleanValue();

@@ -26,6 +26,7 @@ public abstract class ScoreboardInGameHudMixin
     private void mmm$renderConfiguredScoreboard(GuiGraphicsExtractor context, Objective objective, CallbackInfo ci)
     {
         ci.cancel();
+        if (com.mmm.leaderboard.WebsiteSidebar.replaces(this.minecraft.level)) return;
         if (!Configs.Generic.SCOREBOARD_VISIBLE.getBooleanValue()
                 || this.minecraft.screen instanceof ScoreboardMoveScreen)
         {

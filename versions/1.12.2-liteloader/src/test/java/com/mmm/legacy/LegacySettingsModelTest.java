@@ -17,7 +17,7 @@ class LegacySettingsModelTest {
                 .flatMap(group -> group.rows().stream()).toList();
         var everyday = board.home.initialCategory();
         assertEquals("Everyday settings", everyday.title());
-        assertEquals(java.util.List.of("Mining Tracker", "Main HUD", "Move HUD", "Daily Goal", "MMM Chat Messages"),
+        assertEquals(java.util.List.of("Main HUD", "Move HUD", "Daily Goal", "MMM Chat"),
                 everyday.rows().stream().map(SettingsBoard.Row::label).toList());
         var hud = board.home.children().stream().filter(p -> "HUD".equals(p.title())).findFirst().orElseThrow();
         assertTrue(hud.rowGroups().size() > 1);

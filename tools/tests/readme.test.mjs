@@ -8,10 +8,10 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = path => readFileSync(resolve(root, path), 'utf8').replace(/^\uFEFF/, '');
 const buildVersion = read('release.properties').match(/^mod_version=(.+)$/m)[1].trim();
 // Publication is independent of the working tree's build version and wrapper matrix.
-const release = '1.0.24';
-const releaseTag = 'v1.0.24';
+const release = '1.0.25';
+const releaseTag = 'v1.0.25';
 const published = ['1.12.2', '1.17.1', '1.19.4', '1.20.1', '1.21', '1.21.1',
-    '1.21.4', '1.21.6', '1.21.10', '1.21.11', '26.1.2', '26.2', '26.3'];
+    '1.21.4', '1.21.6', '1.21.10', '1.21.11', '26.1.2', '26.2', '26.3', '26.4'];
 const artifactFor = (version, minecraft) =>
     `mmm-${version}+${minecraft}${minecraft === '1.12.2' ? '-liteloader.litemod' : '.jar'}`;
 const versions = JSON.parse(read('versions.json'));
@@ -37,7 +37,10 @@ test('published downloads match the release matrix', () => {
 });
 
 test('published builds cover the full version matrix', () => {
-    assert.equal(buildVersion, release);
+    if (buildVersion !== release) {
+        assert.ok(readme.includes(`Development build: ${buildVersion} (unreleased)`),
+            'Distinguish the working version from publicly downloadable builds');
+    }
     assert.deepEqual(new Set(versions.map(v => v.minecraft)), new Set(published));
     for (const version of versions) {
         const wrapper = read(`versions/${version.id}/README.md`);

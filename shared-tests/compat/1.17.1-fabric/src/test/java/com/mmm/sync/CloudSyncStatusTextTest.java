@@ -9,6 +9,29 @@ import org.junit.jupiter.api.Test;
 class CloudSyncStatusTextTest
 {
     @Test
+    void retryRequiresTheOriginalLauncherEvenWhenUsernamesMatch()
+    {
+        String original = "9677b02a-7bba-48a8-a1e3-c165141b00d5";
+        String other = "a0330766-8b23-4dcb-ab9c-7346ce9d92ff";
+        com.google.gson.JsonObject saved = new com.google.gson.JsonObject();
+        saved.addProperty("username", "SameName");
+        saved.addProperty("minecraft_uuid", original);
+        assertEquals(SyncSendResult.Outcome.RETRY, WebsiteLinkManager.accountError(saved, false, "", original).outcome());
+        assertEquals(SyncSendResult.Outcome.DROP, WebsiteLinkManager.accountError(saved, false, other, original).outcome());
+        assertEquals(SyncSendResult.Outcome.DROP, WebsiteLinkManager.accountError(saved, false, original, other).outcome());
+        org.junit.jupiter.api.Assertions.assertNull(WebsiteLinkManager.accountError(saved, false, original, original));
+
+        saved.remove("minecraft_uuid");
+        assertEquals(SyncSendResult.Outcome.DROP, WebsiteLinkManager.accountError(saved, false, original, original).outcome());
+        saved.addProperty("minecraftUuid", original);
+        assertEquals(SyncSendResult.Outcome.DROP, WebsiteLinkManager.accountError(saved, true, original, "").outcome());
+        saved.addProperty("minecraft_uuid", other);
+        assertEquals(SyncSendResult.Outcome.DROP, WebsiteLinkManager.accountError(saved, true, other, "").outcome());
+        saved.addProperty("minecraft_uuid", original);
+        org.junit.jupiter.api.Assertions.assertNull(WebsiteLinkManager.accountError(saved, true, original, ""));
+    }
+
+    @Test
     void explainsCommonRetryFailuresInPlainLanguage()
     {
         assertEquals(

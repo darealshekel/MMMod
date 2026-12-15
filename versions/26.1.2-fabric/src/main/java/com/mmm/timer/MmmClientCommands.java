@@ -34,6 +34,10 @@ public final class MmmClientCommands
                         client.schedule(() -> client.setScreen(new com.mmm.ui.CollectionBookScreen(null)));
                         return 1;
                     }))
+                    .then(ClientCommands.literal("push").executes(context -> {
+                        feedback(context, ChatFormatting.YELLOW, com.mmm.sync.CloudSyncManager.requestCompetitionPush());
+                        return 1;
+                    }))
                     .then(buildTimerCommand())
                     .then(buildScoreboardCommand()));
             dispatcher.register(ClientCommands.literal("sbhelper")

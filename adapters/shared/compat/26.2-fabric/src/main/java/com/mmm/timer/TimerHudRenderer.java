@@ -16,6 +16,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import com.mmm.config.Configs;
 import com.mmm.hud.HudModuleId;
+import com.mmm.hud.ActiveDiggersPanel;
+import com.mmm.social.ActiveDiggerManager;
+import com.mmm.hud.MinedBlockOverlayState;
+import com.mmm.tracker.LiveCollections;
 import com.mmm.ui.MmmUi;
 import com.mmm.util.UiFormat;
 
@@ -64,8 +68,64 @@ public final class TimerHudRenderer
         }
     }
 
+    public static int playtimeY(Minecraft client)
+    {
+        return Configs.Generic.MINED_BLOCK_OVERLAY.getBooleanValue() && LiveCollections.OVERLAY.opacity(client.level, System.nanoTime()) > 0
+                ? overlayFrame(client).layout().playtimeY() : Math.max(4, client.getWindow().getGuiScaledHeight() - 82);
+    }
+
+    private static MinedBlockOverlayState.Frame overlayFrame(Minecraft client)
+    {
+        return LiveCollections.OVERLAY.frame(TimerHudRenderer::blockName, client.font::width,
+                client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight(),
+                Configs.Generic.MINED_BLOCK_OVERLAY_SCALE.getDoubleValue(),
+                Configs.Generic.MINED_BLOCK_OVERLAY_X.getIntegerValue(), Configs.Generic.MINED_BLOCK_OVERLAY_Y.getIntegerValue());
+    }
+
+    public static void renderCollectionOverlay(GuiGraphicsExtractor context, Minecraft client, boolean preview)
+    {
+        if (!preview && (!Configs.Generic.MINED_BLOCK_OVERLAY.getBooleanValue() || client.player == null
+                || client.gui.screen() != null || client.gui.hud.isHidden() || client.isPaused())) return;
+        int alpha = preview ? 255 : Math.round(255 * LiveCollections.OVERLAY.opacity(client.level, System.nanoTime()));
+        if (alpha < 4) return;
+        var frame = overlayFrame(client);
+        var layout = frame.layout();
+        context.pose().pushMatrix();
+        context.pose().translate(layout.x(), layout.y());
+        context.pose().scale(layout.scale(), layout.scale());
+        try
+        {
+            drawText(context, client.font, frame.heading(), 36, 5, alpha << 24 | 0xFFFFFF);
+            drawText(context, client.font, frame.lines().target(), 36, 18, alpha << 24 | 0xFFFFFF);
+            context.item(getCachedIcon(frame.lines().icon()), 10, 10);
+        }
+        finally { context.pose().popMatrix(); }
+    }
+
+    public static void renderActiveDiggers(GuiGraphicsExtractor context, Minecraft client)
+    {
+        if (Configs.Generic.ACTIVE_DIGGERS_HUD.getBooleanValue() && client.player != null && client.level != null
+                && !client.gui.hud.isHidden() && !(client.gui.screen() instanceof com.mmm.hud.HudMoveScreen))
+            drawModule(context, client, HudModuleId.ACTIVE_DIGGERS, false);
+    }
+
+    private static void drawActiveDiggers(GuiGraphicsExtractor context, Minecraft client, boolean preview)
+    {
+        ActiveDiggersPanel.draw(ActiveDiggerManager.hudDiggers(), client.getWindow().getGuiScaledHeight(), client.font.lineHeight + 3,
+                Configs.Generic.ACTIVE_DIGGERS_SCALE.getDoubleValue(), preview,
+                (h, color) -> context.fill(0, 0, ActiveDiggersPanel.WIDTH, h, color),
+                (label, y, color) -> drawText(context, client.font, label, 4, y, color),
+                (name, y, color) -> context.text(client.font,
+                        Component.literal("\u26CF ").append(com.mmm.tags.AnimatedNameColor.username(name)), 4, y, color, Configs.useHudTextShadow()));
+    }
+
     public static void drawModule(GuiGraphicsExtractor context, Minecraft client, HudModuleId module, boolean preview)
     {
+        if (module == HudModuleId.MINED_BLOCKS)
+        {
+            renderCollectionOverlay(context, client, preview);
+            return;
+        }
         if (module == HudModuleId.MAIN || client == null)
         {
             return;
@@ -80,6 +140,7 @@ public final class TimerHudRenderer
         context.pose().scale((float) scale, (float) scale);
         switch (module)
         {
+            case ACTIVE_DIGGERS -> drawActiveDiggers(context, client, preview);
             case TIMER -> drawTimer(context, client, preview);
             case HOURLY -> drawHourly(context, client, preview);
             case BLOCK_STATS -> drawBlockStats(context, client, preview);
@@ -91,6 +152,7 @@ public final class TimerHudRenderer
 
     public static int[] getBounds(Minecraft client, HudModuleId module)
     {
+        if (module == HudModuleId.MINED_BLOCKS) return overlayFrame(client).bounds();
         if (module == HudModuleId.MAIN)
         {
             return com.mmm.hud.MiningHudRenderer.getBounds(client);
@@ -114,6 +176,8 @@ public final class TimerHudRenderer
             case TIMER -> MmmTimerState.isTimerDisplayActive();
             case HOURLY -> Configs.Generic.HOURLY_STATS_VISIBLE.getBooleanValue();
             case BLOCK_STATS -> Configs.Generic.BLOCK_STATS_VISIBLE.getBooleanValue();
+            case ACTIVE_DIGGERS -> Configs.Generic.ACTIVE_DIGGERS_HUD.getBooleanValue();
+            case MINED_BLOCKS -> Configs.Generic.MINED_BLOCK_OVERLAY.getBooleanValue();
             case NOTIFICATION -> Configs.Generic.TIMER_NOTIFICATIONS.getBooleanValue();
         };
     }
@@ -125,6 +189,8 @@ public final class TimerHudRenderer
             case TIMER -> Configs.Generic.TIMER_HUD_VISIBLE.setBooleanValue(!Configs.Generic.TIMER_HUD_VISIBLE.getBooleanValue());
             case HOURLY -> Configs.Generic.HOURLY_STATS_VISIBLE.setBooleanValue(!Configs.Generic.HOURLY_STATS_VISIBLE.getBooleanValue());
             case BLOCK_STATS -> Configs.Generic.BLOCK_STATS_VISIBLE.setBooleanValue(!Configs.Generic.BLOCK_STATS_VISIBLE.getBooleanValue());
+            case ACTIVE_DIGGERS -> Configs.Generic.ACTIVE_DIGGERS_HUD.setBooleanValue(!Configs.Generic.ACTIVE_DIGGERS_HUD.getBooleanValue());
+            case MINED_BLOCKS -> Configs.Generic.MINED_BLOCK_OVERLAY.setBooleanValue(!Configs.Generic.MINED_BLOCK_OVERLAY.getBooleanValue());
             case NOTIFICATION -> Configs.Generic.TIMER_NOTIFICATIONS.setBooleanValue(!Configs.Generic.TIMER_NOTIFICATIONS.getBooleanValue());
             default -> {}
         }
@@ -175,6 +241,12 @@ public final class TimerHudRenderer
         Configs.Generic.TIMER_NOTIFICATION_X.resetToDefault();
         Configs.Generic.TIMER_NOTIFICATION_Y.resetToDefault();
         Configs.Generic.TIMER_NOTIFICATION_SCALE.resetToDefault();
+        Configs.Generic.ACTIVE_DIGGERS_X.resetToDefault();
+        Configs.Generic.ACTIVE_DIGGERS_Y.resetToDefault();
+        Configs.Generic.ACTIVE_DIGGERS_SCALE.resetToDefault();
+        Configs.Generic.MINED_BLOCK_OVERLAY_X.resetToDefault();
+        Configs.Generic.MINED_BLOCK_OVERLAY_Y.resetToDefault();
+        Configs.Generic.MINED_BLOCK_OVERLAY_SCALE.resetToDefault();
         Configs.saveToFile();
         MmmTimerState.save();
     }
@@ -332,8 +404,7 @@ public final class TimerHudRenderer
     {
         context.fill(0, 0, width, height, Configs.getHudBackgroundColor());
         MmmUi.drawBorder(context, 0, 0, width, height, CARD_BORDER);
-        context.fill(8, 8, 11, 18, MmmUi.RED);
-        drawText(context, Minecraft.getInstance().font, title, 17, 8, Configs.getHudTitleColor());
+        drawText(context, Minecraft.getInstance().font, title, 12, 8, Configs.getHudTitleColor());
     }
 
     private static void drawBlockStatsShell(GuiGraphicsExtractor context, int width, int height, String title)
@@ -344,7 +415,6 @@ public final class TimerHudRenderer
             return;
         }
 
-        context.fill(0, 8, 3, 18, MmmUi.RED);
         drawText(context, Minecraft.getInstance().font, title, 12, 8, Configs.getHudTitleColor());
     }
 
@@ -369,6 +439,7 @@ public final class TimerHudRenderer
         {
             case TIMER -> WIDTH_TIMER;
             case HOURLY -> WIDTH_HOURLY;
+            case ACTIVE_DIGGERS -> ActiveDiggersPanel.WIDTH;
             case BLOCK_STATS -> WIDTH_BLOCKS;
             case NOTIFICATION -> WIDTH_NOTIFICATION;
             default -> 190;
@@ -381,6 +452,8 @@ public final class TimerHudRenderer
         {
             case TIMER -> HEIGHT_TIMER + (MmmTimerState.isExpired() ? client.font.lineHeight + 2 : 0);
             case HOURLY -> HEIGHT_HOURLY;
+            case ACTIVE_DIGGERS -> ActiveDiggersPanel.height(ActiveDiggerManager.hudDiggers().size(), client.getWindow().getGuiScaledHeight(),
+                    client.font.lineHeight + 3, Configs.Generic.ACTIVE_DIGGERS_SCALE.getDoubleValue());
             case BLOCK_STATS -> blockStatsHeight(MmmTimerState.getTopBlocks().size());
             case NOTIFICATION -> HEIGHT_NOTIFICATION;
             default -> 120;
@@ -394,6 +467,8 @@ public final class TimerHudRenderer
             case TIMER -> Configs.Generic.TIMER_HUD_X;
             case HOURLY -> Configs.Generic.HOURLY_STATS_X;
             case BLOCK_STATS -> Configs.Generic.BLOCK_STATS_X;
+            case ACTIVE_DIGGERS -> Configs.Generic.ACTIVE_DIGGERS_X;
+            case MINED_BLOCKS -> Configs.Generic.MINED_BLOCK_OVERLAY_X;
             case NOTIFICATION -> Configs.Generic.TIMER_NOTIFICATION_X;
             default -> Configs.Generic.HUD_X;
         };
@@ -406,6 +481,8 @@ public final class TimerHudRenderer
             case TIMER -> Configs.Generic.TIMER_HUD_Y;
             case HOURLY -> Configs.Generic.HOURLY_STATS_Y;
             case BLOCK_STATS -> Configs.Generic.BLOCK_STATS_Y;
+            case ACTIVE_DIGGERS -> Configs.Generic.ACTIVE_DIGGERS_Y;
+            case MINED_BLOCKS -> Configs.Generic.MINED_BLOCK_OVERLAY_Y;
             case NOTIFICATION -> Configs.Generic.TIMER_NOTIFICATION_Y;
             default -> Configs.Generic.HUD_Y;
         };
@@ -418,6 +495,8 @@ public final class TimerHudRenderer
             case TIMER -> Configs.Generic.TIMER_HUD_SCALE;
             case HOURLY -> Configs.Generic.HOURLY_STATS_SCALE;
             case BLOCK_STATS -> Configs.Generic.BLOCK_STATS_SCALE;
+            case ACTIVE_DIGGERS -> Configs.Generic.ACTIVE_DIGGERS_SCALE;
+            case MINED_BLOCKS -> Configs.Generic.MINED_BLOCK_OVERLAY_SCALE;
             case NOTIFICATION -> Configs.Generic.TIMER_NOTIFICATION_SCALE;
             default -> Configs.Generic.HUD_SCALE;
         };

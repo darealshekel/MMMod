@@ -22,11 +22,13 @@ public final class Hotkeys
     public static final MmmHotkey TOGGLE_SCORE_ABBREVIATION = new MmmHotkey("toggleScoreAbbreviation", "", "Toggle abbreviated scoreboard scores");
     public static final MmmHotkey TOGGLE_NO_SWINGING_ANIMATION = new MmmHotkey("toggleNoSwingingAnimation", "", "Toggle the static first-person tool setting");
 
+    public static final MmmHotkey TOGGLE_AUTO_FILL_ITEMS = new MmmHotkey("toggleAutoFillItems", "Toggle Auto Fill Items", "", "Toggle automatic shulker filling for the configured item IDs");
+
     public static final List<MmmHotkey> HOTKEY_LIST = ImmutableList.of(
             OPEN_CONFIG_GUI, OPEN_SUMMARY, OPEN_HISTORY, PAUSE_SESSION, TOGGLE_SESSION,
             EXPORT_HISTORY, SCOREBOARD_PAGE_UP, SCOREBOARD_PAGE_DOWN, TOGGLE_SCOREBOARD,
             OPEN_SCOREBOARD, EXPORT_SCOREBOARD, EDIT_SCOREBOARD, TOGGLE_SCORE_COMMAS,
-            TOGGLE_SCORE_ABBREVIATION, TOGGLE_NO_SWINGING_ANIMATION);
+            TOGGLE_SCORE_ABBREVIATION, TOGGLE_NO_SWINGING_ANIMATION, TOGGLE_AUTO_FILL_ITEMS);
 
     private Hotkeys()
     {

@@ -20,7 +20,7 @@ final class LegacyAchievementProbe {
         ticks++;
         if (ticks == 1) {
             client.openScreen(null);
-            FeatureToggle.MMM_DAILY_GOAL.setBooleanValue(true);
+            Configs.Generic.DAILY_GOAL.setIntegerValue(Configs.MIN_DAILY_GOAL);
             FeatureToggle.MMM_NOTIFICATIONS.setBooleanValue(true);
             FeatureToggle.MMM_SOUND_ALERTS.setBooleanValue(true);
             Configs.Generic.GOAL_PICKAXE_ANIMATION.setBooleanValue(true);

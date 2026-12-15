@@ -9,6 +9,7 @@ python tools/verify-packaged-fabric.py --ui --status
 Requires a warm Loom cache (assets, vanilla client, Maven libraries) and a JDK.
 Use --gradle-home, --java-home or JAVA_HOME (JAVA26_HOME for 26.x).
 --library-root optionally adds a read-only Maven-layout library cache.
+--assets-root selects an existing Minecraft assets directory instead of Loom's cache.
 Only the runtime command starts a GUI. Build results and probe live under build/.
 --ui --probe-only exercises Everyday, all available rail categories, inline controls,
 header actions, tools, search and Collections at runtime without promoting a receipt.
@@ -92,6 +93,7 @@ public final class PackagedProbe implements ClientModInitializer {
     final String version = prop("mc");
     final boolean mapped = version.startsWith("1."), gui = !mapped && !version.equals("26.1.2");
     final PackagedRoutes routes = Boolean.getBoolean("probe.ui") ? new PackagedRoutes(version) : null;
+    final PackagedRoutes colors = new PackagedRoutes(version);
     Object parent, expected;
     int age, phase;
     static String prop(String k) { return System.getProperty("probe." + k); }
@@ -134,6 +136,40 @@ public final class PackagedProbe implements ClientModInitializer {
                 status + " unknown origin was certified");
         }
         System.out.println("MMM_SESSION_ORIGIN_PASS " + prop("nonce") + " " + prop("sha"));
+    }
+    void verifyAlternateWorldIdentity(Object client) throws Exception {
+        // Title-screen fixture: exercise compiled client code without joining a server or issuing a real claim.
+        Class<?> mc = type("net.minecraft.class_310"), link = type("com.mmm.sync.WebsiteLinkManager");
+        Field player = mc.getField("field_1724");
+        Field unsafeField = type("sun.misc.Unsafe").getDeclaredField("theUnsafe");
+        unsafeField.setAccessible(true);
+        Object unsafe = unsafeField.get(null);
+        Object entity = unsafe.getClass().getMethod("allocateInstance", Class.class).invoke(unsafe, player.getType());
+        String world = "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa", account = "4b826ccc-fd9e-45d9-b58d-927da9d15074";
+        entity.getClass().getMethod("method_5826", java.util.UUID.class).invoke(entity, java.util.UUID.fromString(world));
+        Field uuid = type("com.mmm.config.Configs").getField("websiteLinkedMinecraftUuid");
+        Field token = type("com.mmm.config.Configs").getField("websiteSyncToken");
+        Object priorPlayer = player.get(client), priorUuid = uuid.get(null), priorToken = token.get(null);
+        try {
+            player.set(client, entity); token.set(null, "fixture-only"); uuid.set(null, account);
+            Method linked = link.getMethod("isCurrentPlayerLinked");
+            check((boolean)linked.invoke(null), "server UUID broke a valid launcher-account link");
+            Method claim = link.getDeclaredMethod("buildPayload", mc, String.class);
+            claim.setAccessible(true);
+            Object json = claim.invoke(null, client, "TESTONLY");
+            for (String key : new String[]{"minecraft_uuid", "minecraftUuid"}) {
+                Object value = json.getClass().getMethod("get", String.class).invoke(json, key);
+                check(account.equals(value.getClass().getMethod("getAsString").invoke(value)), "bad uploader: " + key);
+            }
+            check(world.equals(entity.getClass().getMethod("method_5845").invoke(entity)), "world entity UUID changed");
+            uuid.set(null, world);
+            check(!(boolean)linked.invoke(null), "wrong account accepted via world UUID");
+            uuid.set(null, account); token.set(null, "");
+            check(!(boolean)linked.invoke(null), "missing token accepted");
+        } finally {
+            player.set(client, priorPlayer); uuid.set(null, priorUuid); token.set(null, priorToken);
+        }
+        System.out.println("MMM_ALTERNATE_WORLD_IDENTITY_PASS " + prop("sha"));
     }
     public void onInitializeClient() {
         try {
@@ -178,6 +214,14 @@ public final class PackagedProbe implements ClientModInitializer {
             expected = type("com.mmm.ui." + name).getConstructor(screen).newInstance(parent);
             set.invoke(owner, expected);
             phase++;
+        } else if (phase == 2) {
+            expected = type("com.mmm.ui.AutoFillItemsScreen").getConstructor(screen).newInstance(parent);
+            set.invoke(owner, expected);
+            phase = 5;
+        } else if (phase >= 5 && phase < 11) {
+            colors.autoFill(current, phase - 5);
+            phase++;
+            if (phase == 11) System.out.println("MMM_COLOR_EDITOR_PASS " + prop("sha"));
         } else if (phase != 3) {
             expected = parent;
             set.invoke(owner, parent);
@@ -186,6 +230,7 @@ public final class PackagedProbe implements ClientModInitializer {
             phase = 4;
             verifyOrigin();
             if (version.equals("1.21.10")) verifySessionOrigin();
+            if (Boolean.getBoolean("probe.linkIdentity")) verifyAlternateWorldIdentity(client);
             String marker = "MMM_PACKAGED_PASS " + prop("nonce") + " " + version + " " + prop("sha") +
                     (routes == null ? " screens" : " screens " + prop("suite"));
             Files.writeString(Path.of(prop("marker")), marker, StandardOpenOption.CREATE_NEW);
@@ -288,7 +333,7 @@ def runtime(args, wrapper, mc):
             classifier = classifier.replace("${arch}", "64")
             natives.append(artifact(lib["name"] + ":" + classifier, downloads["classifiers"][classifier]["sha1"]))
     cp.append(client)
-    assets = loom / "assets"
+    assets = (getattr(args, "assets_root", None) or loom / "assets").resolve()
     index = next((p.stem for p in (assets / "indexes").glob("*.json")
                   if p.stem in (info["assetIndex"]["id"], mc + "-" + info["assetIndex"]["id"])
                   and p.is_file()), None)
@@ -506,7 +551,7 @@ def execute(args, wrapper, mc, release, artifact, out):
           "-Dhttps.proxyHost=127.0.0.1", "-Dhttps.proxyPort=9", f"-Djava.library.path={run / 'natives'}",
           f"-Dprobe.mc={mc}", f"-Dprobe.jar={staged}", f"-Dprobe.sha={sha}", f"-Dprobe.marker={marker}",
           f"-Dprobe.nonce={nonce}", f"-Dprobe.mod={meta['version']}", f"-Dprobe.ui={str(args.ui).lower()}",
-          f"-Dprobe.suite={UI_SUITE}",
+          f"-Dprobe.suite={UI_SUITE}", f"-Dprobe.linkIdentity={str(args.link_identity).lower()}",
           "-cp", os.pathsep.join(map(str, cp)), main, "--gameDir", str(game), "--assetsDir", str(assets),
           "--assetIndex", index, "--username", "PackagedTester", "--uuid", "4b826cccfd9e45d9b58d927da9d15074",
           "--accessToken", "0", "--version", mc, "--versionType", "release",
@@ -520,6 +565,7 @@ def execute(args, wrapper, mc, release, artifact, out):
                               stderr=subprocess.STDOUT, timeout=args.timeout).returncode
     expected = f"MMM_PACKAGED_PASS {nonce} {mc} {sha} screens" + (" " + UI_SUITE if args.ui else "")
     require(code == 0, f"client exited {code}; inspect {log}")
+    require("MMM_COLOR_EDITOR_PASS " + sha in log.read_text(errors="replace"), "missing color editor clicks")
     require(marker.is_file() and marker.read_text() == expected and expected in log.read_text(errors="replace"),
             f"no matching fresh in-game and console marker; inspect {log}")
     require(digest(artifact) == digest(staged) == sha, "binary changed before verification completed")
@@ -533,7 +579,7 @@ def execute(args, wrapper, mc, release, artifact, out):
         print(json.dumps(ui["picker"]), flush=True)
     receipt = dict(status="pass", sha256=sha, loader="fabric", wrapper=wrapper, minecraft=mc, version=meta["version"],
                    loaderVersion=loader_ver, artifact=str(artifact), installed=str(staged), nonce=nonce, scope="screens",
-                   checks=["production origin and code source", "title screen", "settings", "collections", "return to title"],
+                   checks=["production origin and code source", "title screen", "settings", "collections", "AutoFill colors", "return to title"],
                    started=started, completed=timestamp(), exitCode=code, java=str(java), log=str(log),
                    marker=str(marker), gameLog=str(game / "logs/latest.log"), **ui)
     if args.probe_only:
@@ -560,7 +606,9 @@ def main():
     p.add_argument("--java-home", type=Path)
     p.add_argument("--gradle-home", type=Path, default=Path(os.getenv("GRADLE_USER_HOME", Path.home() / ".gradle")))
     p.add_argument("--library-root", type=Path, action="append", default=[])
+    p.add_argument("--assets-root", type=Path, help="Read an existing Minecraft assets cache instead of Loom's")
     p.add_argument("--timeout", type=int, default=240)
+    p.add_argument("--link-identity", action="store_true", help="check 1.21.10 account linking with a different world UUID")
     p.add_argument("--sha256", help="also require this exact SHA-256")
     p.add_argument("--ui", action="store_true", help="require rendered child actions, Back, framebuffer and picker pixels (Pillow)")
     a = p.parse_args()
@@ -596,8 +644,11 @@ def main():
                         require(all(digest(Path(r["screenshotDir"]) / name) == sha for name, sha in r["screenshots"].items()),
                                 "changed framebuffer evidence")
                 expected = f"MMM_PACKAGED_PASS {r['nonce']} {mc} {r['sha256']} {r['scope']}" + (" " + r["suite"] if extended else "")
-                require(Path(r["marker"]).read_text() == expected and expected in Path(r["log"]).read_text(errors="replace"),
+                console = Path(r["log"]).read_text(errors="replace")
+                require(Path(r["marker"]).read_text() == expected and expected in console,
                         "missing or mismatched runtime evidence")
+                require("AutoFill colors" in r["checks"] and "MMM_COLOR_EDITOR_PASS " + r["sha256"] in console,
+                        "missing AutoFill color editor evidence for this jar")
                 print(f"{wrapper}: PASS {r['sha256']} {r['scope']}")
             elif a.preflight:
                 runtime(a, wrapper, mc)

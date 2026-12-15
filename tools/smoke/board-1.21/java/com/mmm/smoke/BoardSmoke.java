@@ -58,7 +58,7 @@ final class BoardSmoke {
         if (!controls.done(client, settings)) return;
         switch (phase) {
             case 0 -> {
-                require(showsRow("Mining Tracker") && !showsRow("HUD X"), "Settings did not open on Everyday controls");
+                require(showsRow("Main HUD") && !showsRow("HUD X"), "Settings did not open on Everyday controls");
                 hud = button(settings, "HUD");
                 client.setNavigationType(GuiNavigationType.KEYBOARD_TAB);
                 for (int i = 0; i <= settings.children().size() && settings.getFocused() != hud; i++)
@@ -70,7 +70,7 @@ final class BoardSmoke {
                 require(settings.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0), "Enter did not activate focused HUD category");
             }
             case 2 -> {
-                require(showsRow("HUD X") && !showsRow("Mining Tracker"), "HUD category did not replace Everyday controls");
+                require(showsRow("HUD X") && !showsRow("Main HUD"), "HUD category did not replace Everyday controls");
                 var search = (TextFieldWidget)field(settings, "searchField");
                 settings.setFocused(search);
                 for (char ch : "active digger icons".toCharArray()) settings.charTyped(ch, 0);

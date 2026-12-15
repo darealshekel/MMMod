@@ -162,7 +162,7 @@ public class SummaryScreen extends CompatScreen
 
         super.extractRenderState(context, mouseX, mouseY, delta);
 
-        if (this.searchField != null && this.searchField.visible && this.searchField.getValue().isBlank() && this.searchField.isFocused() == false)
+        if (this.searchField != null && com.mmm.ui.GameUi.visible(this.searchField) && this.searchField.getValue().isBlank() && this.searchField.isFocused() == false)
         {
             String placeholder = MmmUi.truncate(this.font, SEARCH_PLACEHOLDER, this.searchField.getWidth() - 12);
             int placeholderX = this.searchField.getX() + 6;
@@ -189,7 +189,7 @@ public class SummaryScreen extends CompatScreen
             setBreakdownScrollOffset(this.breakdownScrollOffset + (verticalAmount < 0 ? BREAKDOWN_ROW_HEIGHT : -BREAKDOWN_ROW_HEIGHT));
             return true;
         }
-        this.contentScroll = Mth.clamp(this.contentScroll - (int) (verticalAmount * 30), 0, this.maxContentScroll);
+        this.contentScroll = Math.clamp(this.contentScroll - (int) (verticalAmount * 30), 0, this.maxContentScroll);
         updateDynamicWidgetBounds(computeLayout());
         return true;
     }
@@ -566,9 +566,9 @@ public class SummaryScreen extends CompatScreen
             this.searchField.setX(layout.breakdownX + CARD_PADDING);
             this.searchField.setY(layout.breakdownY + 32);
             this.searchField.setWidth(layout.breakdownWidth - CARD_PADDING * 2);
-            this.searchField.visible = this.searchField.getY() >= contentTop(layout)
-                    && this.searchField.getY() + SEARCH_HEIGHT <= layout.panelBottom - 8;
-            if (!this.searchField.visible) this.searchField.setFocused(false);
+            com.mmm.ui.GameUi.show(this.searchField, this.searchField.getY() >= contentTop(layout)
+                    && this.searchField.getY() + SEARCH_HEIGHT <= layout.panelBottom - 8);
+            if (!com.mmm.ui.GameUi.visible(this.searchField)) this.searchField.setFocused(false);
         }
     }
 
@@ -651,7 +651,7 @@ public class SummaryScreen extends CompatScreen
         int height = layout.panelBottom - 8 - top;
         int thumb = Math.max(16, height * height / (height + this.maxContentScroll));
         double progress = (mouseY - top - thumb / 2.0) / Math.max(1, height - thumb);
-        this.contentScroll = (int) Math.round(Mth.clamp(progress, 0, 1) * this.maxContentScroll);
+        this.contentScroll = (int) Math.round(Math.clamp(progress, 0, 1) * this.maxContentScroll);
         updateDynamicWidgetBounds(computeLayout());
     }
 
@@ -720,7 +720,7 @@ public class SummaryScreen extends CompatScreen
         }
 
         long elapsed = System.currentTimeMillis() - this.openedAtMs;
-        float normalized = Mth.clamp(elapsed / 280.0F, 0.0F, 1.0F);
+        float normalized = Math.clamp(elapsed / 280.0F, 0.0F, 1.0F);
         return normalized * normalized * (3.0F - 2.0F * normalized);
     }
 
@@ -748,7 +748,7 @@ public class SummaryScreen extends CompatScreen
         int breakdownY = efficiencyY + efficiencyHeight(contentWidth) + CARD_GAP;
         int breakdownHeight = Math.max(152, panelY + panelHeight - padding - breakdownY);
         this.maxContentScroll = Math.max(0, breakdownY + breakdownHeight - (panelY + panelHeight - 8));
-        this.contentScroll = Mth.clamp(this.contentScroll, 0, this.maxContentScroll);
+        this.contentScroll = Math.clamp(this.contentScroll, 0, this.maxContentScroll);
         statY -= this.contentScroll;
         graphY -= this.contentScroll;
         breakdownY -= this.contentScroll;

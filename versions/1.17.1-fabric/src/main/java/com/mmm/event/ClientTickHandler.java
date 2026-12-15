@@ -25,11 +25,16 @@ public class ClientTickHandler
             return;
         }
 
+        com.mmm.tracker.NativeWorldPlaytime.tick(mc.getNetworkHandler(),
+                mc.world != null && mc.player != null && !mc.isPaused(), System.nanoTime());
         MmmHotkeyManager.tick(mc);
         com.mmm.tracker.MiningStats.onClientTick();
         WebsiteProfileTotals.refresh(false);
+        com.mmm.sync.RankOvertakeClient.onClientTick(mc);
         MmmBlockBreakDetector.onClientTick(mc);
         MmmTimerState.onClientTick(mc);
+        if (com.mmm.config.FeatureToggle.MMM_HUD_SPEED_GRAPH.getBooleanValue()) com.mmm.tracker.MiningSpeedTracker.tick(mc);
+        else com.mmm.tracker.MiningSpeedTracker.resetSession();
         com.mmm.tracker.LiveCollections.tick(mc);
         com.mmm.tracker.PinnedCollection.tick(mc);
         PublicChatClient.onClientTick(mc);

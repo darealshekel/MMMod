@@ -189,7 +189,8 @@ def inspect(args, wrapper, junit_cp, parent, expected):
             row["staticHooks"] = static_hooks(z, meta, legacy)
         cp_error = None
         try:
-            game_cp = legacy_cp(args.prism_root) if legacy else fabric_cp(args.client_runs or evidence / "runs", target, mc)
+            game_cp = legacy_cp(args.prism_root.resolve()) if legacy else fabric_cp(
+                (args.client_runs or evidence / "runs").resolve(), target, mc)
         except (ValueError, OSError) as exc:
             game_cp, cp_error = [], str(exc)
         classes = work / "fixtures"

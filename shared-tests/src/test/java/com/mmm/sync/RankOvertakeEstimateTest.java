@@ -30,6 +30,20 @@ class RankOvertakeEstimateTest
         assertEquals(100, result.blocks());
     }
 
+    @Test void fiveHekelConfirmedBlocksDoNotOvertakeTwoDiggers() {
+        var saved = JsonParser.parseString("{\"website\":31198912,\"pending\":253668,\"confirmed\":198147,"
+                + "\"minedByWorld\":{\"world\":253668},\"acknowledgedByWorld\":{\"world\":198147}}").getAsJsonObject();
+        var official = new RankOvertakeEstimate.Player("5hekel", 37, 31198912);
+        var rows = java.util.Map.of(36, new RankOvertakeEstimate.Player("dumah_ballz", 36, 31266000),
+                35, new RankOvertakeEstimate.Player("cascolini", 35, 31409267),
+                34, new RankOvertakeEstimate.Player("NandyCippi", 34, 32601953));
+        assertEquals(35, RankOvertakeEstimate.project(official, rows, official.blocks() + 253668).player().rank());
+        var corrected = RankOvertakeEstimate.project(official, rows, RankProjectionLedger.load(saved).total());
+        assertEquals(31254433, corrected.player().blocks());
+        assertEquals(37, corrected.player().rank());
+        assertEquals(11568, corrected.blocksNeeded());
+    }
+
     @Test void unrankedPlayerHasNoInventedTotal()
     {
         assertNull(RankOvertakeEstimate.findPlayer(response(""), "Unknown"));

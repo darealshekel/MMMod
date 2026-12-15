@@ -1,6 +1,5 @@
 package com.mmm.liteloader.smoke;
 
-import com.mmm.config.FeatureToggle;
 import com.mmm.tracker.MiningStats;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -20,7 +19,6 @@ final class LegacyReliabilityProbe {
         tick++;
         if (tick == 1) {
             client.openScreen(null);
-            FeatureToggle.MMM_MINING_TRACKER.setBooleanValue(true);
             MiningStats.finaliseSession();
             MiningStats.startNewSession();
             target = new BlockPos(client.player.x + 2, client.player.y + 1, client.player.z);

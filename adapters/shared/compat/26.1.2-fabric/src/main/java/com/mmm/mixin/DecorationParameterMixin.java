@@ -1,5 +1,6 @@
 package com.mmm.mixin;
 
+import com.mmm.tags.PlayerTagPayload;
 import com.mmm.tags.TierTagManager;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.ChatTypeDecoration;
@@ -20,7 +21,9 @@ public abstract class DecorationParameterMixin
         {
             return;
         }
-        MutableComponent decorated = TierTagManager.decorateDisplayedName(cir.getReturnValue());
+        Component sender = cir.getReturnValue();
+        if (sender == null || !PlayerTagPayload.isMinecraftUsername(sender.getString())) return;
+        MutableComponent decorated = TierTagManager.decorateDisplayedName(sender);
         if (decorated != null)
         {
             cir.setReturnValue(decorated);

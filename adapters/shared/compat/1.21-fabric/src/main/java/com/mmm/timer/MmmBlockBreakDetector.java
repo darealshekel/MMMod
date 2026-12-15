@@ -1,6 +1,5 @@
 package com.mmm.timer;
 
-import com.mmm.config.FeatureToggle;
 import com.mmm.tracker.FastLeftClickHeldItem;
 import com.mmm.tracker.MiningStats;
 import com.mmm.util.BlockBreakdownCatalog;
@@ -42,10 +41,6 @@ public final class MmmBlockBreakDetector
         }
 
         boolean blockedAtHit = FastLeftClickHeldItem.blocksMining();
-        if (!blockedAtHit && !FeatureToggle.MMM_MINING_TRACKER.getBooleanValue())
-        {
-            return null;
-        }
 
         BlockState state = client.world.getBlockState(pos);
         if (state == null || state.isAir())

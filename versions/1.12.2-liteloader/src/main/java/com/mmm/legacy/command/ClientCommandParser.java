@@ -6,7 +6,7 @@ import java.util.List;
 /** The 1.12 client has no Brigadier dispatcher; keep parsing independent of game state. */
 public final class ClientCommandParser {
     public enum Action {
-        LEADERBOARD, COLLECTIONS, EFFICIENCY, TIMER_START, TIMER_SET, TIMER_PAUSE,
+        PUSH, LEADERBOARD, COLLECTIONS, EFFICIENCY, TIMER_START, TIMER_SET, TIMER_PAUSE,
         TIMER_STOP, TIMER_RESET, TIMER_STATUS, CHAT_IGNORE, CHAT_UNIGNORE, CHAT_IGNORED,
         SCOREBOARD_MAX, SCOREBOARD_UP, SCOREBOARD_DOWN, HELP
     }
@@ -26,6 +26,7 @@ public final class ClientCommandParser {
         if (words.length < 2) return help();
         if (words.length == 2) {
             return switch (words[1]) {
+                case "push" -> new Command(Action.PUSH, "");
                 case "leaderboard" -> new Command(Action.LEADERBOARD, "");
                 case "collections" -> new Command(Action.COLLECTIONS, "");
                 case "efficiency" -> new Command(Action.EFFICIENCY, "");
@@ -75,7 +76,7 @@ public final class ClientCommandParser {
         String token = input.substring(lastSpace + 1);
         List<String> options = switch (prefix) {
             case "" -> List.of("/mmm", "/sbhelper");
-            case "/mmm " -> List.of("leaderboard", "collections", "efficiency", "timer", "chat", "scoreboard");
+            case "/mmm " -> List.of("leaderboard", "collections", "efficiency", "timer", "chat", "scoreboard", "push");
             case "/mmm timer " -> List.of("start", "pause", "stop", "reset", "set", "status", "1h", "2h", "3h");
             case "/mmm timer start ", "/mmm timer set " -> hourSuggestions();
             case "/mmm chat " -> List.of("ignore", "unignore", "ignored");

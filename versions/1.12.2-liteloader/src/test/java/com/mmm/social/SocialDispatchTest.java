@@ -45,7 +45,7 @@ class SocialDispatchTest {
         try {
             singleton.set(null, client);
             session.identify(sink.identity);
-            session.tick(false);
+            session.tick(false, true);
             // Vanilla 1.12.2 executes scheduled tasks under this monitor. A task can
             // acquire SocialSession's monitor while a network callback holds it.
             synchronized (gameTasks) {

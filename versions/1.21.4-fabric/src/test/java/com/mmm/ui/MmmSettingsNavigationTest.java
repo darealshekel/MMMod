@@ -21,13 +21,14 @@ class MmmSettingsNavigationTest
         var initial = root.initialCategory();
         assertEquals("Everyday settings", initial.title());
         assertTrue(initial.rowGroups().stream().flatMap(group -> group.rows().stream())
-                .anyMatch(row -> row.label().equals("Mining Tracker") && row.kind() == ControlKind.BOOLEAN));
+                .anyMatch(row -> row.label().equals("Main HUD") && row.kind() == ControlKind.BOOLEAN));
         assertTrue(root.children().stream().anyMatch(page -> page.title().equals("HUD")));
         var digging = root.children().stream().filter(page -> page.title().equals("Digging & goals"))
                 .findFirst().orElseThrow();
         var inline = digging.rowGroups().stream().flatMap(group -> group.rows().stream())
                 .map(SettingRow::label).toList();
-        assertTrue(inline.containsAll(List.of("Flat Digger", "Goal Tracking")));
+        assertTrue(inline.containsAll(List.of("Flat Digger", "Milestone Messages")));
+        assertFalse(inline.contains("Goal Tracking"));
     }
 
     @Test void everySettingOccursExactlyOnceWithItsOriginalConfigAndAction() throws Exception
@@ -51,7 +52,9 @@ class MmmSettingsNavigationTest
     {
         Page<SettingRow, SettingsSection> hud = find(SettingsNavigation.<SettingRow, SettingsSection>build(inventory()), "HUD content");
         assertTrue(hud.rows().isEmpty());
-        assertEquals(8, find(hud, "Mining totals").rows().size());
+        var totals = find(hud, "Mining totals").rows().stream().map(SettingRow::label).toList();
+        assertTrue(totals.containsAll(List.of("Global Total", "World Total", "Session Total")));
+        assertFalse(totals.contains("Mining Totals"));
         assertEquals(6, find(hud, "Speed & time").rows().size());
         assertEquals(5, find(hud, "Goal display").rows().size());
         assertEquals(2, find(hud, "HUD background").rows().size());

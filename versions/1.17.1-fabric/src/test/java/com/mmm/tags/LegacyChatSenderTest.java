@@ -24,6 +24,8 @@ class LegacyChatSenderTest {
     }
 
     @Test void ignoresBodyMentionsAndUnknownMessageFormats() {
+        assertNull(TierNameFormatter.chatSender(new TranslatableText("chat.type.text",
+                new LiteralText("SheronMan").append(" hola"), ""), t -> fail()));
         assertNull(TierNameFormatter.chatSender(new LiteralText("message about Miner"), t -> fail()));
         assertNull(TierNameFormatter.chatSender(new TranslatableText("commands.some.message", "Miner", "body"), t -> fail()));
     }

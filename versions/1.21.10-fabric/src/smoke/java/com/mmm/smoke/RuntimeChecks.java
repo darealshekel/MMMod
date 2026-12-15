@@ -97,8 +97,7 @@ final class RuntimeChecks
                 .filter(method -> method.getName().endsWith("mmm$restorePlayerListHeader")).findFirst().orElseThrow();
         add.setAccessible(true); restore.setAccessible(true);
         Object originalFooter = footer.get(hud);
-        boolean originalGoal = com.mmm.config.FeatureToggle.MMM_DAILY_GOAL.getBooleanValue();
-        boolean originalTracker = com.mmm.config.FeatureToggle.MMM_MINING_TRACKER.getBooleanValue();
+        int originalGoal = com.mmm.config.Configs.Generic.DAILY_GOAL.getIntegerValue();
         boolean originalVisible = com.mmm.config.Configs.Generic.SHOW_ACTIVE_DIGGERS.getBooleanValue();
         boolean originalFriends = com.mmm.config.Configs.Generic.ACTIVE_DIGGERS_FRIENDS_ONLY.getBooleanValue();
         var callback = new org.spongepowered.asm.mixin.injection.callback.CallbackInfo("render", false);
@@ -117,8 +116,7 @@ final class RuntimeChecks
             {
                 var serverFooter = Text.literal("Server footer");
                 footer.set(hud, serverFooter);
-                com.mmm.config.FeatureToggle.MMM_MINING_TRACKER.setBooleanValue(true);
-                com.mmm.config.FeatureToggle.MMM_DAILY_GOAL.setBooleanValue(goalEnabled);
+                com.mmm.config.Configs.Generic.DAILY_GOAL.setIntegerValue(goalEnabled ? 35000 : 0);
                 add.invoke(hud, null, 640, client.world.getScoreboard(), null, callback);
                 String displayed = ((Text) footer.get(hud)).getString();
                 if (displayed.contains("Active Diggers") || displayed.contains("RemoteMiner"))
@@ -133,8 +131,7 @@ final class RuntimeChecks
         {
             restore.invoke(hud, null, 640, client.world.getScoreboard(), null, callback);
             footer.set(hud, originalFooter);
-            com.mmm.config.FeatureToggle.MMM_DAILY_GOAL.setBooleanValue(originalGoal);
-            com.mmm.config.FeatureToggle.MMM_MINING_TRACKER.setBooleanValue(originalTracker);
+            com.mmm.config.Configs.Generic.DAILY_GOAL.setIntegerValue(originalGoal);
             com.mmm.config.Configs.Generic.SHOW_ACTIVE_DIGGERS.setBooleanValue(originalVisible);
             com.mmm.config.Configs.Generic.ACTIVE_DIGGERS_FRIENDS_ONLY.setBooleanValue(originalFriends);
             com.mmm.social.ActiveDiggerManager.clear();
@@ -161,11 +158,15 @@ final class RuntimeChecks
         com.mmm.config.Configs.Generic.HUD_RANK_OVERTAKE_VISIBLE.setBooleanValue(true);
         try
         {
-            name.set(null, client.getSession().getUsername());
-            playerKey.set(null, client.getSession().getUuidOrNull().toString());
+            var session = client.getSession();
+            var uuid = session.getUuidOrNull();
+            name.set(null, session.getUsername());
+            playerKey.set(null, uuid == null ? session.getUsername() : uuid.toString());
             refresh.setLong(null, Long.MAX_VALUE);
             estimate.set(null, new com.mmm.sync.RankOvertakeEstimate.Player(name.get(null).toString(), 48, 100));
-            progress.set(null, new com.mmm.sync.RankLocalProgress(100, 0));
+            var ledger = new com.mmm.sync.RankProjectionLedger();
+            ledger.reconcile(100);
+            progress.set(null, ledger);
             @SuppressWarnings("unchecked")
             var targets = (java.util.Map<Integer, com.mmm.sync.RankOvertakeEstimate.Player>) rows.get(null);
             targets.put(47, new com.mmm.sync.RankOvertakeEstimate.Player("Target47", 47, 100));

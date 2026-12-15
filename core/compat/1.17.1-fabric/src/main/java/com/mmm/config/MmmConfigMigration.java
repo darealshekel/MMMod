@@ -112,6 +112,10 @@ final class MmmConfigMigration
         JsonObject migrated = root.has(sectionName) && root.get(sectionName).isJsonObject()
                 ? root.getAsJsonObject(sectionName)
                 : new JsonObject();
+        for (String retired : new String[]{"mmmMiningTracker", "mmmDailyGoal", "mmmCarryGoalProgress", "mmmMiningHudTotalMined"})
+        {
+            migrated.remove(retired);
+        }
 
         if (root.has(legacySectionName) && root.get(legacySectionName).isJsonObject())
         {

@@ -21,7 +21,7 @@ final class PackagedRoutes {
     private final List<Route> editors = new ArrayList<>(List.of(
             new Route("Custom Sounds", "com.mmm.ui.GoalSoundSettingsScreen"), new Route("Perimeter Block List", "com.mmm.ui.PerimeterBlockListScreen"),
             new Route("Sync Scoreboard", "com.mmm.ui.SyncScoreboardScreen"), new Route("Custom Color", "com.mmm.ui.MmmColorEditorScreen")));
-    private final boolean mapped, typedClick, sdl;
+    private final boolean mapped, typedClick, sdl, keyRepeat;
     private Object board;
     private Object book;
     private int bookStep;
@@ -35,7 +35,8 @@ final class PackagedRoutes {
     PackagedRoutes(String mc) {
         mapped = mc.startsWith("1.");
         typedClick = !mapped || mc.equals("1.21.10") || mc.equals("1.21.11");
-        sdl = mc.equals("26.3");
+        sdl = mc.equals("26.3") || mc.equals("26.4");
+        keyRepeat = mc.equals("26.4");
         if (!mc.equals("1.17.1") && !mc.equals("26.1.2")) {
             editors.add(1, new Route("Ignored Players", "com.mmm.ui.MmmChatIgnoreListScreen"));
         }
@@ -136,6 +137,17 @@ final class PackagedRoutes {
             handled = screen.getClass().getMethod(name, double.class, double.class, int.class).invoke(screen, x, y, 0);
         }
         PackagedProbe.check(Boolean.TRUE.equals(handled), "unhandled click " + x + "," + y + " on " + screen.getClass());
+    }
+
+    void autoFill(Object screen, int step) throws Exception {
+        String[] actions = {"Skip colors (0)", "Light blue: Fill", "Back to items",
+                            "Skip colors (1)", "Light blue: Skip", "Back to items"};
+        if (step == 2 || step == 4) {
+            button(screen, children(screen), "Light blue: Skip");
+            button(screen, children(screen), "Blue: Fill");
+        }
+        press(screen, button(screen, children(screen), actions[step]));
+        if (step == actions.length - 1) button(screen, children(screen), "Skip colors (0)");
     }
 
     private void press(Object screen, Object widget) throws Exception {
@@ -269,7 +281,7 @@ final class PackagedRoutes {
     }
 
     private void exerciseInline(String name, boolean digging) throws Exception {
-        String toggle = digging ? "Flat Digger" : "Mining Tracker";
+        String toggle = digging ? "Flat Digger" : "Main HUD";
         Object config = null;
         var groups = new HashSet<String>();
         var labels = new HashSet<String>();
@@ -324,7 +336,9 @@ final class PackagedRoutes {
         if (typedClick) {
             Class<?> event = Class.forName(mapped ? "net.minecraft.class_11908" : "net.minecraft.client.input.KeyEvent");
             // 26.3 KeyEvent takes SDL_SCANCODE_ESCAPE, SDLK_ESCAPE, modifiers.
-            Object esc = event.getConstructor(int.class, int.class, int.class).newInstance(sdl ? 41 : 256, sdl ? 27 : 0, 0);
+            Object esc = keyRepeat
+                    ? event.getConstructor(int.class, int.class, int.class, boolean.class).newInstance(41, 27, 0, false)
+                    : event.getConstructor(int.class, int.class, int.class).newInstance(sdl ? 41 : 256, sdl ? 27 : 0, 0);
             screen.getClass().getMethod(key, event).invoke(screen, esc);
         } else {
             screen.getClass().getMethod(key, int.class, int.class, int.class).invoke(screen, 256, 0, 0);

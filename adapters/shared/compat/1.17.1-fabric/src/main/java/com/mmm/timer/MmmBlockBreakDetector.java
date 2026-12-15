@@ -4,7 +4,6 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import com.mmm.config.FeatureToggle;
 import com.mmm.tracker.FastLeftClickHeldItem;
 import com.mmm.tracker.MiningStats;
 import com.mmm.util.BlockBreakdownCatalog;
@@ -46,12 +45,6 @@ public final class MmmBlockBreakDetector
         }
 
         boolean blockedAtHit = FastLeftClickHeldItem.blocksMining();
-        if (!blockedAtHit && !FeatureToggle.MMM_MINING_TRACKER.getBooleanValue())
-        {
-            // Do not let an earlier, abandoned FLC attempt claim this ordinary break.
-            trackedBlocks.remove(pos);
-            return;
-        }
 
         Block block = state.getBlock();
         if (BlockBreakdownCatalog.isValid(block) == false)
@@ -60,7 +53,7 @@ public final class MmmBlockBreakDetector
         }
 
         trackedBlocks.put(pos.toImmutable(), new TrackedBlock(block, state, System.currentTimeMillis(),
-                blockedAtHit));
+                blockedAtHit, MiningStats.isAttackKeyHeld()));
     }
 
     /** Local success is only a prediction. Never charge an offset until vanilla reconciles it. */
@@ -89,7 +82,7 @@ public final class MmmBlockBreakDetector
                 || serverState.isOf(net.minecraft.block.Blocks.LAVA);
         TrackedBlock tracked = pendingExclusions.confirm(world, pos, approved && removed, System.currentTimeMillis());
         if (tracked != null)
-            MiningStats.recordBlockMined(tracked.block(), pos, tracked.state(), tracked.blockedAtHit());
+            MiningStats.recordBlockMined(tracked.block(), pos, tracked.state(), tracked.blockedAtHit(), tracked.attackAtHit());
     }
 
     public static boolean hasPendingExcludedBreak()
@@ -131,7 +124,7 @@ public final class MmmBlockBreakDetector
                     iterator.remove();
                     continue;
                 }
-                MiningStats.recordBlockMined(tracked.block(), pos, tracked.state(), tracked.blockedAtHit());
+                MiningStats.recordBlockMined(tracked.block(), pos, tracked.state(), tracked.blockedAtHit(), tracked.attackAtHit());
                 iterator.remove();
             }
         }
@@ -143,7 +136,7 @@ public final class MmmBlockBreakDetector
         pendingExclusions.clear();
     }
 
-    private static boolean isSurvivalMiningMode(MinecraftClient client)
+    public static boolean isSurvivalMiningMode(MinecraftClient client)
     {
         if (client == null || client.player == null || client.interactionManager == null)
         {
@@ -154,5 +147,5 @@ public final class MmmBlockBreakDetector
         return gameMode == GameMode.SURVIVAL && client.player.isCreative() == false && client.player.isSpectator() == false;
     }
 
-    private record TrackedBlock(Block block, BlockState state, long createdAtMs, boolean blockedAtHit) {}
+    private record TrackedBlock(Block block, BlockState state, long createdAtMs, boolean blockedAtHit, boolean attackAtHit) {}
 }

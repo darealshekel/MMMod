@@ -44,6 +44,7 @@ final class SettingsBoard {
         Map<String,Page> groups = new LinkedHashMap<>();
         List<Section> result = new ArrayList<>();
         command(rows, groups, Page.GENERAL, "Mining helpers", "Perimeter Block List", PerimeterBlocksScreen::new);
+        command(rows, groups, Page.GENERAL, "Mining helpers", "Auto Fill Items", AutoFillItemsScreen::new);
         command(rows, groups, Page.HUD, "Layout", "Move HUD", HudEditorScreen::new);
         tools.put(ToolDirectory.HOTKEYS, LegacyHotkeyScreen::new);
         tools.put(ToolDirectory.SUMMARY, s -> new LegacySessionScreen(s, null));
@@ -71,7 +72,7 @@ final class SettingsBoard {
         for (var key : keys) bindings.add(new Row(key.getPrettyName(), key.getComment(), ToolDirectory.HOTKEYS.label, null, false, key,
                 s -> new HotkeyEditorScreen(s, key, keys)));
         List<Row> quick = new ArrayList<>();
-        for (String label : List.of("Mining Tracker", "Main HUD", "Move HUD", "Daily Goal", "MMM Chat Messages"))
+        for (String label : List.of("Main HUD", "Move HUD", "Daily Goal", "MMM Chat"))
             rows.stream().filter(r -> r.label.equals(label) && r.key == null).findFirst().ifPresent(quick::add);
         List<Row> destinations = new ArrayList<>();
         tools.forEach((tool, factory) -> destinations.add(new Row(tool.label, tool.description, "Tools", null, false, null, factory)));

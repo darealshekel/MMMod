@@ -72,12 +72,14 @@ final class RuntimeChecks
     {
         var type = com.mmm.sync.RankOvertakeClient.class;
         Field name = type.getDeclaredField("username");
+        Field playerKey = type.getDeclaredField("playerKey");
         Field refresh = type.getDeclaredField("nextRefresh");
         Field estimate = type.getDeclaredField("websitePlayer");
         Field progress = type.getDeclaredField("progress");
         Field rows = type.getDeclaredField("rows");
         Field hudUpdate = type.getDeclaredField("nextHudUpdate");
         name.setAccessible(true);
+        playerKey.setAccessible(true);
         refresh.setAccessible(true);
         estimate.setAccessible(true);
         progress.setAccessible(true);
@@ -86,10 +88,15 @@ final class RuntimeChecks
         com.mmm.config.Configs.Generic.HUD_RANK_OVERTAKE_VISIBLE.setBooleanValue(true);
         try
         {
-            name.set(null, client.getSession().getUsername());
+            var session = client.getSession();
+            var uuid = session.getUuidOrNull();
+            name.set(null, session.getUsername());
+            playerKey.set(null, uuid == null ? session.getUsername() : uuid.toString());
             refresh.setLong(null, Long.MAX_VALUE);
             estimate.set(null, new com.mmm.sync.RankOvertakeEstimate.Player(name.get(null).toString(), 48, 100));
-            progress.set(null, new com.mmm.sync.RankLocalProgress(100, 0));
+            var ledger = new com.mmm.sync.RankProjectionLedger();
+            ledger.reconcile(100);
+            progress.set(null, ledger);
             @SuppressWarnings("unchecked")
             var targets = (java.util.Map<Integer, com.mmm.sync.RankOvertakeEstimate.Player>) rows.get(null);
             targets.put(47, new com.mmm.sync.RankOvertakeEstimate.Player("Target47", 47, 100));

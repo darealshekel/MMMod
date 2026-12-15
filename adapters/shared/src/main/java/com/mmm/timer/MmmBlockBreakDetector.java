@@ -4,7 +4,6 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import com.mmm.config.FeatureToggle;
 import com.mmm.tracker.FastLeftClickHeldItem;
 import com.mmm.tracker.MiningStats;
 import com.mmm.util.BlockBreakdownCatalog;
@@ -46,12 +45,6 @@ public final class MmmBlockBreakDetector
         }
 
         boolean blockedAtHit = FastLeftClickHeldItem.blocksMining();
-        if (!blockedAtHit && !FeatureToggle.MMM_MINING_TRACKER.getBooleanValue())
-        {
-            // Do not let an earlier, abandoned FLC attempt claim this ordinary break.
-            trackedBlocks.remove(pos);
-            return;
-        }
 
         Block block = state.getBlock();
         if (BlockBreakdownCatalog.isValid(block) == false)

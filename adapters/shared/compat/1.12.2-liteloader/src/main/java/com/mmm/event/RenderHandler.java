@@ -10,8 +10,6 @@ import net.minecraft.client.gui.DrawContext;
 
 public final class RenderHandler
 {
-    private static final boolean SPEED_GRAPH_AVAILABLE = false;
-
     private RenderHandler()
     {
     }
@@ -19,14 +17,13 @@ public final class RenderHandler
     public static void renderHud(DrawContext drawContext)
     {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (!FeatureToggle.MMM_MINING_TRACKER.getBooleanValue())
-        {
-            return;
-        }
+        TimerHudRenderer.renderCollectionOverlay(drawContext, client, false);
+        TimerHudRenderer.renderActiveDiggers(drawContext, client);
 
         MiningHudRenderer.render(drawContext, client);
         TimerHudRenderer.render(drawContext, client);
-        if (SPEED_GRAPH_AVAILABLE && FeatureToggle.MMM_HUD_SPEED_GRAPH.getBooleanValue() && MiningSpeedTracker.hasSessionData())
+        if (FeatureToggle.MMM_HUD_SPEED_GRAPH.getBooleanValue() && MiningSpeedTracker.hasSessionData()
+                && client.player != null && !client.options.hudHidden)
         {
             SpeedGraphRenderer.render(drawContext, client);
         }

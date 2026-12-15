@@ -13,10 +13,10 @@ class AfkReviewTest {
         var session = new SocialSession(transport, sink, now::get);
         sink.identity = new SocialSession.Identity("uuid", "client", "test-token", new Object());
         session.identify(sink.identity);
-        session.tick(false);
+        session.tick(false, true);
         transport.listeners.getFirst().opened();
         for (int second = 0; second < 60; second++) {
-            session.tick(false);
+            session.tick(false, true);
             transport.posts.getLast().future().complete(new SocialHttp.Response(429, "{}"));
             now.addAndGet(1000);
         }

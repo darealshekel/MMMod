@@ -40,6 +40,8 @@ public final class LegacyClient {
             if (Configs.Generic.TIER_NAME_TAGS.getBooleanValue() || Configs.Generic.SHOW_ACTIVE_DIGGERS.getBooleanValue())
                 SupporterRoles.refreshIfDue();
             if (client.world != observedWorld || activeWorld == null) {
+                com.mmm.hud.HudPart.load(client);
+                com.mmm.feature.MiningSwing.LOCAL.stop();
                 com.mmm.timer.MmmBlockBreakDetector.clear();
                 if (client.getSession().getProfile().getId() != null)
                     SessionHistory.activateAccount(client.getSession().getProfile().getId().toString(), Configs.websiteLinkedMinecraftUuid);
@@ -62,6 +64,8 @@ public final class LegacyClient {
         } else if (observedWorld != null) {
             beforeWorldExit();
         }
+        com.mmm.tracker.NativeWorldPlaytime.tick(client.getNetworkHandler(),
+                client.world != null && client.player != null && !client.isPaused(), System.nanoTime());
         MmmHotkeyManager.tick(client);
         com.mmm.legacy.command.LegacyCommands.tick(client);
         com.mmm.leaderboard.LeaderboardSidebar.tick(client);
@@ -107,6 +111,7 @@ public final class LegacyClient {
         SyncQueueManager.requestFlush("world exit");
         MmmTimerState.save();
         LiveCollections.flush();
+        RankOvertakeClient.flush();
         if (!MiningStats.isSessionActive() && FeatureToggle.MMM_SUMMARY_ON_EXIT.getBooleanValue() && finished.totalBlocks > 0) {
             pendingSummary = finished;
             summaryWorld = name;

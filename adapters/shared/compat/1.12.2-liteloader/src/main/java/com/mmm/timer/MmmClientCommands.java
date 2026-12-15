@@ -25,6 +25,10 @@ public final class MmmClientCommands
     {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             dispatcher.register(ClientCommandManager.literal("mmm")
+                    .then(ClientCommandManager.literal("push").executes(context -> {
+                        feedback(context, Formatting.YELLOW, com.mmm.sync.CloudSyncManager.requestCompetitionPush());
+                        return 1;
+                    }))
                     .then(buildTimerCommand())
                     .then(buildChatCommand())
                     .then(buildScoreboardCommand()));

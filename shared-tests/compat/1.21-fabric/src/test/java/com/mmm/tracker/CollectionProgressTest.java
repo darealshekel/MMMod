@@ -7,6 +7,19 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CollectionProgressTest
 {
+    @Test void upgradingAnOldLadderPreservesTotalsWithoutReplayingMilestones() {
+        var save = new com.google.gson.JsonObject();
+        var stone = new com.google.gson.JsonObject();
+        stone.addProperty("website", 10_000);
+        stone.addProperty("pending", 14_998);
+        stone.addProperty("announced", 10_000);
+        save.add("minecraft:stone", stone);
+        var upgraded = CollectionLiveProgress.load(save);
+        assertEquals(24_998L, upgraded.counts().get("minecraft:stone").longValue());
+        assertTrue(upgraded.mined("minecraft:stone").isEmpty());
+        assertEquals(List.of(25_000L), upgraded.mined("minecraft:stone"));
+        assertTrue(CollectionLiveProgress.load(upgraded.save()).mined("minecraft:stone").isEmpty());
+    }
     @Test void requestedCapsApplyWithoutCappingMinedCounts() {
         for (String id : List.of("diamond_ore", "emerald_ore", "deepslate_emerald_ore", "raw_iron_block", "spawner")) {
             assertEquals(List.of(100L, 250L, 500L, 750L, 1000L), CollectionProgress.milestones("minecraft:" + id));

@@ -328,7 +328,7 @@ public class MmmSettingsScreen extends CompatScreen
         if (this.searchField != null
                 && this.searchField.isVisible()
                 && this.searchField.isFocused()
-                && this.searchField.keyPressed(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, modifiers)))
+                && this.searchField.keyPressed(GameUi.key(keyCode, scanCode, modifiers)))
         {
             return true;
         }
@@ -451,7 +451,7 @@ public class MmmSettingsScreen extends CompatScreen
     {
         int y = viewportY + 10;
         boolean searching = !this.searchQuery.isBlank();
-        this.backButton.visible = searching;
+        GameUi.show(this.backButton, searching);
         this.backButton.setPosition(x, y - 5);
         int titleX = x + (searching ? 53 : 0);
         String title = searching ? "Search results" : this.currentPage.title();
@@ -488,9 +488,9 @@ public class MmmSettingsScreen extends CompatScreen
             int buttonY = gridY + i / cols * TOOL_STEP;
             button.setPosition(x + i % cols * span, buttonY);
             button.setWidth(span - 3);
-            button.visible = !searching && buttonY >= y + CONTENT_HEADER_HEIGHT
-                    && buttonY + button.getHeight() <= this.height - MmmUi.pagePad(this.width);
-            if (!button.visible && button.isFocused())
+            GameUi.show(button, !searching && buttonY >= y + CONTENT_HEADER_HEIGHT
+                    && buttonY + button.getHeight() <= this.height - MmmUi.pagePad(this.width));
+            if (!GameUi.visible(button) && button.isFocused())
             {
                 button.setFocused(false);
                 if (this.getFocused() == button) this.setFocused(null);
@@ -595,6 +595,10 @@ public class MmmSettingsScreen extends CompatScreen
                 else if ("Custom Sounds".equals(row.label()))
                 {
                     BoardPlatform.open(new GoalSoundSettingsScreen(this));
+                }
+                else if ("Auto Fill Items".equals(row.label()))
+                {
+                    BoardPlatform.open(new AutoFillItemsScreen(this));
                 }
                 else if ("Perimeter Block List".equals(row.label()))
                 {
@@ -749,6 +753,8 @@ public class MmmSettingsScreen extends CompatScreen
             value = config == Configs.Generic.MENU_OPACITY
                     ? integerConfig.getIntegerValue() + "%"
                     : Integer.toString(integerConfig.getIntegerValue());
+            if (config == Configs.Generic.MINING_SWING_SPEED)
+                value = (current > 0 ? "+" : "") + value + " ticks/s";
         }
         else
         {
@@ -963,7 +969,7 @@ public class MmmSettingsScreen extends CompatScreen
     private static void organizeSections(List<SettingsSection> sections)
     {
         List<SettingRow> everyday = new ArrayList<>();
-        java.util.Set<String> quickLabels = java.util.Set.of("Mining Tracker", "Main HUD", "Move HUD", "Daily Goal", "MMM Chat Messages");
+        java.util.Set<String> quickLabels = java.util.Set.of("Main HUD", "Move HUD", "Daily Goal", "MMM Chat");
         List<SettingsSection> grouped = new ArrayList<>();
         for (SettingsSection section : sections)
         {
@@ -983,7 +989,7 @@ public class MmmSettingsScreen extends CompatScreen
             };
             grouped.add(new SettingsSection(section.sidebarItem(), title, section.description(), List.copyOf(remaining)));
         }
-        List<String> order = List.of("Mining Tracker", "Main HUD", "Move HUD", "Daily Goal", "MMM Chat Messages");
+        List<String> order = List.of("Main HUD", "Move HUD", "Daily Goal", "MMM Chat");
         everyday.sort(java.util.Comparator.comparingInt(row -> order.indexOf(row.label())));
         everyday.add(new SettingRow("Collections", "Browse the collection book and tier records.", null, ControlKind.ACTION));
         sections.clear();
@@ -1272,6 +1278,7 @@ public class MmmSettingsScreen extends CompatScreen
                 new SettingRow("Flat Digger", "Stop digging below your feet.", FeatureToggle.MMM_FLAT_DIGGER, ControlKind.BOOLEAN),
                 new SettingRow("Perimeter Wall Helper", "Protect the configured floor; sneak to bypass it.", FeatureToggle.MMM_PERIMETER_WALL_DIG_HELPER, ControlKind.BOOLEAN),
                 new SettingRow("Perimeter Block List", "Choose which floor blocks are protected.", null, ControlKind.ACTION),
+                new SettingRow("Auto Fill Items", "Toggle shulker filling and edit allowed item or block IDs.", null, ControlKind.ACTION),
                 new SettingRow("Toggle Tab", "Keep the player list open.", FeatureToggle.MMM_TOGGLE_TAB, ControlKind.BOOLEAN)
         ));
         sections.add(SettingsSection.sync(
@@ -1286,10 +1293,9 @@ public class MmmSettingsScreen extends CompatScreen
                 MmmUi.availableTools().stream().map(tool -> new SettingRow(tool.label, tool.description,
                         null, ControlKind.ACTION)).toList()));
         sections.add(SettingsSection.notifications(
-                new SettingRow("Daily Goal", "Blocks to mine today.", Configs.Generic.DAILY_GOAL, ControlKind.NUMBER),
+                new SettingRow("Daily Goal", "Blocks to mine today; 0 for no goal.", Configs.Generic.DAILY_GOAL, ControlKind.NUMBER),
                 new SettingRow("Decimal Percent", "Show decimals in goal progress.", Configs.Generic.GOAL_PERCENT_DECIMALS, ControlKind.BOOLEAN),
                 new SettingRow("Decimal Places", "Choose 1, 2, or 3 decimal places.", Configs.Generic.GOAL_PERCENT_DECIMAL_PLACES, ControlKind.SLIDER),
-                new SettingRow("Goal Tracking", "Track today's goal.", FeatureToggle.MMM_DAILY_GOAL, ControlKind.BOOLEAN),
                 new SettingRow("Milestone Messages", "Post progress alerts in chat.", FeatureToggle.MMM_NOTIFICATIONS, ControlKind.BOOLEAN),
                 new SettingRow("Sound Alerts", "Play milestone sounds.", FeatureToggle.MMM_SOUND_ALERTS, ControlKind.BOOLEAN),
                 new SettingRow("Custom Sounds", "Choose sounds for 25%, 50%, 75%, and 100%.", null, ControlKind.ACTION),
@@ -1314,15 +1320,13 @@ public class MmmSettingsScreen extends CompatScreen
         ));
         sections.add(SettingsSection.hudContent(
                 SettingRow.heading("TRACKING & SESSION"),
-                new SettingRow("Mining Tracker", "Track mined blocks and sessions.", FeatureToggle.MMM_MINING_TRACKER, ControlKind.BOOLEAN),
                 new SettingRow("Summary on Exit", "Open the summary when leaving.", FeatureToggle.MMM_SUMMARY_ON_EXIT, ControlKind.BOOLEAN),
-                new SettingRow("Carry Goal Progress", "Keep today's progress between sessions.", FeatureToggle.MMM_CARRY_GOAL_PROGRESS, ControlKind.BOOLEAN),
                 SettingRow.heading("MAIN HUD"),
                 new SettingRow("Main HUD", "Show the stats HUD.", FeatureToggle.MMM_HUD, ControlKind.BOOLEAN),
                 new SettingRow("MMM Header", "Show MMM and sync status.", Configs.Generic.HUD_TITLE_VISIBLE, ControlKind.BOOLEAN),
                 new SettingRow("Project", "Show your active project.", FeatureToggle.MMM_HUD_PROJECT, ControlKind.BOOLEAN),
-                new SettingRow("Mining Totals", "Enable mining total rows.", FeatureToggle.MMM_HUD_TOTAL_MINED, ControlKind.BOOLEAN),
                 new SettingRow("Global Total", "Show your website total.", Configs.Generic.HUD_GLOBAL_TOTAL_VISIBLE, ControlKind.BOOLEAN),
+                new SettingRow("Rank Overtake Estimate", "Show estimated manual rank, the next player, and active mining time to pass them.", Configs.Generic.HUD_RANK_OVERTAKE_VISIBLE, ControlKind.BOOLEAN),
                 new SettingRow("World Total", "Show this world's total.", Configs.Generic.HUD_WORLD_TOTAL_VISIBLE, ControlKind.BOOLEAN),
                 new SettingRow("Session Total", "Show this session's total.", Configs.Generic.HUD_SESSION_TOTAL_VISIBLE, ControlKind.BOOLEAN),
                 new SettingRow("Today / Week", "Show today and this week.", Configs.Generic.HUD_DAILY_WEEK_VISIBLE, ControlKind.BOOLEAN),
@@ -1342,6 +1346,9 @@ public class MmmSettingsScreen extends CompatScreen
                 new SettingRow("Show Goal %", "Show goal % as XP level.", Configs.Generic.SHOW_GOAL_PERCENT, ControlKind.BOOLEAN),
                 new SettingRow("Main Background", "Show one HUD background.", FeatureToggle.MMM_HUD_BOUNDING_BOX, ControlKind.BOOLEAN),
                 new SettingRow("Text Background", "Show backgrounds per line.", Configs.Generic.HUD_TEXT_BACKGROUND, ControlKind.BOOLEAN),
+                SettingRow.heading("PLAYTIME"),
+                new SettingRow("World Playtime Above Hotbar", "Show world/server playtime independently of the main HUD.", Configs.Generic.WORLD_PLAYTIME_ABOVE_HOTBAR, ControlKind.BOOLEAN),
+                new SettingRow("Playtime Format", "Days/hours, hours/minutes, or hours/minutes/seconds.", Configs.Generic.PLAYTIME_FORMAT, ControlKind.OPTION),
                 SettingRow.heading("BLOCK TIMER"),
                 new SettingRow("Timer HUD", "Show the challenge timer.", Configs.Generic.TIMER_HUD_VISIBLE, ControlKind.BOOLEAN),
                 new SettingRow("Notifications", "Show timer milestones.", Configs.Generic.TIMER_NOTIFICATIONS, ControlKind.BOOLEAN),
@@ -1388,6 +1395,7 @@ public class MmmSettingsScreen extends CompatScreen
                 new SettingRow("Small Dig Items", "Shrink tracked block items.", Configs.Generic.SMALL_DIG_ITEMS, ControlKind.BOOLEAN),
                 new SettingRow("Item Size", "Choose the smaller size.", Configs.Generic.SMALL_DIG_ITEM_SCALE, ControlKind.SLIDER),
                 new SettingRow("No Swinging Animation", "Keep your tool still.", Configs.Generic.NO_SWINGING_ANIMATION, ControlKind.BOOLEAN),
+                new SettingRow("Mining Swing Speed", "Slower (-), vanilla (0), faster (+). Visual only.", Configs.Generic.MINING_SWING_SPEED, ControlKind.SLIDER),
                 SettingRow.heading("BREAKING INDICATORS"),
                 new SettingRow("Breaking Indicators", "Show live block-breaking progress.", Configs.Generic.BREAKING_INDICATORS, ControlKind.BOOLEAN),
                 new SettingRow("Start Color", "Color when breaking begins.", Configs.Generic.BREAKING_INDICATOR_START_HEX_COLOR, ControlKind.COLOR),
@@ -1465,7 +1473,7 @@ public class MmmSettingsScreen extends CompatScreen
         VisibleSection(SettingsSection section, List<SettingRow> rows) { this(section, rows, section.title()); }
     }
 
-    private final class NavigationButton extends Button {
+    private final class NavigationButton extends GameUi.Action {
         private BoardItemIcon icon;
         private String caption, hint = "";
         private int order;
@@ -1477,7 +1485,7 @@ public class MmmSettingsScreen extends CompatScreen
             super(0, 0, width, height, Component.literal(label), action, DEFAULT_NARRATION);
             caption = label;
         }
-        @Override protected void extractContents(GuiGraphicsExtractor c, int mx, int my, float delta) {
+        @Override protected void drawButton(GuiGraphicsExtractor c) {
             long now = CollectionBoardArt.now();
             boolean hot = minecraft.getLastInputType().isKeyboard() ? isFocused() : isHovered();
             float step = Math.min(1f, (now - hoverFrame) / 105f);

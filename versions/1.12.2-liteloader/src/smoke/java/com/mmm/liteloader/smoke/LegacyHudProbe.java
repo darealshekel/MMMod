@@ -16,7 +16,6 @@ final class LegacyHudProbe {
         if (ticks == 1) {
             client.openScreen(null);
             client.options.hideGui = false;
-            FeatureToggle.MMM_MINING_TRACKER.setBooleanValue(true);
             FeatureToggle.MMM_HUD.setBooleanValue(true);
             Configs.Generic.HUD_ALIGNMENT.setOptionListValue(Configs.HudAlignment.TOP_LEFT);
             Configs.Generic.HUD_X.setIntegerValue(4);
@@ -31,10 +30,8 @@ final class LegacyHudProbe {
         } else if (ticks == 100) {
             check(client, "disabled", false);
             FeatureToggle.MMM_HUD.setBooleanValue(true);
-            FeatureToggle.MMM_MINING_TRACKER.setBooleanValue(false);
         } else if (ticks == 120) {
-            check(client, "tracker-disabled", false);
-            FeatureToggle.MMM_MINING_TRACKER.setBooleanValue(true);
+            check(client, "tracker-always-on", true);
             client.options.hideGui = true;
         } else if (ticks == 140) {
             check(client, "f1-hidden", false);

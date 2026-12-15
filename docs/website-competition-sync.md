@@ -68,13 +68,18 @@ nothing (ratings, leaderboards, Fastest 100K, MMMoney) until an admin approves i
 
 - Bought on the website (150 MMMoney). Every sync response carries `push_tokens`,
   `last_push_token_used_at` and `push_token_available_at`; `PushTokenState` mirrors them.
-- `/mmm push` queues ONE full source sync as a forced queue item (`QueuedSyncItem.forcePush`, saved with the
+- On the original implementations, `/mmm push` queues ONE full source sync as a forced queue item (`QueuedSyncItem.forcePush`, saved with the
   queue). Only that item is sent with `?force=true`; older queued sessions are never forced. If a newer live
   payload replaces the queued item, it stays forced.
 - Only the forced item's own answer completes the push (`completeForcedPush`). Other answers just mirror the
   balance. A push whose item is dropped, or that stays unanswered for 15 minutes, stops blocking `/mmm push`.
 - The client's daily cadence timer is not touched. The website spends a token only if today's source sync was
   already used, at most one per hour.
+- The 1.12.2, 1.17.1, 1.20.1 and 26.x adapters queue a separate immutable source snapshot. Only a
+  response for the linked player can supply the balance. One explicit command authorizes one send of that
+  snapshot, for up to 15 minutes. A personal-only payload cannot be forced. After a restart or an
+  ambiguous transport failure the client will not retry with spending authorization. Check the website
+  balance before requesting another push.
 
 ## Input timing for the anti-cheat counters
 
@@ -98,9 +103,13 @@ FLC counting rule, which applies to every wrapper independently of the telemetry
 | Builds | Status |
 | --- | --- |
 | 1.19.4, 1.21.1, 1.21.4, 1.21.6 (`adapters/shared`) | Fully wired: counters, weekly 100K, Push Token mirror, `/mmm push`, forced queue item |
-| 1.21, 1.21.11 (`adapters/shared/compat/1.21-fabric`) | Fully wired, same as above |
-| 1.20.1 | Shares the queue manager only (forced items work if queued); payload and `/mmm push` not wired |
-| 1.12.2, 1.17.1, 26.1.2, 26.2, 26.3 | Not wired (own copies of the classes) |
+| 1.21, 1.21.10, 1.21.11 (`adapters/shared/compat/1.21-fabric`) | Same original integration |
+| 1.12.2, 1.17.1, 1.20.1, 26.1.2, 26.2, 26.3 | Hit-time input, weekly 100K, scoped telemetry and one-shot `/mmm push`. LiteLoader uses its own local command parser. |
+
+On the six one-shot adapters, only the actual observed session receives live counters. History objects
+do not inherit them, even if their start times match. Restoring a checkpoint starts a fresh weekly window;
+because those checkpoints do not store anti-cheat counters for the earlier part, the restored session omits
+`anti_cheat` rather than reporting partial counters as its complete record. A new session resumes reporting.
 
 The domain logic is in `core` (`SessionAntiCheatCounters`, `WeeklyFastest100kTracker`, `PushTokenState`,
 `CompetitionSyncSwitches`) and `adapters/shared` (`TweakerooFastLeftClick`), so wiring another version means

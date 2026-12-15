@@ -3,6 +3,9 @@ package com.mmm.hud;
 import com.mmm.tracker.CollectionProgress;
 import com.mmm.tracker.CollectionRankClient;
 import java.util.Map;
+import java.util.Locale;
+import java.util.function.Supplier;
+import java.util.function.Function;
 
 /** Each accepted break extends visibility; only a block-type change replaces the icon. */
 public final class MinedBlockOverlayState
@@ -51,6 +54,78 @@ public final class MinedBlockOverlayState
         blockId = null;
         lastMinedAt = 0;
         selectedAt = 0;
+    }
+
+    /** Client-thread presentation model. A render frame only reads the last sample. */
+    public static final class Display
+    {
+        private final MinedBlockOverlayState state = new MinedBlockOverlayState();
+        private Object world;
+        private long sampledAt;
+        private Lines lines;
+
+        public void session(Object currentWorld)
+        {
+            if (world == currentWorld) return;
+            state.clear();
+            lines = null;
+            world = currentWorld;
+        }
+
+        public void mined(Object currentWorld, String block, long now)
+        {
+            session(currentWorld);
+            if (world != null && state.mined(block, now)) lines = null;
+        }
+
+        public void sample(long now, Supplier<Map<String, Long>> counts,
+                           Function<String, CollectionRankClient.Rank> ranks)
+        {
+            if (state.opacity(now) <= 0 || (lines != null && now - sampledAt < 200_000_000L)) return;
+            var progress = Progress.from(state.blockId(), counts.get());
+            String rank = state.rankRequestReady(now) ? rankLabel(ranks.apply(progress.collectionId())) : "";
+            lines = Lines.from(state.blockId(), progress, rank);
+            sampledAt = now;
+        }
+
+        public float opacity(Object currentWorld, long now)
+        {
+            return world == currentWorld && lines != null ? state.opacity(now) : 0;
+        }
+
+        public Lines lines() { return lines == null ? Lines.PREVIEW : lines; }
+
+        public Frame frame(Function<String, String> blockName, java.util.function.ToIntFunction<String> measure,
+                           int width, int height, double scale, int x, int y)
+        {
+            Lines value = lines();
+            String name = CollectionProgress.customName(value.collection());
+            String heading = (name == null ? blockName.apply(value.collection()) : name) + value.suffix();
+            int contentWidth = Math.max(180, 44 + Math.max(measure.applyAsInt(heading), measure.applyAsInt(value.target())));
+            return new Frame(heading, value, contentWidth, Layout.fit(width, height, contentWidth, scale, x, y));
+        }
+    }
+
+    public record Frame(String heading, Lines lines, int width, Layout layout)
+    {
+        public int[] bounds()
+        {
+            int x = Math.round(layout.x()), y = Math.round(layout.y());
+            return new int[] {x, y, x + Math.round(width * layout.scale()), y + Math.round(Layout.HEIGHT * layout.scale())};
+        }
+    }
+
+    public record Lines(String icon, String collection, String suffix, String target)
+    {
+        private static final Lines PREVIEW = from("minecraft:stone", Progress.from("minecraft:stone", Map.of()), "");
+
+        static Lines from(String icon, Progress progress, String rank)
+        {
+            String tier = CollectionProgress.tierLabel(progress.tier());
+            return new Lines(icon, progress.collectionId(), " Collection" + (tier.isEmpty() ? "" : " " + tier) + rank,
+                    progress.complete() ? String.format(Locale.US, "%,d | Complete (100%%)", progress.count())
+                    : String.format(Locale.US, "%,d / %,d (%.1f%%)", progress.count(), progress.next(), progress.percentage()));
+        }
     }
 
     public record Layout(float x, float y, float scale, int playtimeY)

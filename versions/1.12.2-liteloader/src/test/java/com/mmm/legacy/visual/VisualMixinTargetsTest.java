@@ -75,6 +75,15 @@ class VisualMixinTargetsTest {
         assertTrue(count(render, n -> invoke(n, "net/minecraft/client/render/vertex/BufferBuilder", "color",
                 "(FFFF)Lnet/minecraft/client/render/vertex/BufferBuilder;")) >= 16);
     }
+    @Test void miningSwingObservesFirstAndHeldAttacksWithoutChangingVanillaInput() throws Exception {
+        String client = "net.minecraft.client.Minecraft";
+        for (var attack : List.of(method(client, "doAttack", "()V"), method(client, "handleMouseDown", "(Z)V"))) {
+            assertEquals(1, count(attack, n -> invoke(n, "net/minecraft/client/entity/living/player/LocalClientPlayerEntity",
+                    "swingArm", "(Lnet/minecraft/world/InteractionHand;)V")));
+        }
+        assertNotNull(method(client, "doUse", "()V"));
+        assertNotNull(method("net.minecraft.entity.living.LivingEntity", "getArmSwingDuration", "()I"));
+    }
     @Test void noSwingRedirectCoversBothHandsWithoutUnsupportedVariableArgumentCapture() throws Exception {
         var render = method("net.minecraft.client.render.ItemInHandRenderer", "renderInFirstPerson", "(F)V");
         String desc = "(Lnet/minecraft/client/entity/living/player/ClientPlayerEntity;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/item/ItemStack;F)V";

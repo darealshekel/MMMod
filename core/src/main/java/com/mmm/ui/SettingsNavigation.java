@@ -128,7 +128,7 @@ public final class SettingsNavigation
                 String subtopic;
                 switch (row.label()) {
                     case "MMM Header": subtopic = "HUD heading"; break;
-                    case "Mining Totals": subtopic = "Mining totals"; break;
+                    case "Global Total": subtopic = "Mining totals"; break;
                     case "Mining Speed": subtopic = "Speed & time"; break;
                     case "Goal ETA": subtopic = "Goal display"; break;
                     case "Main Background": subtopic = "HUD background"; break;

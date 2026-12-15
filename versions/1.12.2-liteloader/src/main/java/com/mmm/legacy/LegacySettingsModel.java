@@ -34,23 +34,20 @@ final class LegacySettingsModel {
             switch (feature) {
                 case MMM_FLAT_DIGGER, MMM_PERIMETER_WALL_DIG_HELPER -> { page = Page.GENERAL; section = "Mining helpers"; }
                 case MMM_TOGGLE_TAB -> { page = Page.GENERAL; section = "Mining helpers"; capability = "toggle-tab"; }
-                case MMM_DAILY_GOAL, MMM_NOTIFICATIONS, MMM_SOUND_ALERTS -> { page = Page.NOTIFICATIONS; section = "Goals & notifications"; }
+                case MMM_NOTIFICATIONS, MMM_SOUND_ALERTS -> { page = Page.NOTIFICATIONS; section = "Goals & notifications"; }
                 case MMM_BLOCK_ESP -> { page = Page.BLOCK_ESP; section = "Block ESP"; capability = "block-esp"; }
                 case MMM_HUD_GOAL_PROGRESS -> { section = "Goal XP bar"; capability = "goal-xp"; }
-                case MMM_MINING_TRACKER, MMM_SUMMARY_ON_EXIT, MMM_CARRY_GOAL_PROGRESS -> section = "Tracking & session";
-                case MMM_HUD_SPEED_GRAPH -> { continue; } // Disabled in modern 1.0.20 as well.
+                case MMM_SUMMARY_ON_EXIT -> section = "Tracking & session";
+                case MMM_HUD_SPEED_GRAPH -> section = "Speed graph";
                 default -> {}
             }
             String label = switch (feature) {
-                case MMM_MINING_TRACKER -> "Mining Tracker";
-                case MMM_DAILY_GOAL -> "Goal Tracking";
                 case MMM_NOTIFICATIONS -> "Milestone Messages";
                 case MMM_SOUND_ALERTS -> "Sound Alerts";
                 case MMM_SUMMARY_ON_EXIT -> "Summary on Exit";
-                case MMM_CARRY_GOAL_PROGRESS -> "Carry Goal Progress";
                 case MMM_HUD -> "Main HUD";
+                case MMM_HUD_SPEED_GRAPH -> "Speed Graph";
                 case MMM_HUD_PROJECT -> "Project";
-                case MMM_HUD_TOTAL_MINED -> "Mining Totals";
                 case MMM_HUD_GOAL_PROGRESS -> "Override XP Bar";
                 case MMM_HUD_BLOCKS_PER_HOUR -> "Mining Speed";
                 case MMM_HUD_ETA -> "Goal ETA";
@@ -71,6 +68,12 @@ final class LegacySettingsModel {
                     page = Page.HUD;
                     section = name.startsWith("BLOCK_STATS_") ? "Block stats" : name.startsWith("TIMER_NOTIFICATION_") ? "Notification position" : name.startsWith("TIMER_") ? "Block timer" : "Main HUD";
                     if (name.equals("TIMER_CREDITS")) capability = "timer-credits";
+                } else if (name.startsWith("GRAPH_")) {
+                    page = Page.HUD; section = "Speed graph";
+                } else if (name.equals("ACTIVE_DIGGERS_HUD") || name.equals("ACTIVE_DIGGERS_X") || name.equals("ACTIVE_DIGGERS_Y") || name.equals("ACTIVE_DIGGERS_SCALE")) {
+                    page = Page.HUD; section = "Active Diggers";
+                } else if (name.equals("WORLD_PLAYTIME_ABOVE_HOTBAR") || name.equals("PLAYTIME_FORMAT")) {
+                    page = Page.HUD; section = "Playtime";
                 } else if (name.equals("SHOW_UNEARTHED_BOSS_BAR")) {
                     page = Page.HUD; section = "Layout";
                 } else if (name.equals("MENU_HEX_COLOR") || name.equals("MENU_OPACITY")) {
@@ -81,7 +84,7 @@ final class LegacySettingsModel {
                     page = Page.BLOCK_ESP; section = "Block ESP"; capability = "block-esp";
                 } else if (name.equals("BPS_SMOOTHING")) {
                     page = Page.VISUALS; section = "Mining speed";
-                } else if (name.startsWith("SMALL_DIG_") || name.equals("NO_SWINGING_ANIMATION")) {
+                } else if (name.startsWith("SMALL_DIG_") || name.equals("NO_SWINGING_ANIMATION") || name.equals("MINING_SWING_SPEED")) {
                     page = Page.VISUALS; section = "Items & tools"; capability = "items";
                 } else if (name.startsWith("BREAKING_INDICATOR")) {
                     page = Page.VISUALS; section = "Breaking indicators"; capability = "breaking-indicators";
@@ -101,6 +104,7 @@ final class LegacySettingsModel {
                 if (page == Page.HUD && (name.endsWith("_X") || name.endsWith("_Y") || name.endsWith("_SCALE") || name.equals("HUD_ALIGNMENT")))
                     section += " position";
                 String label = switch (name) {
+                    case "ACTIVE_DIGGERS_HUD" -> "Active Diggers HUD";
                     case "SHOW_UNEARTHED_BOSS_BAR" -> "Unearthed Boss Bar";
                     case "HUD_TITLE_VISIBLE" -> "MMM Header";
                     case "HUD_GLOBAL_TOTAL_VISIBLE" -> "Global Total";
@@ -111,6 +115,7 @@ final class LegacySettingsModel {
                     case "HUD_RECORDS_VISIBLE" -> "Personal Records";
                     case "HUD_FASTEST_100K_VISIBLE" -> "Fastest 100k";
                     case "HUD_SESSION_TIME_VISIBLE" -> "Session Times";
+                    case "WORLD_PLAYTIME_ABOVE_HOTBAR" -> "World Playtime Above Hotbar";
                     case "HUD_DAILY_RESET_VISIBLE" -> "Daily Reset";
                     case "HUD_TIMER_STATUS_VISIBLE" -> "Timer Status";
                     case "HUD_DAILY_GOAL_BAR_VISIBLE" -> "Daily Goal Bar";
@@ -125,6 +130,7 @@ final class LegacySettingsModel {
                     case "TIMER_CREDITS" -> "Credits Screen";
                     case "BLOCK_STATS_ICONS" -> "Block Icons";
                     case "SMALL_DIG_ITEM_SCALE" -> "Item Size";
+                    case "MINING_SWING_SPEED" -> "Mining Swing Speed";
                     case "BPS_SMOOTHING" -> "Blocks/sec Smoothing";
                     case "BLOCK_ESP_COLOR_MODE" -> "Color Mode";
                     case "BLOCK_ESP_HEX_COLOR" -> "Custom Color";
@@ -138,7 +144,7 @@ final class LegacySettingsModel {
                     case "SHARE_GOAL_MILESTONES" -> "Share Milestones";
                     case "RECEIVE_GOAL_MILESTONES" -> "Receive Milestones";
                     case "SHARE_COLLECTION_MILESTONES" -> "Collection Milestones";
-                    case "SHOW_MMM_CHAT_MESSAGES" -> "MMM Chat Messages";
+                    case "SHOW_MMM_CHAT_MESSAGES" -> "MMM Chat";
                     default -> config.getPrettyName().replace("Hud ", "HUD ").replace(" Hex Color", "").replace(" Visible", "");
                 };
                 add(rows, page, section, label, config, capability);
@@ -148,11 +154,12 @@ final class LegacySettingsModel {
     }
     private static void add(List<Setting> rows, Page page, String section, String label, IConfigBase config, String capability) {
         String name = config.getName().toLowerCase(Locale.ROOT);
-        rows.add(new Setting(page, section, label, config, name.contains("opacity") || name.equals("goalpercentdecimalplaces") || name.equals("smalldigitemscale"), capability));
+        rows.add(new Setting(page, section, label, config, name.contains("opacity") || name.equals("goalpercentdecimalplaces")
+                || name.equals("smalldigitemscale") || name.equals("miningswingspeed"), capability));
     }
     static List<MmmHotkey> hotkeys() {
         List<MmmHotkey> keys = new ArrayList<>(List.of(Hotkeys.OPEN_CONFIG_GUI, Hotkeys.OPEN_SUMMARY, Hotkeys.OPEN_HISTORY,
-                Hotkeys.PAUSE_SESSION, Hotkeys.TOGGLE_SESSION, Hotkeys.EXPORT_HISTORY));
+                Hotkeys.PAUSE_SESSION, Hotkeys.TOGGLE_SESSION, Hotkeys.EXPORT_HISTORY, Hotkeys.TOGGLE_AUTO_FILL_ITEMS));
         for (Setting setting : settings()) if (setting.config instanceof FeatureToggle feature) keys.add(feature.getHotkey());
         for (MmmHotkey key : Hotkeys.HOTKEY_LIST) {
             boolean implemented = key == Hotkeys.TOGGLE_NO_SWINGING_ANIMATION

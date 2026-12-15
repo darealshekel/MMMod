@@ -48,9 +48,9 @@ public final class ScoreboardMoveScreen extends CompatScreen
 
         Minecraft client = Minecraft.getInstance();
         Optional<Objective> objective = ScoreboardService.getSidebarObjective(client);
-        if (objective.isPresent())
+        if (objective.isPresent() || com.mmm.leaderboard.WebsiteSidebar.replaces(client.level))
         {
-            ScoreboardHudRenderer.Bounds bounds = ScoreboardHudRenderer.render(context, client, objective.get());
+            ScoreboardHudRenderer.Bounds bounds = ScoreboardHudRenderer.render(context, client, com.mmm.leaderboard.WebsiteSidebar.replaces(client.level) ? null : objective.orElse(null));
             MmmUi.drawBorder(context, bounds.left() - 2, bounds.top() - 2,
                     bounds.width() + 4, bounds.height() + 4, MmmUi.accent());
         }
@@ -79,11 +79,11 @@ public final class ScoreboardMoveScreen extends CompatScreen
 
         Minecraft client = Minecraft.getInstance();
         Optional<Objective> objective = ScoreboardService.getSidebarObjective(client);
-        if (objective.isEmpty())
+        if (objective.isEmpty() && !com.mmm.leaderboard.WebsiteSidebar.replaces(client.level))
         {
             return false;
         }
-        ScoreboardHudRenderer.Bounds bounds = ScoreboardHudRenderer.getBounds(client, objective.get());
+        ScoreboardHudRenderer.Bounds bounds = ScoreboardHudRenderer.getBounds(client, com.mmm.leaderboard.WebsiteSidebar.replaces(client.level) ? null : objective.orElse(null));
         if (!bounds.contains(mouseX, mouseY))
         {
             return false;
@@ -100,7 +100,9 @@ public final class ScoreboardMoveScreen extends CompatScreen
         if (this.dragging)
         {
             Minecraft client = Minecraft.getInstance();
-            ScoreboardService.getSidebarObjective(client).ifPresent(objective -> ScoreboardHudRenderer.setPosition(
+            if (com.mmm.leaderboard.WebsiteSidebar.replaces(client.level))
+                ScoreboardHudRenderer.setPosition(client, null, (int) mouseX - this.dragOffsetX, (int) mouseY - this.dragOffsetY);
+            else ScoreboardService.getSidebarObjective(client).ifPresent(objective -> ScoreboardHudRenderer.setPosition(
                     client, objective, (int) mouseX - this.dragOffsetX, (int) mouseY - this.dragOffsetY));
             return true;
         }

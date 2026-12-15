@@ -12,6 +12,18 @@ import org.junit.jupiter.api.Test;
 class PlayerTagPayloadTest
 {
     @Test
+    void onlyPlainUsernamesAreSafeToReplaceInChat()
+    {
+        assertTrue(PlayerTagPayload.isMinecraftUsername("SheronMan"));
+        assertTrue(PlayerTagPayload.isMinecraftUsername("_123456789abcdef"));
+        assertFalse(PlayerTagPayload.isMinecraftUsername("<SheronMan> hola"));
+        assertFalse(PlayerTagPayload.isMinecraftUsername("[VIP] SheronMan"));
+        assertFalse(PlayerTagPayload.isMinecraftUsername("SheronMan "));
+        assertFalse(PlayerTagPayload.isMinecraftUsername("12345678901234567"));
+        assertFalse(PlayerTagPayload.isMinecraftUsername(null));
+    }
+
+    @Test
     void parsesCanonicalTagPayload()
     {
         Map<String, PlayerTagData> tags = PlayerTagPayload.parse("""

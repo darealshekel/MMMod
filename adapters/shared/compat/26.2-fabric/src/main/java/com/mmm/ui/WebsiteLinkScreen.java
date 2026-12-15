@@ -49,8 +49,8 @@ public final class WebsiteLinkScreen extends CompatScreen {
     }
 
     private Button addButton(String label, int x, int y, int w, Runnable action) {
-        return addRenderableWidget(new Button(x, y, w, 20, Component.literal(label), b -> action.run(), message -> message.get()) {
-            @Override protected void extractContents(GuiGraphicsExtractor c, int mx, int my, float delta) {
+        return addRenderableWidget(new GameUi.Action(x, y, w, 20, Component.literal(label), b -> action.run(), message -> message.get()) {
+            @Override protected void drawButton(GuiGraphicsExtractor c) {
                 boolean hot = active && (isHovered() || isFocused());
                 CollectionBoardArt.plate(c, getX(), getY(), getWidth(), getHeight(),
                         hot ? MmmUi.accent() : CollectionBoardArt.LINE,
@@ -66,7 +66,7 @@ public final class WebsiteLinkScreen extends CompatScreen {
         var state = WebsiteLinkManager.getState();
         link.active = code.getValue().length() >= 6 && state.status() != WebsiteLinkManager.Status.SUBMITTING
                 && !(state.status() == WebsiteLinkManager.Status.QUEUED && code.getValue().equals(state.code()));
-        clear.visible = WebsiteLinkManager.hasPersistedLink();
+        GameUi.show(clear, WebsiteLinkManager.hasPersistedLink());
     }
 
     private void claim() {

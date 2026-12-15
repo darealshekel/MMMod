@@ -6,15 +6,15 @@ MMMod is the official client mod for [Manual Mining Maniacs](https://www.mmmania
 
 ## Supported Versions
 
-Published release: **1.0.24** for Minecraft 1.21. Install `mmm-1.0.24+1.21.jar` from the [release page](https://github.com/darealshekel/MMMod/releases/tag/v1.0.24).
+Published release: **1.0.25** for Minecraft 1.21. Install `mmm-1.0.25+1.21.jar` from the [release page](https://github.com/darealshekel/MMMod/releases/tag/v1.0.25).
 
-Local build: `mmm-1.0.24+1.21.jar` in `build/libs/`.
+Local build: `mmm-1.0.25+1.21.jar` in `build/libs/`.
 
 ## Install
 
 ### Local Achievement and Settings Preview
 
-Build with `-PachievementPreview` to produce `mmm-1.0.24+1.21-achievement-test.jar`.
+Build with `-PachievementPreview` to produce `mmm-1.0.25+1.21-achievement-test.jar`.
 This local test build adds **Settings > Everyday settings > Test Achievement**.
 The button previews the top-center card and vanilla challenge-completion sound without granting an achievement or posting to MMM chat.
 It requires an open world. **Sound Alerts** controls achievement and goal sounds.

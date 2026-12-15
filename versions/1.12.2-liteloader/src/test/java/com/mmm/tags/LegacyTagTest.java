@@ -59,7 +59,11 @@ class LegacyTagTest {
     }
 
     @Test void copiesStylesAndDecoratesOnlyTheChatSender() {
-        var sender = new LiteralText("[VIP] OfflineMiner");
+        var custom = new TranslatableText("chat.type.text", new LiteralText("<OfflineMiner> hola"), "");
+        assertSame(custom, LegacySocialHooks.decorateChat(custom));
+        var ranked = new TranslatableText("chat.type.text", new LiteralText("[VIP] OfflineMiner"), "message");
+        assertSame(ranked, LegacySocialHooks.decorateChat(ranked));
+        var sender = new LiteralText("OfflineMiner");
         sender.getStyle().setColor(Formatting.BLUE).setItalic(true);
         var body = new LiteralText("OfflineMiner scored 19");
         var original = new TranslatableText("chat.type.text", sender, body);

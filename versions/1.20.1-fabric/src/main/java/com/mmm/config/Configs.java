@@ -53,6 +53,8 @@ public class Configs
             Reference.LEGACY_STORAGE_ID + ".json",
             "aetweaks.json");
     private static final String DEFAULT_CLOUD_SYNC_ENDPOINT = "https://sync.mmmaniacs.com/v1/sync";
+    public static boolean hasDailyGoal() { return Generic.DAILY_GOAL.getIntegerValue() > 0; }
+
     public static final int MIN_DAILY_GOAL = 35_000;
 
     public static boolean isDevToolsEnabled()
@@ -103,13 +105,18 @@ public class Configs
         public static final ConfigBoolean COLLECTION_GLOBAL = new ConfigBoolean("collectionGlobal", true, "Browse all worlds.");
         public static final ConfigInteger MAX_BLOCKS_PER_MINUTE = new ConfigInteger("maxBlocksPerMinute", 1200, 1, 1200, "Maximum accepted local valid block breaks per minute. Excess local counts are logged and ignored.");
         public static final ConfigBoolean ABBREVIATED_NUMBERS = new ConfigBoolean("abbreviatedNumbers", false, "Show shortened large numbers such as 10M instead of 10,000,000.");
-        public static final ConfigInteger DAILY_GOAL = new ConfigInteger("dailyGoal", MIN_DAILY_GOAL, MIN_DAILY_GOAL, 1_000_000, "Daily goal target.");
+        public static final ConfigInteger DAILY_GOAL = new ConfigInteger("dailyGoal", MIN_DAILY_GOAL, 0, 1_000_000, "Daily goal target; 0 for no goal.");
         public static final ConfigBoolean GOAL_PICKAXE_ANIMATION = new ConfigBoolean("goalPickaxeAnimation", true, "Show a pickaxe animation at each main daily-goal milestone.");
         public static final ConfigBoolean SHARE_GOAL_MILESTONES = new ConfigBoolean("shareGoalMilestones", true, "Share daily-goal milestones with linked MMM players.");
         public static final ConfigBoolean RECEIVE_GOAL_MILESTONES = new ConfigBoolean("receiveGoalMilestones", true, "Show daily-goal milestones from linked MMM players.");
+        public static final ConfigBoolean SHARE_COLLECTION_MILESTONES = new ConfigBoolean("shareCollectionMilestones", true, "Share newly completed collection tiers in MMM chat.");
         public static final ConfigBoolean SHOW_MMM_CHAT_MESSAGES = new ConfigBoolean("showMmmChatMessages", true, "Show messages from linked MMM players in Minecraft chat.");
         public static final ConfigBoolean CENSOR_MMM_CHAT = new ConfigBoolean("censorMmmChat", true, "Hide slurs in MMM chat messages.");
         public static final ConfigStringList MMM_CHAT_IGNORED_PLAYERS = new ConfigStringList("mmmChatIgnoredPlayers", ImmutableList.of(), "Minecraft players hidden from MMM chat and milestone messages.");
+        public static final ConfigBoolean ACTIVE_DIGGERS_HUD = new ConfigBoolean("activeDiggersHud", false, "Show active miners in a movable HUD panel.");
+        public static final ConfigInteger ACTIVE_DIGGERS_X = new ConfigInteger("activeDiggersX", 0, 0, 820, "Active Diggers HUD horizontal position.");
+        public static final ConfigInteger ACTIVE_DIGGERS_Y = new ConfigInteger("activeDiggersY", 230, 0, 460, "Active Diggers HUD vertical position.");
+        public static final ConfigDouble ACTIVE_DIGGERS_SCALE = new ConfigDouble("activeDiggersScale", 1.0D, 0.25D, 3.0D, "Active Diggers HUD scale.");
         public static final ConfigBoolean SHOW_ACTIVE_DIGGERS = new ConfigBoolean("showActiveDiggers", true, "Mark active MMM miners in the player list.");
         public static final ConfigBoolean ACTIVE_DIGGERS_FRIENDS_ONLY = new ConfigBoolean("activeDiggersFriendsOnly", false, "Only mark active miners from your MMM friends list.");
         public static final ConfigInteger HUD_X = new ConfigInteger("hudX", 4, 0, 820, "Mining HUD horizontal position.");
@@ -120,12 +127,15 @@ public class Configs
         public static final ConfigBoolean HUD_TEXT_SHADOW = new ConfigBoolean("hudTextShadow", true, "Add a dark pixel shadow behind HUD text.");
         public static final ConfigBoolean HUD_TITLE_VISIBLE = new ConfigBoolean("hudTitleVisible", true, "Show the MMM title and sync status.");
         public static final ConfigBoolean HUD_GLOBAL_TOTAL_VISIBLE = new ConfigBoolean("hudGlobalTotalVisible", true, "Show your combined website total.");
+        public static final ConfigBoolean HUD_RANK_OVERTAKE_VISIBLE = new ConfigBoolean("hudRankOvertakeVisible", false, "Estimate active mining time to the next manual rank using the HUD Blocks/hr rate and your projected total.");
         public static final ConfigBoolean HUD_WORLD_TOTAL_VISIBLE = new ConfigBoolean("hudWorldTotalVisible", true, "Show the current source total.");
         public static final ConfigBoolean HUD_SESSION_TOTAL_VISIBLE = new ConfigBoolean("hudSessionTotalVisible", true, "Show blocks mined in the current session.");
         public static final ConfigBoolean HUD_DAILY_WEEK_VISIBLE = new ConfigBoolean("hudDailyWeekVisible", true, "Show today's and this week's blocks.");
         public static final ConfigBoolean HUD_RECORDS_VISIBLE = new ConfigBoolean("hudRecordsVisible", true, "Show daily and weekly personal records.");
         public static final ConfigBoolean HUD_FASTEST_100K_VISIBLE = new ConfigBoolean("hudFastest100kVisible", true, "Show your fastest 100k time.");
         public static final ConfigBoolean HUD_SESSION_TIME_VISIBLE = new ConfigBoolean("hudSessionTimeVisible", true, "Show active and full session time.");
+        public static final ConfigBoolean WORLD_PLAYTIME_ABOVE_HOTBAR = new ConfigBoolean("worldPlaytimeAboveHotbar", false, "Show current world/server playtime centered above the hotbar.");
+        public static final ConfigOptionList PLAYTIME_FORMAT = new ConfigOptionList("playtimeFormat", PlaytimeFormat.HOURS_MINUTES, "Choose days hours, hours minutes, or hours minutes seconds.");
         public static final ConfigBoolean HUD_DAILY_RESET_VISIBLE = new ConfigBoolean("hudDailyResetVisible", true, "Show the countdown to the daily reset.");
         public static final ConfigBoolean HUD_TIMER_STATUS_VISIBLE = new ConfigBoolean("hudTimerStatusVisible", true, "Show timer status in the main HUD.");
         public static final ConfigBoolean SHOW_UNEARTHED_BOSS_BAR = new ConfigBoolean("showUnearthedBossBar", true, "Show community mining progress during the Unearthed event.");
@@ -141,6 +151,10 @@ public class Configs
         public static final ConfigBoolean BLOCK_STATS_BACKGROUND = new ConfigBoolean("blockStatsBackground", true, "Draw a background behind the block stats HUD module.");
         public static final ConfigBoolean BLOCK_STATS_STATIC = new ConfigBoolean("blockStatsStatic", false, "Keep block stats on one page instead of auto-paging.");
         public static final ConfigBoolean BLOCK_STATS_ICONS = new ConfigBoolean("blockStatsIcons", true, "Show block item icons in the block stats HUD module.");
+        public static final ConfigBoolean MINED_BLOCK_OVERLAY = new ConfigBoolean("minedBlockOverlay", true, "Show live collection progress and your synced rank when mining. Fades after 10 seconds without mining a block.");
+        public static final ConfigInteger MINED_BLOCK_OVERLAY_X = new ConfigInteger("minedBlockOverlayX", -1, -1, 820, "Collection overlay horizontal position. -1 uses automatic placement.");
+        public static final ConfigInteger MINED_BLOCK_OVERLAY_Y = new ConfigInteger("minedBlockOverlayY", -1, -1, 460, "Collection overlay vertical position. -1 uses automatic placement.");
+        public static final ConfigDouble MINED_BLOCK_OVERLAY_SCALE = new ConfigDouble("minedBlockOverlayScale", 1.0D, 0.25D, 3.0D, "Collection overlay scale.");
         public static final ConfigBoolean TIMER_NOTIFICATIONS = new ConfigBoolean("timerNotifications", true, "Show timer-hour notifications.");
         public static final ConfigBoolean TIMER_CREDITS = new ConfigBoolean("timerCredits", true, "Show the timer-complete credits screen.");
         public static final ConfigInteger TIMER_HUD_X = new ConfigInteger("timerHudX", 520, 0, 820, "Timer HUD horizontal position.");
@@ -166,11 +180,14 @@ public class Configs
         public static final ConfigBoolean SMALL_DIG_ITEMS = new ConfigBoolean("smallDigItems", false, "Render MMM breakdown block items smaller, like the Smoll Dig Items resource pack.");
         public static final ConfigDouble SMALL_DIG_ITEM_SCALE = new ConfigDouble("smallDigItemScale", 0.2D, 0.1D, 1.0D, "Size of tracked mining block items while Small Dig Items is enabled.");
         public static final ConfigBoolean NO_SWINGING_ANIMATION = new ConfigBoolean("noSwingingAnimation", false, "Disable the local first-person hand swing animation while mining.");
+        public static final ConfigInteger MINING_SWING_SPEED = new ConfigInteger("miningSwingSpeed", 0, -20, 20, "First-person mining animation speed offset in ticks per second.");
         public static final ConfigBoolean BREAKING_INDICATORS = new ConfigBoolean("breakingIndicators", false, "Show block-breaking progress as a growing box.");
         public static final ConfigColor BREAKING_INDICATOR_START_HEX_COLOR = new ConfigColor("breakingIndicatorStartHexColor", DEFAULT_BREAKING_INDICATOR_START_HEX_COLOR, "Breaking indicator color at the start of a break.");
         public static final ConfigColor BREAKING_INDICATOR_END_HEX_COLOR = new ConfigColor("breakingIndicatorEndHexColor", DEFAULT_BREAKING_INDICATOR_END_HEX_COLOR, "Breaking indicator color when a block is almost broken.");
         public static final ConfigBoolean TRANSLUCENT_LAVA = new ConfigBoolean("translucentLava", false, "Make lava transparent enough to see through.");
         public static final ConfigInteger LAVA_OPACITY = new ConfigInteger("lavaOpacity", 45, 10, 100, "How visible lava is while Translucent Lava is enabled.");
+        public static final ConfigBoolean MMM_LEADERBOARD_SIDEBAR = new ConfigBoolean("mmmLeaderboardSidebar", false, "Show website rankings when available.");
+        public static final ConfigOptionList SIDEBAR_RANKING = new ConfigOptionList("sidebarRanking", com.mmm.leaderboard.WebsiteSidebar.Ranking.PLAYERS, "Website ranking. Blocks uses the pinned collection, or stone.");
         public static final ConfigBoolean SCOREBOARD_VISIBLE = new ConfigBoolean("scoreboardVisible", true, "Show the sidebar scoreboard.");
         public static final ConfigBoolean SCOREBOARD_SCORES_VISIBLE = new ConfigBoolean("scoreboardScoresVisible", true, "Show score values beside player names.");
         public static final ConfigBoolean SCOREBOARD_SCORE_COMMAS = new ConfigBoolean("scoreboardScoreCommas", true, "Format scores with thousands separators.");
@@ -212,9 +229,11 @@ public class Configs
                 GOAL_PICKAXE_ANIMATION,
                 SHARE_GOAL_MILESTONES,
                 RECEIVE_GOAL_MILESTONES,
+                SHARE_COLLECTION_MILESTONES,
                 SHOW_MMM_CHAT_MESSAGES,
                 CENSOR_MMM_CHAT,
                 MMM_CHAT_IGNORED_PLAYERS,
+                ACTIVE_DIGGERS_HUD, ACTIVE_DIGGERS_X, ACTIVE_DIGGERS_Y, ACTIVE_DIGGERS_SCALE,
                 SHOW_ACTIVE_DIGGERS,
                 ACTIVE_DIGGERS_FRIENDS_ONLY,
                 HUD_X,
@@ -225,12 +244,15 @@ public class Configs
                 HUD_TEXT_SHADOW,
                 HUD_TITLE_VISIBLE,
                 HUD_GLOBAL_TOTAL_VISIBLE,
+                HUD_RANK_OVERTAKE_VISIBLE,
                 HUD_WORLD_TOTAL_VISIBLE,
                 HUD_SESSION_TOTAL_VISIBLE,
                 HUD_DAILY_WEEK_VISIBLE,
                 HUD_RECORDS_VISIBLE,
                 HUD_FASTEST_100K_VISIBLE,
                 HUD_SESSION_TIME_VISIBLE,
+                WORLD_PLAYTIME_ABOVE_HOTBAR,
+                PLAYTIME_FORMAT,
                 HUD_DAILY_RESET_VISIBLE,
                 HUD_TIMER_STATUS_VISIBLE,
                 SHOW_UNEARTHED_BOSS_BAR,
@@ -260,6 +282,7 @@ public class Configs
                 TIMER_NOTIFICATION_X,
                 TIMER_NOTIFICATION_Y,
                 TIMER_NOTIFICATION_SCALE,
+                MINED_BLOCK_OVERLAY, MINED_BLOCK_OVERLAY_X, MINED_BLOCK_OVERLAY_Y, MINED_BLOCK_OVERLAY_SCALE,
                 HUD_TITLE_HEX_COLOR,
                 HUD_TEXT_HEX_COLOR,
                 HUD_NUMBER_HEX_COLOR,
@@ -271,6 +294,7 @@ public class Configs
                 SMALL_DIG_ITEMS,
                 SMALL_DIG_ITEM_SCALE,
                 NO_SWINGING_ANIMATION,
+                MINING_SWING_SPEED,
                 BREAKING_INDICATORS,
                 BREAKING_INDICATOR_START_HEX_COLOR,
                 BREAKING_INDICATOR_END_HEX_COLOR,
@@ -291,6 +315,7 @@ public class Configs
         );
 
         public static final ImmutableList<IConfigBase> SCOREBOARD_OPTIONS = ImmutableList.of(
+                MMM_LEADERBOARD_SIDEBAR, SIDEBAR_RANKING,
                 SCOREBOARD_VISIBLE,
                 SCOREBOARD_SCORES_VISIBLE,
                 SCOREBOARD_SCORE_COMMAS,
@@ -322,9 +347,11 @@ public class Configs
                 GOAL_PICKAXE_ANIMATION,
                 SHARE_GOAL_MILESTONES,
                 RECEIVE_GOAL_MILESTONES,
+                SHARE_COLLECTION_MILESTONES,
                 SHOW_MMM_CHAT_MESSAGES,
                 CENSOR_MMM_CHAT,
                 MMM_CHAT_IGNORED_PLAYERS,
+                ACTIVE_DIGGERS_HUD, ACTIVE_DIGGERS_X, ACTIVE_DIGGERS_Y, ACTIVE_DIGGERS_SCALE,
                 SHOW_ACTIVE_DIGGERS,
                 ACTIVE_DIGGERS_FRIENDS_ONLY,
                 HUD_X,
@@ -335,12 +362,15 @@ public class Configs
                 HUD_TEXT_SHADOW,
                 HUD_TITLE_VISIBLE,
                 HUD_GLOBAL_TOTAL_VISIBLE,
+                HUD_RANK_OVERTAKE_VISIBLE,
                 HUD_WORLD_TOTAL_VISIBLE,
                 HUD_SESSION_TOTAL_VISIBLE,
                 HUD_DAILY_WEEK_VISIBLE,
                 HUD_RECORDS_VISIBLE,
                 HUD_FASTEST_100K_VISIBLE,
                 HUD_SESSION_TIME_VISIBLE,
+                WORLD_PLAYTIME_ABOVE_HOTBAR,
+                PLAYTIME_FORMAT,
                 HUD_DAILY_RESET_VISIBLE,
                 HUD_TIMER_STATUS_VISIBLE,
                 SHOW_UNEARTHED_BOSS_BAR,
@@ -370,6 +400,7 @@ public class Configs
                 TIMER_NOTIFICATION_X,
                 TIMER_NOTIFICATION_Y,
                 TIMER_NOTIFICATION_SCALE,
+                MINED_BLOCK_OVERLAY, MINED_BLOCK_OVERLAY_X, MINED_BLOCK_OVERLAY_Y, MINED_BLOCK_OVERLAY_SCALE,
                 HUD_TITLE_HEX_COLOR,
                 HUD_TEXT_HEX_COLOR,
                 HUD_NUMBER_HEX_COLOR,
@@ -381,11 +412,13 @@ public class Configs
                 SMALL_DIG_ITEMS,
                 SMALL_DIG_ITEM_SCALE,
                 NO_SWINGING_ANIMATION,
+                MINING_SWING_SPEED,
                 BREAKING_INDICATORS,
                 BREAKING_INDICATOR_START_HEX_COLOR,
                 BREAKING_INDICATOR_END_HEX_COLOR,
                 TRANSLUCENT_LAVA,
                 LAVA_OPACITY,
+                MMM_LEADERBOARD_SIDEBAR, SIDEBAR_RANKING,
                 SCOREBOARD_VISIBLE,
                 SCOREBOARD_SCORES_VISIBLE,
                 SCOREBOARD_SCORE_COMMAS,
@@ -564,7 +597,7 @@ public class Configs
             websiteLastSuccessfulSyncMs = now;
             syncTimestampRecovered = true;
         }
-        if (Generic.DAILY_GOAL.getIntegerValue() < MIN_DAILY_GOAL)
+        if (hasDailyGoal() && Generic.DAILY_GOAL.getIntegerValue() < MIN_DAILY_GOAL)
         {
             Generic.DAILY_GOAL.setIntegerValue(MIN_DAILY_GOAL);
             dailyGoalMigrated = true;
@@ -1303,7 +1336,7 @@ public class Configs
     }
     private static int clampDailyGoal(long value)
     {
-        return (int) Math.max(MIN_DAILY_GOAL, Math.min(1_000_000L, value));
+        return com.mmm.util.DailyProgressPolicy.clampTarget(value, MIN_DAILY_GOAL);
     }
 
     private static void writeCustomState(JsonObject root)

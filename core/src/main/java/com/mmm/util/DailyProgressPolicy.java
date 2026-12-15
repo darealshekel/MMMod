@@ -18,6 +18,12 @@ public final class DailyProgressPolicy
     {
     }
 
+    /** Zero selects no goal; it never disables the UTC daily block counter. */
+    public static int clampTarget(long value, int minimum)
+    {
+        return value == 0L ? 0 : (int) Math.max(minimum, Math.min(1_000_000L, value));
+    }
+
     public static Result evaluate(long blocks, long progress, String periodKey, long lastResetAtMs, long now)
     {
         long safeBlocks = Math.max(0L, blocks);

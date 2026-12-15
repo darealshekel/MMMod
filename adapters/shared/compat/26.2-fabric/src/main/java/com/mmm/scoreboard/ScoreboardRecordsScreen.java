@@ -95,9 +95,9 @@ public final class ScoreboardRecordsScreen extends CompatScreen
         this.exportButton.setRectangle(Math.min(100, width / 3), 18, x + Math.min(120, width / 3) + 6, y);
         this.closeButton.setRectangle(Math.min(70, width / 4), 18, x + width - Math.min(70, width / 4), y);
         boolean toolbarVisible = y + 18 >= viewportY && y <= viewportY + viewportHeight;
-        this.recordButton.visible = toolbarVisible;
-        this.exportButton.visible = toolbarVisible;
-        this.closeButton.visible = toolbarVisible;
+        com.mmm.ui.GameUi.show(this.recordButton, toolbarVisible);
+        com.mmm.ui.GameUi.show(this.exportButton, toolbarVisible);
+        com.mmm.ui.GameUi.show(this.closeButton, toolbarVisible);
         y += 30;
 
         List<ScoreboardState.Snapshot> snapshots = ScoreboardState.getSnapshots();
@@ -204,9 +204,9 @@ public final class ScoreboardRecordsScreen extends CompatScreen
     {
         private void setVisible(boolean visible)
         {
-            this.up.visible = visible;
-            this.down.visible = visible;
-            this.delete.visible = visible;
+            com.mmm.ui.GameUi.show(this.up, visible);
+            com.mmm.ui.GameUi.show(this.down, visible);
+            com.mmm.ui.GameUi.show(this.delete, visible);
         }
     }
 }

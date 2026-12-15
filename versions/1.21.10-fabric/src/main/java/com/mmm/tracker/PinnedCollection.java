@@ -62,7 +62,7 @@ public final class PinnedCollection
         long now = System.currentTimeMillis();
         if (now < nextSample) return;
         nextSample = now + 200;
-        String linked = WebsiteLinkManager.isCurrentPlayerLinked() ? client.player.getUuidAsString() : "";
+        String linked = WebsiteLinkManager.isCurrentPlayerLinked() ? WebsiteLinkManager.accountUuid(client) : "";
         if (!linked.equals(account)) {
             account = linked; website = null; loading = false; failed = false; nextRefresh = 0;
         }

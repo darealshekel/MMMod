@@ -17,6 +17,7 @@ import net.minecraft.resources.Identifier;
 
 /** Client-thread coordinator; rendering only reads the prepared counters. */
 public final class LiveCollections {
+    public static final com.mmm.hud.MinedBlockOverlayState.Display OVERLAY = new com.mmm.hud.MinedBlockOverlayState.Display();
     private static String account = "";
     private static JsonObject accounts = new JsonObject();
     private static CollectionLiveProgress progress = new CollectionLiveProgress();
@@ -56,11 +57,13 @@ public final class LiveCollections {
         return true;
     }
     public static void tick(Minecraft client) {
+        OVERLAY.session(client != null && client.player != null && Configs.Generic.MINED_BLOCK_OVERLAY.getBooleanValue() ? client.level : null);
         if (client == null || client.player == null || client.level == null) {
             if (!account.isEmpty() && dirty) persist();
             return;
         }
         if (!activate(client)) return;
+        OVERLAY.sample(System.nanoTime(), progress::counts, id -> CollectionRankClient.get(id, client.player.getGameProfile().name()));
         long now = System.currentTimeMillis();
         if (dirty && now >= saveAt) persist();
         if (!WebsiteLinkManager.isCurrentPlayerLinked()) return;
@@ -75,7 +78,7 @@ public final class LiveCollections {
                 if (failure == null) accept(result);
             }));
         }
-        if (!sending && !outbox.isEmpty() && now >= sendAt && CollectionMessages.enabled()) {
+        if (Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue() && !sending && !outbox.isEmpty() && now >= sendAt && CollectionMessages.enabled()) {
             sending = true;
             String message = outbox.peekFirst();
             CollectionMessages.send(message).whenComplete((ok, error) -> client.execute(() -> {
@@ -106,6 +109,7 @@ public final class LiveCollections {
             if (name == null) name = BuiltInRegistries.BLOCK.getValue(Identifier.parse(CollectionProgress.iconId(collection))).getName().getString();
             String amount = CollectionProgress.targetLabel(goal);
             String message = "completed the " + name + " Collection " + amount + " milestone!";
+            if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) continue;
             if (WebsiteLinkManager.isCurrentPlayerLinked() && CollectionMessages.enabled()) {
                 if (outbox.size() < 512) outbox.addLast(message);
             } else {

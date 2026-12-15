@@ -60,7 +60,7 @@ final class AchievementSettingsSmoke
                 }
                 if (ticks == 10)
                 {
-                    check(pageTitle().equals("Everyday settings") && labels((List<?>) get(screen, "visibleSections")).contains("Mining Tracker"),
+                    check(pageTitle().equals("Everyday settings") && labels((List<?>) get(screen, "visibleSections")).contains("Main HUD"),
                             "Settings did not open directly to Everyday controls");
                     shot(client, "settings-overview.png");
                     ((TextFieldWidget) get(screen, "searchField")).setText("rainbow");
@@ -276,7 +276,7 @@ final class AchievementSettingsSmoke
             if ("Mining totals".equals(invoke(group, "title")))
             {
                 var rows = labels(List.of(group));
-                check(rows.size() <= 8 && rows.containsAll(List.of("Mining Totals", "Global Total", "World Total", "Session Total")),
+                check(rows.size() <= 8 && rows.containsAll(List.of("Global Total", "World Total", "Session Total")),
                         "Wrong inline Mining totals group: " + rows);
                 return;
             }

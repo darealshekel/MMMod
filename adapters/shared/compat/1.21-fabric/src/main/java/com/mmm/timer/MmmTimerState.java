@@ -551,7 +551,7 @@ public final class MmmTimerState
 
     public static long getEstimatedBlocksPerHour()
     {
-        return Math.max(0L, (long) (getBlocksPerMinute() * 60D));
+        return MiningStats.getEstimatedBlocksPerHour();
     }
 
     public static long getNotificationBlocks()

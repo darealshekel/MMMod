@@ -1,0 +1,41 @@
+// Isolated offline check. Never builds or replaces a mod jar.
+allprojects { p ->
+    p.afterEvaluate {
+        def root = p.projectDir.toPath().resolve('../..').normalize().toFile()
+        def selected = new groovy.json.JsonSlurper().parse(new File(p.projectDir, 'source-set.json')).main
+        def legacy = p.projectDir.name.endsWith('-liteloader')
+        def names = ['hud/MinedBlockOverlayState', 'hud/HudModuleId', 'tracker/CollectionProgress',
+                     'tracker/LiveCollections', 'tracker/MiningStats', 'timer/TimerHudRenderer', 'config/Configs',
+                     'timer/MmmTimerState', 'social/PublicChatClient']
+        names += legacy ? ['liteloader/LiteModMMM', 'legacy/settings/HudModules'] : ['hud/HudMoveScreen', 'event/RenderHandler']
+        if (selected['com/mmm/hud/MinedBlockOverlayRenderer.java']) names += 'hud/MinedBlockOverlayRenderer'
+        def modelOnly = p.hasProperty('overlayFixtureOnly')
+        if (modelOnly) names.removeAll(['tracker/MiningStats', 'social/PublicChatClient', 'timer/MmmTimerState'])
+        def sources = names.collect { name ->
+            def logical = "com/mmm/${name}.java"
+            if (!selected[logical]) throw new GradleException("Unmapped overlay input: " + logical)
+            new File(root, selected[logical])
+        }
+        def fixture = new File(root, 'tools/tests/collection-overlay/CollectionOverlayDisplayTest.java')
+        def baseline = new File(p.buildDir, 'classes/java/main')
+        if (p.projectDir.name == '26.1.2-fabric' && !new File(baseline, 'com/mmm/Reference.class').isFile()) {
+            baseline = new File(p.buildDir, 'libs/mmm-1.0.24+26.1.2.jar')
+        }
+        def dest = new File(p.buildDir, modelOnly ? 'overlay-check/fixture-classes' : 'overlay-check/classes')
+        def compile = p.tasks.register('compileOverlayCheck', JavaCompile) {
+            source sources, fixture
+            classpath = p.files(baseline) + p.sourceSets.main.compileClasspath + p.configurations.testCompileClasspath
+            destinationDirectory.set(dest)
+            options.encoding = 'UTF-8'
+            options.compilerArgs.add('-proc:none')
+        }
+        p.tasks.register('overlayCheck', Test) {
+            dependsOn compile
+            testClassesDirs = p.files(dest)
+            classpath = p.files(dest, baseline) + p.sourceSets.main.compileClasspath + p.configurations.testRuntimeClasspath
+            useJUnitPlatform()
+            filter { includeTestsMatching('com.mmm.hud.CollectionOverlayDisplayTest') }
+            testLogging { events 'passed', 'failed' }
+        }
+    }
+}

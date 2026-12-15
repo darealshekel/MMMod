@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 
 /** Client-thread coordinator; rendering only reads the prepared counters. */
 public final class LiveCollections {
+    public static final com.mmm.hud.MinedBlockOverlayState.Display OVERLAY = new com.mmm.hud.MinedBlockOverlayState.Display();
     private static String account = "";
     private static JsonObject accounts = new JsonObject();
     private static CollectionLiveProgress progress = new CollectionLiveProgress();
@@ -53,11 +54,13 @@ public final class LiveCollections {
         return true;
     }
     public static void tick(Minecraft client) {
+        OVERLAY.session(client != null && client.player != null && Configs.Generic.MINED_BLOCK_OVERLAY.getBooleanValue() ? client.world : null);
         if (client == null || client.player == null || client.world == null) {
             if (!account.isEmpty() && dirty) persist();
             return;
         }
         if (!activate(client)) return;
+        OVERLAY.sample(System.nanoTime(), progress::counts, id -> CollectionRankClient.get(id, client.player.getGameProfile().getName()));
         long now = System.currentTimeMillis();
         if (dirty && now >= saveAt) persist();
         if (!WebsiteLinkManager.isCurrentPlayerLinked()) return;
@@ -72,7 +75,7 @@ public final class LiveCollections {
                 if (failure == null) accept(result);
             }));
         }
-        if (!sending && !outbox.isEmpty() && now >= sendAt && Configs.Generic.SHARE_COLLECTION_MILESTONES.getBooleanValue()) {
+        if (Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue() && !sending && !outbox.isEmpty() && now >= sendAt && Configs.Generic.SHARE_COLLECTION_MILESTONES.getBooleanValue()) {
             sending = true;
             String message = outbox.peekFirst();
             CollectionNotifications.send(message).whenComplete((ok, error) -> client.executeTask(() -> {
@@ -114,6 +117,7 @@ public final class LiveCollections {
             if (name == null) name = CollectionIcons.name(collection);
             String amount = CollectionProgress.targetLabel(goal);
             String message = "completed the " + name + " Collection " + amount + " milestone!";
+            if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) continue;
             if (WebsiteLinkManager.isCurrentPlayerLinked() && Configs.Generic.SHARE_COLLECTION_MILESTONES.getBooleanValue()) {
                 if (outbox.size() < 512) outbox.addLast(message);
             } else {

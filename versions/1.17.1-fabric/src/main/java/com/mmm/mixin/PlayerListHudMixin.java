@@ -3,7 +3,6 @@ package com.mmm.mixin;
 import java.util.Locale;
 
 import com.mmm.config.Configs;
-import com.mmm.config.FeatureToggle;
 import com.mmm.tracker.MiningStats;
 import com.mmm.tags.TierTagManager;
 import com.mmm.util.UiFormat;
@@ -41,6 +40,10 @@ public abstract class PlayerListHudMixin
     private void mmm$applyTierNameTag(PlayerListEntry entry, CallbackInfoReturnable<Text> cir)
     {
         MutableText decorated = TierTagManager.decorateName(entry.getProfile().getName(), cir.getReturnValue());
+        if (com.mmm.social.ActiveDiggerManager.markInTab(entry.getProfile().getName()))
+        {
+            decorated = new net.minecraft.text.LiteralText("\u26CF ").formatted(Formatting.RED).append(decorated != null ? decorated : cir.getReturnValue());
+        }
         if (decorated != null)
         {
             cir.setReturnValue(decorated);
@@ -62,8 +65,7 @@ public abstract class PlayerListHudMixin
     @Inject(method = "render", at = @At("HEAD"))
     private void mmm$addDailyGoalToPlayerList(MatrixStack matrices, int scaledWindowWidth, Scoreboard scoreboard, ScoreboardObjective objective, CallbackInfo ci)
     {
-        if (!FeatureToggle.MMM_MINING_TRACKER.getBooleanValue()
-                || !FeatureToggle.MMM_DAILY_GOAL.getBooleanValue())
+        if (!Configs.hasDailyGoal())
         {
             return;
         }

@@ -15,7 +15,6 @@ import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
 import com.mmm.config.Configs;
 import com.mmm.config.Configs.ProjectEntry;
-import com.mmm.config.FeatureToggle;
 import com.mmm.storage.SessionData;
 import com.mmm.storage.SessionHistory;
 import com.mmm.storage.ActiveSessionCheckpoint;
@@ -90,7 +89,6 @@ public final class MiningStats
     private static double rollingBlocksPerSecond;
     private static double rollingBlocksPerHour;
     private static double displayedBlocksPerSecond;
-    private static double displayedBlocksPerHour;
     private static Configs.BpsSmoothing lastBpsSmoothing = Configs.BpsSmoothing.FAST;
 
     private static long streakStartMs;
@@ -199,7 +197,6 @@ public final class MiningStats
             CloudSyncManager.recordExcludedBlock(BlockBreakdownCatalog.blockId(block));
             return;
         }
-        if (!FeatureToggle.MMM_MINING_TRACKER.getBooleanValue()) return;
 
         String dimensionId = getCurrentDimensionId();
         if (MiningSanityGuard.shouldAcceptBlock(pos, WorldSessionContext.getCurrentWorldId(), dimensionId, now) == false)
@@ -237,6 +234,8 @@ public final class MiningStats
             worldStats.pendingLocalBlocks++;
         }
         recordCurrentWorldBlockBreakdown(worldStats, block, now);
+        if (block != null && Configs.Generic.MINED_BLOCK_OVERLAY.getBooleanValue())
+            LiveCollections.OVERLAY.mined(MinecraftClient.getInstance().world, BlockBreakdownCatalog.blockId(block), System.nanoTime());
         MmmTimerState.onBlockMined(block);
 
         resetDailyProgressIfNeeded();
@@ -552,12 +551,7 @@ public final class MiningStats
 
     public static int getDisplayedBlocksPerHour()
     {
-        if (sessionActive == false)
-        {
-            return 0;
-        }
-
-        return SessionData.clampBlocksPerHour(Math.round(displayedBlocksPerHour));
+        return getEstimatedBlocksPerHour();
     }
 
     public static double getDisplayedBlocksPerSecond()
@@ -834,7 +828,7 @@ public final class MiningStats
         long now = System.currentTimeMillis();
         resetDailyProgressIfNeeded();
         resetPeriodStatsIfNeeded(now);
-        return new GoalProgress("Daily Goal", FeatureToggle.MMM_DAILY_GOAL.getBooleanValue(), Math.max(0L, Configs.dailyBlocksMined), Configs.Generic.DAILY_GOAL.getIntegerValue());
+        return new GoalProgress("Daily Goal", Configs.hasDailyGoal(), Math.max(0L, Configs.dailyBlocksMined), Configs.Generic.DAILY_GOAL.getIntegerValue());
     }
 
     public static long getDailyBlocksMined()
@@ -1333,14 +1327,12 @@ public final class MiningStats
         rollingBlocksPerSecond = 0D;
         rollingBlocksPerHour = 0D;
         displayedBlocksPerSecond = 0D;
-        displayedBlocksPerHour = 0D;
         lastBpsSmoothing = Configs.getBpsSmoothingMode();
     }
 
     private static void updateDisplayedRollingMetrics()
     {
         displayedBlocksPerSecond = Math.max(0D, Math.min(20D, rollingBlocksPerSecond));
-        displayedBlocksPerHour = Math.max(0D, Math.min(SessionData.MAX_BLOCKS_PER_HOUR, MmmTimerState.getEstimatedBlocksPerHour()));
     }
 
 
@@ -1356,7 +1348,6 @@ public final class MiningStats
         rollingBlocksPerSecond = 0D;
         rollingBlocksPerHour = 0D;
         displayedBlocksPerSecond = 0D;
-        displayedBlocksPerHour = 0D;
     }
 
     private static double calculateRollingBps(Configs.BpsSmoothing mode)

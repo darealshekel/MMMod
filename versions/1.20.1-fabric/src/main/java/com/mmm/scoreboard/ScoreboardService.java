@@ -136,11 +136,19 @@ public final class ScoreboardService
 
     public static boolean pageUp()
     {
+        if (com.mmm.leaderboard.WebsiteSidebar.replaces(MinecraftClient.getInstance().world)) {
+            ScoreboardHudRenderer.invalidateLayout();
+            return com.mmm.leaderboard.WebsiteSidebar.INSTANCE.move(false, Configs.Generic.SCOREBOARD_MAX_ENTRIES.getIntegerValue());
+        }
         return ScoreboardState.pageUp(Configs.Generic.SCOREBOARD_MAX_ENTRIES.getIntegerValue());
     }
 
     public static boolean pageDown()
     {
+        if (com.mmm.leaderboard.WebsiteSidebar.replaces(MinecraftClient.getInstance().world)) {
+            ScoreboardHudRenderer.invalidateLayout();
+            return com.mmm.leaderboard.WebsiteSidebar.INSTANCE.move(true, Configs.Generic.SCOREBOARD_MAX_ENTRIES.getIntegerValue());
+        }
         if (Configs.Generic.SCOREBOARD_MAX_ENTRIES.getIntegerValue() <= 0)
         {
             return false;

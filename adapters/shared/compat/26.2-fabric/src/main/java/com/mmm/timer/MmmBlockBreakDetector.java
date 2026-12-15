@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import com.mmm.config.FeatureToggle;
 import com.mmm.tracker.FastLeftClickHeldItem;
 import com.mmm.tracker.MiningStats;
 import com.mmm.util.BlockBreakdownCatalog;
@@ -44,12 +43,6 @@ public final class MmmBlockBreakDetector
         }
 
         boolean blockedAtHit = FastLeftClickHeldItem.blocksMining();
-        if (!blockedAtHit && !FeatureToggle.MMM_MINING_TRACKER.getBooleanValue())
-        {
-            // Do not let an earlier, abandoned FLC attempt claim this ordinary break.
-            trackedBlocks.remove(pos);
-            return;
-        }
 
         Block block = state.getBlock();
         if (BlockBreakdownCatalog.isValid(block) == false)
@@ -60,7 +53,7 @@ public final class MmmBlockBreakDetector
         float breakingDelta = state.getDestroyProgress(client.player, client.level, pos);
         boolean nonInstant = block == net.minecraft.world.level.block.Blocks.DEEPSLATE && breakingDelta > 0 && breakingDelta < 1;
         trackedBlocks.put(pos.immutable(), new TrackedBlock(block, state, System.currentTimeMillis(), nonInstant,
-                blockedAtHit));
+                blockedAtHit, MiningStats.isAttackKeyHeld()));
     }
 
     /** Local success is only a prediction. Never charge an offset until vanilla reconciles it. */
@@ -84,7 +77,7 @@ public final class MmmBlockBreakDetector
                 || serverState.is(net.minecraft.world.level.block.Blocks.LAVA);
         TrackedBlock tracked = pendingExclusions.confirm(world, pos, removed, System.currentTimeMillis());
         if (tracked != null)
-            MiningStats.recordBlockMined(tracked.block(), pos, tracked.state(), tracked.nonInstant(), tracked.blockedAtHit());
+            MiningStats.recordBlockMined(tracked.block(), pos, tracked.state(), tracked.nonInstant(), tracked.blockedAtHit(), tracked.attackAtHit());
     }
 
     public static boolean hasPendingExcludedBreak()
@@ -126,7 +119,7 @@ public final class MmmBlockBreakDetector
                     iterator.remove();
                     continue;
                 }
-                MiningStats.recordBlockMined(tracked.block(), pos, tracked.state(), tracked.nonInstant(), tracked.blockedAtHit());
+                MiningStats.recordBlockMined(tracked.block(), pos, tracked.state(), tracked.nonInstant(), tracked.blockedAtHit(), tracked.attackAtHit());
                 iterator.remove();
             }
         }
@@ -138,7 +131,7 @@ public final class MmmBlockBreakDetector
         pendingExclusions.clear();
     }
 
-    private static boolean isSurvivalMiningMode(Minecraft client)
+    public static boolean isSurvivalMiningMode(Minecraft client)
     {
         if (client == null || client.player == null || client.gameMode == null)
         {
@@ -149,5 +142,5 @@ public final class MmmBlockBreakDetector
         return gameMode == GameType.SURVIVAL && client.player.isCreative() == false && client.player.isSpectator() == false;
     }
 
-    private record TrackedBlock(Block block, BlockState state, long createdAtMs, boolean nonInstant, boolean blockedAtHit) {}
+    private record TrackedBlock(Block block, BlockState state, long createdAtMs, boolean nonInstant, boolean blockedAtHit, boolean attackAtHit) {}
 }

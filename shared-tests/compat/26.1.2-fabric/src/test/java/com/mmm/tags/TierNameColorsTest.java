@@ -9,7 +9,6 @@ import com.mmm.sync.SupporterRoles;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.Component;
@@ -139,14 +138,14 @@ class TierNameColorsTest
                 .append(Component.literal(SUFFIX).withStyle(s -> s.withColor(0xBDC040).withStrikethrough(true)));
     }
 
-    // A styled visit resolves parent styles. Component boundaries need not survive rendering.
+    // Compare the resolved style of each rendered character, including inherited styles.
     private static List<Style> styles(Component text)
     {
         List<Style> result = new ArrayList<>();
-        text.visit((style, run) -> {
-            for (int i = 0; i < run.length(); i++) result.add(style);
-            return Optional.empty();
-        }, Style.EMPTY);
+        text.getVisualOrderText().accept((index, style, codepoint) -> {
+            for (int i = 0; i < Character.charCount(codepoint); i++) result.add(style);
+            return true;
+        });
         return result;
     }
 

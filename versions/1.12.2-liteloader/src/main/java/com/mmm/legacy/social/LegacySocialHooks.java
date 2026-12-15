@@ -1,7 +1,6 @@
 package com.mmm.legacy.social;
 
 import com.mmm.config.Configs;
-import com.mmm.config.FeatureToggle;
 import com.mmm.social.ActiveDiggerManager;
 import com.mmm.social.PublicChatClient;
 import com.mmm.tags.TierTagManager;
@@ -46,7 +45,7 @@ public final class LegacySocialHooks {
             }
             hasExtra = true;
         }
-        if (FeatureToggle.MMM_MINING_TRACKER.getBooleanValue() && FeatureToggle.MMM_DAILY_GOAL.getBooleanValue()) {
+        if (Configs.hasDailyGoal()) {
             MiningStats.GoalProgress goal = MiningStats.getDailyGoalProgress();
             if (goal.enabled()) {
                 if (hasExtra) extra.append("\n");
@@ -69,6 +68,7 @@ public final class LegacySocialHooks {
         Object[] args = translated.getArgs().clone();
         if (args.length == 0) return message;
         Text sender = args[0] instanceof Text ? (Text) args[0] : new LiteralText(String.valueOf(args[0]));
+        if (args[0] == null || !com.mmm.tags.PlayerTagPayload.isMinecraftUsername(sender.getString())) return message;
         Text decorated = TierTagManager.decorateDisplayedName(sender);
         if (decorated == null) return message;
         args[0] = decorated;

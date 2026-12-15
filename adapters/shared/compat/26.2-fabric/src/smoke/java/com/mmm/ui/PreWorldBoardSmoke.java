@@ -122,7 +122,7 @@ public final class PreWorldBoardSmoke {
                 if (routeIndex == 0) shot.accept("title-tools.png");
                 if (routeIndex < MmmUi.availableTools().size()) {
                     var tile = Screens.getWidgets(current).stream()
-                            .filter(w -> w.visible && w.active && w.getY() > 34
+                            .filter(w -> GameUi.visible(w) && w.active && w.getY() > 34
                                     && w.getMessage().getString().equals(MmmUi.availableTools().get(routeIndex).label))
                             .map(AbstractButton.class::cast).findFirst().orElseThrow();
                     click(current, tile);
@@ -191,7 +191,7 @@ public final class PreWorldBoardSmoke {
     }
 
     private static AbstractButton widget(Screen screen, String name) {
-        return Screens.getWidgets(screen).stream().filter(w -> w.visible && w.active && w.getMessage().getString().equals(name))
+        return Screens.getWidgets(screen).stream().filter(w -> GameUi.visible(w) && w.active && w.getMessage().getString().equals(name))
                 .map(AbstractButton.class::cast).findFirst().orElseThrow(() -> new AssertionError("Missing button: " + name));
     }
 
@@ -207,6 +207,6 @@ public final class PreWorldBoardSmoke {
     }
 
     public static void press(Screen screen, String name) {
-        widget(screen, name).onPress(new KeyEvent(InputConstants.KEY_RETURN, 0, 0));
+        widget(screen, name).onPress(GameUi.key(InputConstants.KEY_RETURN, 0, 0));
     }
 }

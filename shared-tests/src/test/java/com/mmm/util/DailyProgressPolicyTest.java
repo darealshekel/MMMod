@@ -12,6 +12,20 @@ class DailyProgressPolicyTest
 {
     private static final long NOW = Instant.parse("2026-07-23T12:00:00Z").toEpochMilli();
 
+    @Test void noGoalIsAValidTargetAndDoesNotDiscardTodaysBlocks()
+    {
+        assertEquals(0, DailyProgressPolicy.clampTarget(0, 35_000));
+        assertEquals(35_000, DailyProgressPolicy.clampTarget(1, 35_000));
+        assertEquals(100_000, DailyProgressPolicy.clampTarget(100_000, 35_000));
+        assertEquals(1_000_000, DailyProgressPolicy.clampTarget(Long.MAX_VALUE, 35_000));
+        var previous = DailyProgressPolicy.evaluate(80_000, 80_000, "23-07-2026", NOW, NOW);
+        var sameDay = DailyProgressPolicy.evaluate(previous.blocks() + 20_000, previous.progress() + 20_000,
+                previous.periodKey(), previous.lastResetAtMs(), NOW + 3_600_000);
+        assertEquals(100_000, sameDay.blocks());
+        assertEquals(100_000, sameDay.progress());
+        assertFalse(sameDay.reset());
+    }
+
     @Test
     void currentPeriodPreservesProgress()
     {

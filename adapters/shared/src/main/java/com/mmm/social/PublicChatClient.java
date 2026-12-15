@@ -90,7 +90,7 @@ public final class PublicChatClient
             ActiveDiggerManager.clear();
             return;
         }
-        sendPendingAdvancement();
+        if (Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) sendPendingAdvancement();
         if (connected)
         {
             sendPresence(client);
@@ -105,6 +105,7 @@ public final class PublicChatClient
 
     public static void sendMessage(String rawMessage)
     {
+        if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return;
         MinecraftClient client = MinecraftClient.getInstance();
         String message = normalizeMessage(rawMessage);
         if (client == null
@@ -173,6 +174,7 @@ public final class PublicChatClient
 
     public static java.util.concurrent.CompletableFuture<Boolean> sendCollectionMessage(String message)
     {
+        if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return java.util.concurrent.CompletableFuture.completedFuture(false);
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.player == null || !WebsiteLinkManager.isCurrentPlayerLinked() || sending
                 || message.isBlank() || message.length() > MAX_MESSAGE_LENGTH)
@@ -199,6 +201,7 @@ public final class PublicChatClient
 
     public static void publishMilestone(int threshold, MiningStats.GoalProgress progress)
     {
+        if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return;
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null
                 || client.player == null
@@ -246,6 +249,7 @@ public final class PublicChatClient
 
     public static void publishAdvancement(String title, String description)
     {
+        if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return;
         String safeTitle = normalizeMessage(title);
         String safeDescription = normalizeMessage(description);
         String message = "earned the MMM advancement [" + safeTitle + "] - " + safeDescription;
@@ -521,6 +525,7 @@ public final class PublicChatClient
     {
         MinecraftClient client = MinecraftClient.getInstance();
         client.execute(() -> {
+            if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return;
             if (client.player == null
                     || Configs.Generic.RECEIVE_GOAL_MILESTONES.getBooleanValue() == false
                     || username.equalsIgnoreCase(client.player.getName().getString()))
@@ -557,6 +562,7 @@ public final class PublicChatClient
             return;
         }
         client.execute(() -> {
+            if (!Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue()) return;
             if (client.player != null)
             {
                 client.player.sendMessage(Text.literal("[MMM] ").formatted(Formatting.DARK_GRAY)

@@ -15,13 +15,15 @@ class MmmConfigMigrationTest
         JsonObject legacy = new JsonObject();
         legacy.addProperty("tweakMiningTracker", false);
         legacy.addProperty("tweakDailyGoal", true);
+        legacy.addProperty("tweakFlatDigger", true);
         root.add("TweakToggles", legacy);
 
         MmmConfigMigration.migrateLegacyFeatureToggleSections(root);
 
         JsonObject migrated = root.getAsJsonObject(MmmConfigMigration.TOGGLES_SECTION);
-        assertEquals(false, migrated.get("mmmMiningTracker").getAsBoolean());
-        assertEquals(true, migrated.get("mmmDailyGoal").getAsBoolean());
+        assertEquals(false, migrated.has("mmmMiningTracker"));
+        assertEquals(false, migrated.has("mmmDailyGoal"));
+        assertEquals(true, migrated.get("mmmFlatDigger").getAsBoolean());
     }
 
     @Test
@@ -29,16 +31,16 @@ class MmmConfigMigrationTest
     {
         JsonObject root = new JsonObject();
         JsonObject current = new JsonObject();
-        current.addProperty("mmmMiningTracker", true);
+        current.addProperty("mmmFlatDigger", true);
         root.add(MmmConfigMigration.TOGGLES_SECTION, current);
         JsonObject legacy = new JsonObject();
-        legacy.addProperty("tweakMiningTracker", false);
+        legacy.addProperty("tweakFlatDigger", false);
         root.add("TweakToggles", legacy);
 
         MmmConfigMigration.migrateLegacyFeatureToggleSections(root);
 
         assertEquals(true, root.getAsJsonObject(MmmConfigMigration.TOGGLES_SECTION)
-                .get("mmmMiningTracker").getAsBoolean());
+                .get("mmmFlatDigger").getAsBoolean());
     }
 
     @Test

@@ -6,10 +6,13 @@ import java.util.Map;
 
 public final class CollectionProgress
 {
-    public static final List<Long> MILESTONES = List.of(10_000L, 100_000L, 1_000_000L, 10_000_000L);
+    public static final List<Long> MILESTONES = List.of(1_000L, 2_500L, 5_000L, 10_000L, 25_000L,
+            50_000L, 100_000L, 250_000L, 500_000L, 1_000_000L, 2_500_000L, 5_000_000L,
+            10_000_000L, 15_000_000L, 20_000_000L, 25_000_000L);
     public static final List<Long> OVERVIEW_MILESTONES = List.of(100L, 250L, 500L, 750L, 1_000L, 1_250L,
             2_500L, 3_750L, 5_000L, 7_500L, 10_000L, 25_000L, 50_000L, 100_000L,
-            250_000L, 1_000_000L, 2_500_000L, 10_000_000L, 25_000_000L);
+            250_000L, 500_000L, 1_000_000L, 2_500_000L, 5_000_000L, 10_000_000L,
+            15_000_000L, 20_000_000L, 25_000_000L);
     private CollectionProgress() {}
 
     public static List<Long> milestones(String block) {
@@ -19,6 +22,25 @@ public final class CollectionProgress
         for (long tier : MILESTONES) if (tier < cap) tiers.add(tier);
         tiers.add(cap);
         return List.copyOf(tiers);
+    }
+    /** Used only to summarize tiers granted by the 1.0.21 spacing update. */
+    static List<Long> legacyMilestones(String block) {
+        long cap = cap(block);
+        if (cap <= 10_000) return milestones(block);
+        var tiers = new java.util.ArrayList<Long>();
+        for (long tier : List.of(10_000L, 100_000L, 1_000_000L, 10_000_000L))
+            if (tier < cap) tiers.add(tier);
+        tiers.add(cap);
+        return List.copyOf(tiers);
+    }
+    public static String tierLabel(int tier) {
+        if (tier <= 0) return "";
+        if (tier >= 10) return "X" + tierLabel(tier - 10);
+        return switch (tier) {
+            case 1 -> "I"; case 2 -> "II"; case 3 -> "III"; case 4 -> "IV";
+            case 5 -> "V"; case 6 -> "VI"; case 7 -> "VII"; case 8 -> "VIII";
+            case 9 -> "IX"; default -> "";
+        };
     }
     public static long cap(String block) {
         String id = block == null ? "" : block.replace("minecraft:", "");

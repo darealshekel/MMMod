@@ -27,6 +27,7 @@ public abstract class ScoreboardChatScreenMixin extends Screen
 {
     private static final int TAB_HEIGHT = 14;
     private static final String MINECRAFT_CHANNEL_LABEL = "MINECRAFT";
+    private static final String DISABLE_CHAT_LABEL = "Turn off MMM";
     private static final String MMM_CHANNEL_LABEL = "MMM";
     private static boolean mmm$publicChannelSelected;
 
@@ -71,6 +72,8 @@ public abstract class ScoreboardChatScreenMixin extends Screen
         mmm$drawTab(context, false, MINECRAFT_CHANNEL_LABEL, x, y, mouseX, mouseY);
         x += mmm$tabWidth(MINECRAFT_CHANNEL_LABEL);
         mmm$drawTab(context, true, MMM_CHANNEL_LABEL, x, y, mouseX, mouseY);
+        x += mmm$tabWidth(MMM_CHANNEL_LABEL) + 2;
+        mmm$drawTab(context, false, DISABLE_CHAT_LABEL, x, y, mouseX, mouseY);
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
@@ -99,6 +102,14 @@ public abstract class ScoreboardChatScreenMixin extends Screen
         if (mmm$isInside(mouseX, mouseY, x, y, mmm$tabWidth(MMM_CHANNEL_LABEL), TAB_HEIGHT))
         {
             mmm$switchChannel(true);
+            cir.setReturnValue(true);
+        }
+        else if (mmm$isInside(mouseX, mouseY, x + mmm$tabWidth(MMM_CHANNEL_LABEL) + 2, y, mmm$tabWidth(DISABLE_CHAT_LABEL), TAB_HEIGHT))
+        {
+            if (mmm$publicChannelSelected) this.chatField.setText("");
+            mmm$switchChannel(false);
+            Configs.Generic.SHOW_MMM_CHAT_MESSAGES.setBooleanValue(false);
+            Configs.saveToFile();
             cir.setReturnValue(true);
         }
     }
@@ -173,7 +184,7 @@ public abstract class ScoreboardChatScreenMixin extends Screen
                              int x, int y, int mouseX, int mouseY)
     {
         int width = mmm$tabWidth(label);
-        boolean selected = mmm$publicChannelSelected == publicChannel;
+        boolean selected = !DISABLE_CHAT_LABEL.equals(label) && mmm$publicChannelSelected == publicChannel;
         boolean hovered = mmm$isInside(mouseX, mouseY, x, y, width, TAB_HEIGHT);
         int background = selected ? 0xEE151515 : hovered ? 0xDD101010 : 0xCC070707;
         int border = selected ? MmmUi.accent() : hovered ? 0xFF5A5A5A : 0xFF292929;

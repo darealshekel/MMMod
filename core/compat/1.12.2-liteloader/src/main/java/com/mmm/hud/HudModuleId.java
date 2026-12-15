@@ -5,6 +5,8 @@ public enum HudModuleId
     MAIN("Main HUD"),
     TIMER("Timer"),
     BLOCK_STATS("Block Stats"),
+    ACTIVE_DIGGERS("Active Diggers"),
+    MINED_BLOCKS("Collection Overlay"),
     NOTIFICATION("Notification");
 
     private final String label;

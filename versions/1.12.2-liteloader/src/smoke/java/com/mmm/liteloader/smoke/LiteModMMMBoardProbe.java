@@ -55,6 +55,7 @@ public final class LiteModMMMBoardProbe implements Tickable {
         {"Ignored Players", "MmmChatIgnoreListScreen"}, {"Milestone Sounds", "GoalSoundSettingsScreen"},
         {"Leaderboards", "LeaderboardScreen"}, {"Leaderboards>Sidebar", "LeaderboardScreen"},
         {"Leaderboards>Profile", "LeaderboardProfileScreen"}, {"Move HUD", "HudEditorScreen"},
+        {"Auto Fill Items", "AutoFillItemsScreen"},
         {"@summary", "LegacySessionScreen"}, {"@history", "LegacyHistoryScreen"},
         {"@edit", "ScoreboardEditScreen"}, {"@records", "ScoreboardRecordsScreen"},
         {"Daily Goal", "ValueEditorScreen"}, {"@scoreboard", "ScoreboardScreen"},
@@ -205,6 +206,16 @@ public final class LiteModMMMBoardProbe implements Tickable {
                     String[] entry=ROUTES[route];
                     check(mc.screen!=null && entry[1].equals(mc.screen.getClass().getSimpleName()),"Wrong screen: "+entry[0]);
                     verifyChrome(mc,entry[1].equals("HudEditorScreen")); verifyBody(mc,entry[1]); shot(mc,"route-"+route);
+                    if(entry[1].equals("AutoFillItemsScreen")) {
+                        click(mc.screen,"Skip colors (0)");
+                        click(mc.screen,"Light blue: Fill");
+                        check(named(mc.screen,"Blue: Fill") != null,"Blue should not be skipped");
+                        click(mc.screen,"Back to items");
+                        click(mc.screen,"Skip colors (1)");
+                        click(mc.screen,"Light blue: Skip");
+                        click(mc.screen,"Back to items");
+                        check(named(mc.screen,"Skip colors (0)") != null,"Failed to restore colors");
+                    }
                     if(entry[1].equals("HotkeyEditorScreen")) { click(mc.screen,"Unassign"); click(mc.screen,"Default"); }
                     if(entry[1].equals("GoalSoundSettingsScreen")) click(mc.screen,"50%");
                     Screen parent=(Screen)get(mc.screen,"parent");
@@ -233,7 +244,10 @@ public final class LiteModMMMBoardProbe implements Tickable {
                 check(mc.screen == menu && (compact ? menu.width < 460 : menu.width > 680), "Wrong test viewport");
                 check((Integer)get(menu,"left") < (Integer)get(menu,"contentX"), "Category rail missing");
                 check("Everyday settings".equals(((Page<?,?>)get(menu,"page")).title()),"Did not land directly in Everyday");
-                check(((List<?>)get(menu,"rows")).size()==5,"Everyday controls not inline");
+                List<String> quick = new java.util.ArrayList<>();
+                for (Object row : (List<?>)get(menu,"rows")) quick.add((String)get(row,"label"));
+                check(quick.equals(List.of("Main HUD", "Move HUD", "Daily Goal", "MMM Chat")),
+                        "Unexpected Everyday controls: " + quick);
                 ButtonWidget home = named(menu, ToolDirectory.HOTKEYS.label);
                 TextFieldWidget search = (TextFieldWidget)get(menu,"search");
                 check(home != null && home.x >= 0 && home.x + home.getWidth() <= menu.width && home.y+20 <= search.y,
@@ -367,14 +381,14 @@ public final class LiteModMMMBoardProbe implements Tickable {
                 check(visibleRows.get(i)==expected.get(i) && control!=null && control.y+20<=menu.height-25,
                         "Missing visible inline control: "+category.title()+" #"+i);
                 if ("Everyday settings".equals(category.title()) && i==0) {
-                    check("Mining Tracker".equals(get(expected.get(i),"label")), "Wrong first Everyday control");
-                    var tracker=com.mmm.config.FeatureToggle.MMM_MINING_TRACKER;
+                    check("Main HUD".equals(get(expected.get(i),"label")), "Wrong first Everyday control");
+                    var tracker=com.mmm.config.FeatureToggle.MMM_HUD;
                     boolean original=tracker.getBooleanValue();
                     mouse(menu,control.x+control.getWidth()/2,control.y+9);
                     check(mc.screen==menu && tracker.getBooleanValue()!=original, "Everyday toggle did not change live config");
                     mouse(menu,control.x+control.getWidth()/2,control.y+9);
                     check(tracker.getBooleanValue()==original, "Everyday toggle failed to restore");
-                    System.out.println("MMM_BOARD_EVERYDAY_CLICK_OK "+size+" Mining Tracker");
+                    System.out.println("MMM_BOARD_EVERYDAY_CLICK_OK "+size+" Main HUD");
                 }
                 checked++;
             }
@@ -454,7 +468,8 @@ public final class LiteModMMMBoardProbe implements Tickable {
         java.awt.image.BufferedImage frame=Screenshot.take(mc.width,mc.height,mc.getRenderTarget());
         int scale=new Window(mc).getScale(), y=hud?mc.screen.height-43:BoardEditorStyle.HEADER_HEIGHT-1;
         try {
-            check((frame.getRGB(2*scale,y*scale+scale/2)&0xffffff)==(BoardEditorStyle.LINE&0xffffff),"Missing separator on "+mc.screen.getClass());
+            int expected = hud ? BoardEditorStyle.SURFACE : BoardEditorStyle.LINE;
+            check((frame.getRGB(2*scale,y*scale+scale/2)&0xffffff)==(expected&0xffffff),"Unexpected chrome on "+mc.screen.getClass());
         } finally {frame.flush();}
     }
     private static void verifyBody(Minecraft mc,String name) throws Exception {

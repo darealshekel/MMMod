@@ -87,7 +87,7 @@ def legacy_inline_evidence(run, receipt, log):
             and all(line in log.splitlines() for line in lines), "missing current per-context inline Settings markers")
     for size in ("wide", "compact"):
         require(any(re.search(rf"MMM_BOARD_INLINE_OK {size} categories=[1-9]\d* controls=[1-9]\d*$", line) for line in lines)
-                and any(line.endswith(f"MMM_BOARD_EVERYDAY_CLICK_OK {size} Mining Tracker") for line in lines),
+                and any(line.endswith(f"MMM_BOARD_EVERYDAY_CLICK_OK {size} Main HUD") for line in lines),
                 f"missing {size} rail or Everyday click")
         for category in ("Everyday settings", "HUD"):
             require(any(re.search(rf"MMM_BOARD_INLINE_PIXELS {size} {category} ink=[1-9]\d*$", line) for line in lines),

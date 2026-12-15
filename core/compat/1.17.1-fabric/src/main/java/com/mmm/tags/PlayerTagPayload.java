@@ -197,7 +197,7 @@ public final class PlayerTagPayload
         return value == '_' || Character.isLetterOrDigit(value);
     }
 
-    private static boolean isMinecraftUsername(String username)
+    public static boolean isMinecraftUsername(String username)
     {
         return username != null && username.matches("[A-Za-z0-9_]{1,16}");
     }

@@ -34,7 +34,8 @@ final class TierNameFormatter
         if (index < 0 || args.length <= index + 1) return null;
         Text sender = args[index] instanceof Text text ? text
                 : args[index] instanceof String s ? new LiteralText(s) : null;
-        MutableText decorated = sender == null ? null : decorate.apply(sender);
+        if (sender == null || !PlayerTagPayload.isMinecraftUsername(sender.getString())) return null;
+        MutableText decorated = decorate.apply(sender);
         if (decorated == null) return null;
         Object[] replacement = args.clone();
         replacement[index] = decorated;

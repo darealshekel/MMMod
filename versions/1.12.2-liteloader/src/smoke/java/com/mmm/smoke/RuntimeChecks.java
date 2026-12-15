@@ -89,7 +89,9 @@ final class RuntimeChecks
             name.set(null, client.getSession().getUsername());
             refresh.setLong(null, Long.MAX_VALUE);
             estimate.set(null, new com.mmm.sync.RankOvertakeEstimate.Player(name.get(null).toString(), 48, 100));
-            progress.set(null, new com.mmm.sync.RankLocalProgress(100, 0));
+            var ledger = new com.mmm.sync.RankProjectionLedger();
+            ledger.reconcile(100);
+            progress.set(null, ledger);
             @SuppressWarnings("unchecked")
             var targets = (java.util.Map<Integer, com.mmm.sync.RankOvertakeEstimate.Player>) rows.get(null);
             targets.put(47, new com.mmm.sync.RankOvertakeEstimate.Player("Target47", 47, 100));

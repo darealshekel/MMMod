@@ -45,22 +45,40 @@ class LegacyUiContractTest {
         assertFalse(Arrays.stream(keyMethod.instructions.toArray()).anyMatch(i -> i instanceof MethodInsnNode call
                 && call.name.equals("setStorageString")));
     }
-    @Test void pinnedCollectionIsDrawnInsideMainHudAndMeasured() throws Exception {
+    @Test void pinnedCollectionIsDrawnInsideItsHudGroupAndMeasured() throws Exception {
         var renderer = read("com/mmm/hud/MiningHudRenderer");
-        var draw = renderer.methods.stream().filter(m -> m.name.equals("draw")).findFirst().orElseThrow();
+        var draw = renderer.methods.stream().filter(m -> m.name.equals("drawFrame")).findFirst().orElseThrow();
         assertTrue(Arrays.stream(draw.instructions.toArray()).anyMatch(i -> i instanceof MethodInsnNode call
                 && call.owner.equals("com/mmm/legacy/collection/PinnedCollectionHud") && call.name.equals("render")));
-        var frame = renderer.methods.stream().filter(m -> m.name.equals("getHudFrame")).findFirst().orElseThrow();
+        var frame = renderer.methods.stream().filter(m -> m.name.startsWith("lambda$frames$")
+                && Arrays.stream(m.instructions.toArray()).anyMatch(i -> i instanceof FieldInsnNode field && field.name.equals("PIN")))
+                .findFirst().orElseThrow();
         assertTrue(Arrays.stream(frame.instructions.toArray()).anyMatch(i -> i instanceof IntInsnNode value && value.operand == 196));
         assertTrue(Arrays.stream(frame.instructions.toArray()).anyMatch(i -> i instanceof IincInsnNode value && value.incr == 59
                 || i instanceof IntInsnNode constant && constant.operand == 59));
     }
+    @Test void separateRowsCanSplitAndRejoinWithoutChangingOtherRows() {
+        var modules = HudModules.modules();
+        var igt = modules.stream().filter(m -> m.id().equals("mmm:row:IGT")).findFirst().orElseThrow();
+        var elapsed = modules.stream().filter(m -> m.id().equals("mmm:row:TIME")).findFirst().orElseThrow();
+        assertEquals("Split", igt.action());
+        try {
+            igt.toggle();
+            assertTrue(igt.placed());
+            assertFalse(elapsed.placed());
+            assertEquals("Join", igt.action());
+            igt.scale(0.25);
+            assertEquals("125%", igt.status());
+            igt.toggle();
+            assertFalse(igt.placed());
+        } finally { igt.reset(); }
+    }
     @Test void hourlyStatsAreNotAnEditorModule() {
-        assertEquals(List.of("MAIN", "TIMER", "BLOCK_STATS", "NOTIFICATION"),
+        assertEquals(List.of("MAIN", "TIMER", "BLOCK_STATS", "ACTIVE_DIGGERS", "MINED_BLOCKS", "NOTIFICATION"),
                 Arrays.stream(HudModuleId.values()).map(Enum::name).toList());
         var modules = HudModules.modules();
         assertTrue(modules.stream().map(HudModules.Module::id).toList().containsAll(
-                List.of("mmm:MAIN", "mmm:TIMER", "mmm:BLOCK_STATS", "mmm:NOTIFICATION")));
+                List.of("mmm:MAIN", "mmm:TIMER", "mmm:BLOCK_STATS", "mmm:ACTIVE_DIGGERS", "mmm:MINED_BLOCKS", "mmm:NOTIFICATION")));
         assertTrue(modules.stream().noneMatch(module -> module.id().equals("mmm:HOURLY")
                 || module.label().equals("Hourly Stats")));
     }

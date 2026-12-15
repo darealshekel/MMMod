@@ -67,8 +67,7 @@ public abstract class ExperienceBarMixin
     private static MiningStats.GoalProgress mmm$getVisibleGoalProgress()
     {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (!FeatureToggle.MMM_MINING_TRACKER.getBooleanValue()
-                || !FeatureToggle.MMM_DAILY_GOAL.getBooleanValue()
+        if (!Configs.hasDailyGoal()
                 || !FeatureToggle.MMM_HUD_GOAL_PROGRESS.getBooleanValue()
                 || client == null
                 || client.options == null

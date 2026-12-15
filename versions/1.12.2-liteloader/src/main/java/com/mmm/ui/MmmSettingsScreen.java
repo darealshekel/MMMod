@@ -1032,10 +1032,9 @@ public class MmmSettingsScreen extends Screen
                 new SettingRow("Abbreviated Numbers", "Show 12k instead of 12,000.", Configs.Generic.ABBREVIATED_NUMBERS, ControlKind.BOOLEAN)
         ));
         this.sections.add(SettingsSection.notifications(
-                new SettingRow("Daily Goal", "Blocks to mine today.", Configs.Generic.DAILY_GOAL, ControlKind.NUMBER),
+                new SettingRow("Daily Goal", "Blocks to mine today; 0 for no goal.", Configs.Generic.DAILY_GOAL, ControlKind.NUMBER),
                 new SettingRow("Decimal Percent", "Show decimals in goal progress.", Configs.Generic.GOAL_PERCENT_DECIMALS, ControlKind.BOOLEAN),
                 new SettingRow("Decimal Places", "Choose 1, 2, or 3 decimal places.", Configs.Generic.GOAL_PERCENT_DECIMAL_PLACES, ControlKind.SLIDER),
-                new SettingRow("Goal Tracking", "Track today's goal.", FeatureToggle.MMM_DAILY_GOAL, ControlKind.BOOLEAN),
                 new SettingRow("Milestone Messages", "Post progress alerts in chat.", FeatureToggle.MMM_NOTIFICATIONS, ControlKind.BOOLEAN),
                 new SettingRow("Sound Alerts", "Play milestone sounds.", FeatureToggle.MMM_SOUND_ALERTS, ControlKind.BOOLEAN),
                 new SettingRow("Custom Sounds", "Choose sounds for 25%, 50%, 75%, and 100%.", null, ControlKind.ACTION),
@@ -1046,7 +1045,7 @@ public class MmmSettingsScreen extends Screen
                 new SettingRow("Friends Only", "Only mark active miners from your MMM friends list.", Configs.Generic.ACTIVE_DIGGERS_FRIENDS_ONLY, ControlKind.BOOLEAN),
                 new SettingRow("Share Milestones", "Share your goal milestones with linked MMM players.", Configs.Generic.SHARE_GOAL_MILESTONES, ControlKind.BOOLEAN),
                 new SettingRow("Receive Milestones", "Show milestones from linked MMM players.", Configs.Generic.RECEIVE_GOAL_MILESTONES, ControlKind.BOOLEAN),
-                new SettingRow("MMM Chat Messages", "Show MMM chat in Minecraft chat.", Configs.Generic.SHOW_MMM_CHAT_MESSAGES, ControlKind.BOOLEAN),
+                new SettingRow("MMM Chat", "Enable MMM chat messages and the channel buttons above chat.", Configs.Generic.SHOW_MMM_CHAT_MESSAGES, ControlKind.BOOLEAN),
                 new SettingRow("Censor MMM Chat", "Hide slurs in MMM chat.", Configs.Generic.CENSOR_MMM_CHAT, ControlKind.BOOLEAN),
                 new SettingRow("Ignored Players", "Hide selected players' chat and milestones.", null, ControlKind.ACTION)
         ));
@@ -1068,14 +1067,11 @@ public class MmmSettingsScreen extends Screen
         ));
         this.sections.add(SettingsSection.hudContent(
                 SettingRow.heading("TRACKING & SESSION"),
-                new SettingRow("Mining Tracker", "Track mined blocks and sessions.", FeatureToggle.MMM_MINING_TRACKER, ControlKind.BOOLEAN),
                 new SettingRow("Summary on Exit", "Open the summary when leaving.", FeatureToggle.MMM_SUMMARY_ON_EXIT, ControlKind.BOOLEAN),
-                new SettingRow("Carry Goal Progress", "Keep today's progress between sessions.", FeatureToggle.MMM_CARRY_GOAL_PROGRESS, ControlKind.BOOLEAN),
                 SettingRow.heading("MAIN HUD"),
                 new SettingRow("Main HUD", "Show the stats HUD.", FeatureToggle.MMM_HUD, ControlKind.BOOLEAN),
                 new SettingRow("MMM Header", "Show MMM and sync status.", Configs.Generic.HUD_TITLE_VISIBLE, ControlKind.BOOLEAN),
                 new SettingRow("Project", "Show your active project.", FeatureToggle.MMM_HUD_PROJECT, ControlKind.BOOLEAN),
-                new SettingRow("Mining Totals", "Enable mining total rows.", FeatureToggle.MMM_HUD_TOTAL_MINED, ControlKind.BOOLEAN),
                 new SettingRow("Global Total", "Show your website total.", Configs.Generic.HUD_GLOBAL_TOTAL_VISIBLE, ControlKind.BOOLEAN),
                 new SettingRow("Rank Overtake Estimate", "Projects manual rank using website totals plus new local mining. ETA uses the HUD Blocks/hr pace and shows active mining time. Reconciles after sync; assumes the target stops mining.", Configs.Generic.HUD_RANK_OVERTAKE_VISIBLE, ControlKind.BOOLEAN),
                 new SettingRow("World Total", "Show this world's total.", Configs.Generic.HUD_WORLD_TOTAL_VISIBLE, ControlKind.BOOLEAN),

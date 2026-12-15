@@ -112,8 +112,18 @@ public final class SyncQueueManager
         }
 
         initialize();
-        queue.enqueue(SyncItemType.CLOUD_LIVE_STATE, "cloud-live-state", payload, true, triggerReason);
+        queue.enqueue(SyncItemType.CLOUD_LIVE_STATE, SyncSnapshotIdentity.key(payload), payload, true, triggerReason);
         requestFlush("enqueue cloud live state");
+    }
+
+    static boolean enqueueExplicitPush(JsonObject payload, String ticket)
+    {
+        if (!ExplicitCompetitionPush.isTicket(ticket) || !ExplicitCompetitionPush.sourceFor(payload, Configs.websiteLinkedMinecraftUuid)
+                || !SyncGameModePolicy.allowed(payload) || !isSyncEnabledFor(SyncItemType.CLOUD_LIVE_STATE)) return false;
+        initialize();
+        queue.enqueue(SyncItemType.CLOUD_LIVE_STATE, ticket, payload, false, "push token");
+        requestFlush("enqueue push token");
+        return true;
     }
 
     public static void enqueueCloudFinishedSession(String sessionKey, JsonObject payload)
@@ -262,7 +272,9 @@ public final class SyncQueueManager
                 headers.put("x-mmm-client-sync-token", Configs.websiteSyncToken);
             }
 
-            String requestBody = item.payload.toString();
+            JsonObject wirePayload = item.payload.deepCopy();
+            wirePayload.remove("_local_progress");
+            String requestBody = wirePayload.toString();
             long requestStartedAtMs = System.currentTimeMillis();
             notifyUploading(item);
             MmmDebugLogger.info(
@@ -280,7 +292,19 @@ public final class SyncQueueManager
             notifyWaitingForResponse(item);
             if (item.type != SyncItemType.WEBSITE_LINK_CLAIM && !miningSyncAllowed())
                 return SyncSendResult.retry(-1, "Mining sync waits for Survival or Adventure mode.", "");
+            if (ExplicitCompetitionPush.isTicket(item.dedupeKey)) {
+                if (item.type != SyncItemType.CLOUD_LIVE_STATE || !ExplicitCompetitionPush.INSTANCE.claim(
+                        item.dedupeKey, item.payload, Configs.websiteLinkedMinecraftUuid, System.currentTimeMillis()))
+                    return SyncSendResult.drop(409, "Push authorization is no longer active.", "");
+                endpoint = PushTokenState.withForce(endpoint);
+            }
+            String sentToken = headers.get("x-mmm-client-sync-token");
+            SyncSendResult mismatch = requestAccountError(item, sentToken);
+            if (mismatch != null) return mismatch;
             HttpResponse<String> response = ApiClient.postJsonBlocking(endpoint, secret, requestBody, headers);
+            // A delayed reply must not clear or replace a newer account's credentials.
+            if (requestAccountError(item, sentToken) != null)
+                return SyncSendResult.drop(409, "Account changed while the request was in flight.", "");
             long elapsedMs = Math.max(0L, System.currentTimeMillis() - requestStartedAtMs);
             int statusCode = response.statusCode();
             String body = response.body() == null ? "" : response.body();
@@ -323,10 +347,9 @@ public final class SyncQueueManager
                 return accessFailure;
             }
 
-            if (item.type == SyncItemType.WEBSITE_LINK_CLAIM
-                    && isPermanentLinkFailure(statusCode, body))
+            if (item.type == SyncItemType.WEBSITE_LINK_CLAIM)
             {
-                return SyncSendResult.drop(statusCode, extractError(body, "Could not claim link code."), body);
+                return SyncSendResult.linkFailure(statusCode, extractError(body, "Link request failed (HTTP " + statusCode + ")."), body);
             }
 
             String detail = extractError(body, "HTTP " + statusCode);
@@ -344,6 +367,17 @@ public final class SyncQueueManager
             MmmLog.LOGGER.warn("{} request-failed id={} type={} error={}", LOG_PREFIX, item.id, item.type, detail);
             return SyncSendResult.retry(-1, detail, "");
         }
+    }
+
+    private static SyncSendResult requestAccountError(QueuedSyncItem item, String sentToken)
+    {
+        boolean claim = item.type == SyncItemType.WEBSITE_LINK_CLAIM;
+        String current = WebsiteLinkManager.accountUuid(net.minecraft.client.Minecraft.getInstance());
+        SyncSendResult mismatch = WebsiteLinkManager.accountError(item.payload, claim, current, Configs.websiteLinkedMinecraftUuid);
+        if (mismatch != null) return mismatch;
+        if (!claim && (sentToken == null || sentToken.isBlank() || !sentToken.equals(Configs.websiteSyncToken)))
+            return SyncSendResult.retry(-1, "Website credential changed before sync.", "");
+        return null;
     }
 
     private static String resolveEndpoint(SyncItemType type)
@@ -476,18 +510,6 @@ public final class SyncQueueManager
                 || normalized.contains("sync token")
                 || normalized.contains("another installation")
                 || normalized.contains("unauthorized");
-    }
-
-    private static boolean isPermanentLinkFailure(int statusCode, String body)
-    {
-        if (statusCode != 400 && statusCode != 404 && statusCode != 410)
-        {
-            return false;
-        }
-
-        String error = extractError(body, "");
-        String normalized = error.toLowerCase(Locale.ROOT);
-        return normalized.contains("invalid") || normalized.contains("expired") || normalized.contains("already");
     }
 
     private static boolean isPermanentSyncFailure(int statusCode, String detail)
@@ -717,6 +739,7 @@ public final class SyncQueueManager
         @Override
         public void onItemSucceeded(QueuedSyncItem item, SyncSendResult result, PendingSyncQueue.Snapshot snapshot)
         {
+            ExplicitCompetitionPush.INSTANCE.finish(item.dedupeKey);
             MmmLog.LOGGER.info("{} item-removed-success id={} type={} trigger={} status={} queueSize={}",
                     LOG_PREFIX,
                     item.id,
@@ -746,6 +769,7 @@ public final class SyncQueueManager
         @Override
         public void onItemDropped(QueuedSyncItem item, SyncSendResult result, PendingSyncQueue.Snapshot snapshot)
         {
+            ExplicitCompetitionPush.INSTANCE.finish(item.dedupeKey);
             MmmLog.LOGGER.warn("{} item-dropped id={} type={} trigger={} status={} queueSize={} detail={}",
                     LOG_PREFIX,
                     item.id,

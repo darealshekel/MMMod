@@ -17,8 +17,7 @@ public final class LegacyGoalHud {
     public static boolean render(Window window, int x) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.options == null
-                || !FeatureToggle.MMM_MINING_TRACKER.getBooleanValue()
-                || !FeatureToggle.MMM_DAILY_GOAL.getBooleanValue()
+                || !Configs.hasDailyGoal()
                 || !FeatureToggle.MMM_HUD_GOAL_PROGRESS.getBooleanValue()
                 || (!Configs.Generic.ALWAYS_OVERRIDE_XP_BAR.getBooleanValue() && !client.options.playerListKey.isPressed()))
             return false;

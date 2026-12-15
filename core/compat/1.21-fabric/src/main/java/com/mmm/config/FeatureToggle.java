@@ -9,18 +9,14 @@ import java.util.function.Consumer;
 
 public enum FeatureToggle implements IConfigBoolean
 {
-    MMM_MINING_TRACKER("mmmMiningTracker", true, "", "Turns all MMM mining tracking on or off."),
-    MMM_DAILY_GOAL("mmmDailyGoal", true, "", "Tracks your daily mining goal."),
     MMM_BLOCK_ESP("mmmBlockEsp", false, "", "Highlights the block under your crosshair."),
     MMM_FLAT_DIGGER("mmmFlatDigger", false, "", "Stops you from digging below your feet."),
     MMM_PERIMETER_WALL_DIG_HELPER("mmmPerimeterWallDigHelper", false, "", "Protects the configured perimeter floor blocks."),
     MMM_NOTIFICATIONS("mmmGoalNotifications", true, "", "Shows a message when you reach a goal milestone."),
     MMM_SOUND_ALERTS("mmmGoalSoundAlerts", true, "", "Plays a sound at your chosen milestone."),
     MMM_SUMMARY_ON_EXIT("mmmSummaryOnExit", true, "", "Opens your session summary when you leave."),
-    MMM_CARRY_GOAL_PROGRESS("mmmCarryGoalProgress", true, "", "Keeps today's progress between sessions."),
     MMM_HUD("mmmMiningHud", true, "", "Shows the main mining HUD."),
     MMM_HUD_PROJECT("mmmMiningHudProject", false, "", "Shows your active project."),
-    MMM_HUD_TOTAL_MINED("mmmMiningHudTotalMined", true, "", "Enables the mining total lines."),
     MMM_HUD_GOAL_PROGRESS("mmmMiningHudGoalProgress", false, "", "Replaces the XP bar with daily-goal progress while Tab is held."),
     MMM_HUD_BLOCKS_PER_HOUR("mmmMiningHudBlocksPerHour", true, "", "Shows Blocks/hr and Blocks/sec."),
     MMM_HUD_ETA("mmmMiningHudEta", false, "", "Shows the estimated time to your goal."),

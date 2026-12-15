@@ -89,7 +89,6 @@ public final class LiteModMMMRuntimeProbe implements Tickable {
                 if (!reliability.tick(client)) return;
                 ready = true; ticks = 0;
                 client.openScreen(null);
-                FeatureToggle.MMM_MINING_TRACKER.setBooleanValue(true);
                 FeatureToggle.MMM_HUD.setBooleanValue(true);
                 Configs.Generic.BREAKING_INDICATORS.setBooleanValue(true);
                 FeatureToggle.MMM_BLOCK_ESP.setBooleanValue(true);

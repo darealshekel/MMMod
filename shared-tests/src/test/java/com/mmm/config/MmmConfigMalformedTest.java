@@ -24,7 +24,7 @@ class MmmConfigMalformedTest
                 {
                   "unknownFutureField": {"keep": true},
                   "Generic": {"dailyGoal": 35000},
-                  "TweakToggles": {"tweakDailyGoal": true}
+                  "TweakToggles": {"tweakFlatDigger": true, "tweakDailyGoal": false}
                 }
                 """);
 
@@ -32,6 +32,7 @@ class MmmConfigMalformedTest
 
         assertEquals(35_000, migrated.getAsJsonObject("Generic").get("dailyGoal").getAsInt());
         assertTrue(migrated.getAsJsonObject(MmmConfigMigration.TOGGLES_SECTION)
-                .get("mmmDailyGoal").getAsBoolean());
+                .get("mmmFlatDigger").getAsBoolean());
+        assertNull(migrated.getAsJsonObject(MmmConfigMigration.TOGGLES_SECTION).get("mmmDailyGoal"));
     }
 }

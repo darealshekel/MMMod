@@ -177,6 +177,9 @@ public final class PendingSyncQueue
         synchronized (this.lock)
         {
             long now = System.currentTimeMillis();
+            if (replaceExisting && type == SyncItemType.WEBSITE_LINK_CLAIM) {
+                this.items.removeIf(old -> type.supersedes(old, dedupeKey, payload));
+            }
             QueuedSyncItem existing = replaceExisting ? findByTypeAndKey(type, dedupeKey) : null;
             if (existing != null)
             {
@@ -358,31 +361,36 @@ public final class PendingSyncQueue
                 return;
             }
 
-            if (result.outcome() != SyncSendResult.Outcome.RETRY
-                    && !current.payload.equals(attemptedItem.payload))
+            if (result.outcome() == SyncSendResult.Outcome.SUCCESS || result.outcome() == SyncSendResult.Outcome.DROP)
             {
-                current.nextRetryAtMs = 0L;
-                current.retryCount = 0;
+                boolean replaced = !current.payload.equals(attemptedItem.payload);
+                if (replaced)
+                {
+                    current.nextRetryAtMs = 0L;
+                    current.retryCount = 0;
+                    MMM.LOGGER.info("{} item-retained-newer-payload id={} type={}", LOG_PREFIX, current.id, current.type);
+                }
+                else
+                {
+                    this.items.remove(current);
+                }
+
+                boolean succeeded = result.outcome() == SyncSendResult.Outcome.SUCCESS;
+                if (succeeded)
+                {
+                    this.lastSuccessfulSyncAtMs = now;
+                }
                 persistLocked();
-                if (result.outcome() == SyncSendResult.Outcome.SUCCESS)
+
+                // Success acknowledges the attempted payload; a drop only signals actual removal.
+                if (succeeded)
+                {
                     notifyListenerSafely("item-succeeded", () -> this.listener.onItemSucceeded(attemptedItem, result, snapshotLocked()));
-                return;
-            }
-
-            if (result.outcome() == SyncSendResult.Outcome.SUCCESS)
-            {
-                this.items.removeIf(item -> item.id.equals(attemptedItem.id));
-                this.lastSuccessfulSyncAtMs = now;
-                persistLocked();
-                notifyListenerSafely("item-succeeded", () -> this.listener.onItemSucceeded(attemptedItem, result, snapshotLocked()));
-                return;
-            }
-
-            if (result.outcome() == SyncSendResult.Outcome.DROP)
-            {
-                this.items.removeIf(item -> item.id.equals(attemptedItem.id));
-                persistLocked();
-                notifyListenerSafely("item-dropped", () -> this.listener.onItemDropped(attemptedItem, result, snapshotLocked()));
+                }
+                else if (!replaced)
+                {
+                    notifyListenerSafely("item-dropped", () -> this.listener.onItemDropped(attemptedItem, result, snapshotLocked()));
+                }
                 return;
             }
 

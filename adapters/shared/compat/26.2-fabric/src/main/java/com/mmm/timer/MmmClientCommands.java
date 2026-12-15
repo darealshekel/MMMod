@@ -35,6 +35,10 @@ public final class MmmClientCommands
                         client.schedule(() -> client.gui.setScreen(new com.mmm.ui.MmmSettingsScreen(null)));
                         return 1;
                     }))
+                    .then(ClientCommands.literal("push").executes(context -> {
+                        feedback(context, ChatFormatting.YELLOW, com.mmm.sync.CloudSyncManager.requestCompetitionPush());
+                        return 1;
+                    }))
                     .then(buildTimerCommand())
                     .then(ClientCommands.literal("collections").executes(context -> {
                         var client = net.minecraft.client.Minecraft.getInstance();

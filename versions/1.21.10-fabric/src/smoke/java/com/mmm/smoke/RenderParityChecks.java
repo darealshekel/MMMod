@@ -54,7 +54,6 @@ public final class RenderParityChecks
         int oldLevel = client.player.experienceLevel;
         boolean oldTab = client.options.playerListKey.isPressed();
         IConfigBoolean[] gates = {
-                FeatureToggle.MMM_MINING_TRACKER, FeatureToggle.MMM_DAILY_GOAL,
                 FeatureToggle.MMM_HUD_GOAL_PROGRESS, Configs.Generic.SHOW_GOAL_PERCENT,
                 Configs.Generic.ALWAYS_OVERRIDE_XP_BAR
         };

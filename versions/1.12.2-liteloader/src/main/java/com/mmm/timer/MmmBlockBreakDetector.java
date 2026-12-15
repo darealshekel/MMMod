@@ -1,6 +1,5 @@
 package com.mmm.timer;
 
-import com.mmm.config.FeatureToggle;
 import com.mmm.tracker.MiningStats;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -15,7 +14,7 @@ public final class MmmBlockBreakDetector {
 
     private MmmBlockBreakDetector() {}
 
-    public record BreakAttempt(ClientWorld world, BlockPos position, BlockState state, boolean excluded) {}
+    public record BreakAttempt(ClientWorld world, BlockPos position, BlockState state, boolean excluded, boolean attackAtHit) {}
 
     public static BreakAttempt beginBreak(BlockPos pos) {
         Minecraft client = Minecraft.getInstance();
@@ -23,13 +22,11 @@ public final class MmmBlockBreakDetector {
     }
 
     static BreakAttempt beginBreak(Minecraft client, BlockPos pos, boolean attackHeld) {
-        if (pos == null || !survival(client) || client.world == null) return null;
+        if (pos == null || !isSurvivalMiningMode(client) || client.world == null) return null;
         boolean excluded = MiningStats.blocksCurrentBreak(client, attackHeld);
-        // Absolute server stats can still be imported when the local tracker is off.
-        if (!excluded && !FeatureToggle.MMM_MINING_TRACKER.getBooleanValue()) return null;
         BlockState state = client.world.getBlockState(pos);
         if (state.getMaterial() == Material.AIR) return null;
-        return new BreakAttempt(client.world, pos.immutable(), state, excluded);
+        return new BreakAttempt(client.world, pos.immutable(), state, excluded, attackHeld);
     }
 
     public static void completeBreak(BreakAttempt attempt, boolean success) {
@@ -45,8 +42,8 @@ public final class MmmBlockBreakDetector {
         boolean removed = material == Material.AIR || material == Material.WATER || material == Material.LAVA;
         BreakAttempt attempt = PENDING.confirm(client.world, pos, removed, System.currentTimeMillis());
         if (PENDING.size() == 0) awaitingExcludedBreak = false;
-        if (attempt != null && survival(client) && (attempt.excluded() || FeatureToggle.MMM_MINING_TRACKER.getBooleanValue()))
-            MiningStats.recordBlockMined(attempt.state().getBlock(), pos, attempt.state(), attempt.excluded());
+        if (attempt != null && isSurvivalMiningMode(client))
+            MiningStats.recordBlockMined(attempt.state().getBlock(), pos, attempt.state(), attempt.excluded(), attempt.attackAtHit());
     }
 
     public static void onClientTick(Minecraft client) {
@@ -60,7 +57,7 @@ public final class MmmBlockBreakDetector {
 
     public static void clear() { PENDING.clear(); awaitingExcludedBreak = false; }
 
-    private static boolean survival(Minecraft client) {
+    public static boolean isSurvivalMiningMode(Minecraft client) {
         return client != null && client.player != null && client.interactionManager != null
                 && client.interactionManager.getGameMode() == GameMode.SURVIVAL;
     }

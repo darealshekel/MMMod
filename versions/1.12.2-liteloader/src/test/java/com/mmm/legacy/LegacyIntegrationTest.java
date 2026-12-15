@@ -133,6 +133,52 @@ class LegacyIntegrationTest {
         assertEquals(MmmTimerState.getBestHourBlocks(), MiningStats.getCurrentSession().getBestHourBlocks());
     }
 
+    @Test void hudTotalRowsCanBeChosenIndependently() throws Exception {
+        var global = Configs.Generic.HUD_GLOBAL_TOTAL_VISIBLE;
+        var world = Configs.Generic.HUD_WORLD_TOTAL_VISIBLE;
+        var session = Configs.Generic.HUD_SESSION_TOTAL_VISIBLE;
+        boolean g = global.getBooleanValue(), w = world.getBooleanValue(), s = session.getBooleanValue();
+        var build = com.mmm.hud.MiningHudRenderer.class.getDeclaredMethod("buildHudLines", boolean.class, boolean.class);
+        build.setAccessible(true);
+        try {
+            for (int mask = 0; mask < 8; mask++) {
+                global.setBooleanValue((mask & 1) != 0);
+                world.setBooleanValue((mask & 2) != 0);
+                session.setBooleanValue((mask & 4) != 0);
+                String lines = build.invoke(null, false, false).toString();
+                assertEquals(global.getBooleanValue(), lines.contains("Global Total:"));
+                assertEquals(world.getBooleanValue(), lines.contains("World Total:"));
+                assertEquals(session.getBooleanValue(), lines.contains("Session Total:"));
+            }
+        } finally {
+            global.setBooleanValue(g); world.setBooleanValue(w); session.setBooleanValue(s);
+        }
+    }
+
+    @Test void hiddenHudAndNoGoalOrSyncStillCountAcrossTwoSessions() {
+        int target = Configs.Generic.DAILY_GOAL.getIntegerValue();
+        boolean hud = FeatureToggle.MMM_HUD.getBooleanValue();
+        boolean sync = Configs.Generic.WEBSITE_SYNC_ENABLED.getBooleanValue();
+        try {
+            Configs.Generic.DAILY_GOAL.setIntegerValue(0);
+            Configs.Generic.WEBSITE_SYNC_ENABLED.setBooleanValue(false);
+            FeatureToggle.MMM_HUD.setBooleanValue(false);
+            long before = MiningStats.getDailyBlocksMined();
+            MiningStats.recordBlockMined(Blocks.STONE, null, Blocks.STONE.defaultState());
+            MiningStats.finaliseSession();
+            MiningStats.startNewSession();
+            MiningStats.recordBlockMined(Blocks.STONE, null, Blocks.STONE.defaultState());
+            assertEquals(1, MiningStats.getSessionTotal());
+            assertEquals(before + 2, MiningStats.getDailyBlocksMined());
+            assertFalse(MiningStats.getDailyGoalProgress().enabled());
+            assertFalse(Configs.Generic.WEBSITE_SYNC_ENABLED.getBooleanValue());
+        } finally {
+            Configs.Generic.DAILY_GOAL.setIntegerValue(target);
+            Configs.Generic.WEBSITE_SYNC_ENABLED.setBooleanValue(sync);
+            FeatureToggle.MMM_HUD.setBooleanValue(hud);
+        }
+    }
+
     @Test void excludedPredictionSurvivesToggleAndCannotBeRestoredByAbsoluteEvidence() throws Exception {
         var probe = com.mmm.tracker.TweakerooFastLeftClick.class;
         var bind = probe.getDeclaredMethod("bind", Class.class, Class.class);
@@ -142,9 +188,7 @@ class LegacyIntegrationTest {
         cached.setAccessible(true);
         clear.setAccessible(true);
         TestFlags.TWEAK_FAST_LEFT_CLICK.enabled = true;
-        boolean tracker = FeatureToggle.MMM_MINING_TRACKER.getBooleanValue();
         try {
-            FeatureToggle.MMM_MINING_TRACKER.setBooleanValue(true);
             cached.set(null, bind.invoke(null, TestFlags.class, ToolOption.class));
             client.world = (HeadlessWorld) allocator().allocateInstance(HeadlessWorld.class);
             client.interactionManager = new net.minecraft.client.ClientPlayerInteractionManager(client, null) {
@@ -163,8 +207,7 @@ class LegacyIntegrationTest {
             ((HeadlessPlayer) client.player).hand = net.minecraft.item.ItemStack.EMPTY;
             assertTrue(MiningStats.blocksCurrentBreak(client, true));
             ((HeadlessPlayer) client.player).hand = new net.minecraft.item.ItemStack(net.minecraft.item.Items.DIAMOND_PICKAXE);
-            FeatureToggle.MMM_MINING_TRACKER.setBooleanValue(false);
-            assertNull(capture.invoke(null, client, pos, false), "Ordinary mining stays disabled");
+            assertNotNull(capture.invoke(null, client, pos, false), "Ordinary mining is always tracked locally");
             cached.set(null, bind.invoke(null, TestFlags.class, TestFlags.class));
             client.screen = new net.minecraft.client.gui.screen.menu.GameMenuScreen();
             var attempt = (MmmBlockBreakDetector.BreakAttempt) capture.invoke(null, client, pos, false);
@@ -209,7 +252,6 @@ class LegacyIntegrationTest {
             assertEquals(0L, MmmTimerState.getBestHourBlocks());
             assertEquals(daily, MiningStats.getDailyBlocksMined());
 
-            FeatureToggle.MMM_MINING_TRACKER.setBooleanValue(true);
             MiningStats.recordBlockMined(Blocks.OBSIDIAN);
             for (int i = 0; i < 2; i++) {
                 MiningStats.applyScoreboardTotalMined(2, "Digs", true, now + i + 1);
@@ -246,7 +288,6 @@ class LegacyIntegrationTest {
             assertEquals(0L, MiningStats.adjustRawBlock("vanilla", "minecraft:obsidian", 1));
         } finally {
             clear.invoke(null);
-            FeatureToggle.MMM_MINING_TRACKER.setBooleanValue(tracker);
             MmmBlockBreakDetector.clear();
             client.world = null;
         }

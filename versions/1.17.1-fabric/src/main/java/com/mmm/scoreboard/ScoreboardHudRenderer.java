@@ -3,6 +3,7 @@ package com.mmm.scoreboard;
 import java.util.List;
 
 import com.mmm.config.Configs;
+import com.mmm.leaderboard.WebsiteSidebar;
 import com.mmm.config.Configs.ScoreboardPosition;
 
 import net.minecraft.client.MinecraftClient;
@@ -26,6 +27,13 @@ public final class ScoreboardHudRenderer
 
     private ScoreboardHudRenderer()
     {
+    }
+
+    public static void renderWebsite(DrawContext context)
+    {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player != null && !client.options.hudHidden && !(client.currentScreen instanceof ScoreboardMoveScreen)
+                && WebsiteSidebar.replaces(client.world)) render(context, client, null);
     }
 
     public static Bounds render(DrawContext context, MinecraftClient client, ScoreboardObjective objective)
@@ -101,16 +109,23 @@ public final class ScoreboardHudRenderer
             return cachedLayout;
         }
 
-        List<Entry> sortedEntries = ScoreboardService.getSortedEntries(objective);
-        int pageSize = Configs.Generic.SCOREBOARD_MAX_ENTRIES.getIntegerValue();
-        ScoreboardState.clampPage(sortedEntries.size(), Math.max(1, pageSize));
-        int from = pageSize <= 0 ? 0 : Math.min(ScoreboardState.getPageOffset(), sortedEntries.size());
-        int to = pageSize <= 0 ? 0 : Math.min(sortedEntries.size(), from + pageSize);
-        List<ScoreboardService.RenderEntry> entries = ScoreboardService.getRenderEntries(
-                objective, sortedEntries, from, to);
+        List<ScoreboardService.RenderEntry> entries;
+        if (objective == null) {
+            entries = WebsiteSidebar.INSTANCE.rows(Configs.Generic.SCOREBOARD_MAX_ENTRIES.getIntegerValue()).stream()
+                    .map(row -> new ScoreboardService.RenderEntry(row.name(), new net.minecraft.text.LiteralText("#" + row.rank() + " " + row.name()),
+                            new net.minecraft.text.LiteralText(WebsiteSidebar.score(row.blocks())), 0)).toList();
+        } else {
+            List<Entry> sortedEntries = ScoreboardService.getSortedEntries(objective);
+            int pageSize = Configs.Generic.SCOREBOARD_MAX_ENTRIES.getIntegerValue();
+            ScoreboardState.clampPage(sortedEntries.size(), Math.max(1, pageSize));
+            int from = pageSize <= 0 ? 0 : Math.min(ScoreboardState.getPageOffset(), sortedEntries.size());
+            int to = pageSize <= 0 ? 0 : Math.min(sortedEntries.size(), from + pageSize);
+            entries = ScoreboardService.getRenderEntries(
+                    objective, sortedEntries, from, to);
+        }
 
         TextRenderer renderer = client.textRenderer;
-        Text title = objective.getDisplayName();
+        Text title = objective == null ? new net.minecraft.text.LiteralText(WebsiteSidebar.INSTANCE.title()) : objective.getDisplayName();
         int separatorWidth = renderer.getWidth(": ");
         int contentWidth = renderer.getWidth(title);
         for (ScoreboardService.RenderEntry entry : entries)

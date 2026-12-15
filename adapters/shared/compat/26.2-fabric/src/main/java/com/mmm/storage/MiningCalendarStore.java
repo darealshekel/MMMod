@@ -167,14 +167,8 @@ public final class MiningCalendarStore
             return;
         }
         String payloadPlayerKey = stringValue(payload, "minecraft_uuid");
-        if (payloadPlayerKey.isBlank())
-        {
-            activateCurrentPlayer();
-        }
-        else
-        {
-            activatePlayer(payloadPlayerKey);
-        }
+        if (payloadPlayerKey.isBlank()) return;
+        activatePlayer(payloadPlayerKey);
 
         for (JsonElement element : payload.getAsJsonArray("daily_mining"))
         {
@@ -217,10 +211,7 @@ public final class MiningCalendarStore
     private static void activateCurrentPlayer()
     {
         Minecraft client = Minecraft.getInstance();
-        String playerKey = client != null && client.player != null
-                ? client.player.getStringUUID()
-                : activePlayerKey;
-        activatePlayer(playerKey);
+        activatePlayer(com.mmm.sync.WebsiteLinkManager.accountUuid(client));
     }
 
     private static void activatePlayer(String playerKey)

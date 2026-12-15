@@ -20,7 +20,7 @@ public final class HudPresets
                 Configs.Generic.BLOCKS_PER_MINUTE_VISIBLE, Configs.Generic.BLOCK_STATS_VISIBLE,
                 Configs.Generic.HUD_DAILY_GOAL_BAR_VISIBLE))
             option.setBooleanValue(false);
-        for (var option : List.of(FeatureToggle.MMM_HUD, FeatureToggle.MMM_HUD_TOTAL_MINED,
+        for (var option : List.of(FeatureToggle.MMM_HUD,
                 FeatureToggle.MMM_HUD_BLOCKS_PER_HOUR)) option.setBooleanValue(true);
         for (var option : List.of(FeatureToggle.MMM_HUD_PROJECT, FeatureToggle.MMM_HUD_GOAL_PROGRESS,
                 FeatureToggle.MMM_HUD_ETA, FeatureToggle.MMM_HUD_SPEED_GRAPH)) option.setBooleanValue(false);

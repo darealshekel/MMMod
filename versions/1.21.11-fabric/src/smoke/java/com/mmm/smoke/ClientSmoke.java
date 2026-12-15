@@ -56,6 +56,11 @@ public final class ClientSmoke implements ClientModInitializer
                 else if (phase == 2 && client.player != null && client.world != null && client.currentScreen == null)
                 {
                     client.options.pauseOnLostFocus = false;
+                    if (Boolean.getBoolean("mmm.hudLayoutSmoke")) {
+                        phase = 4;
+                        new com.mmm.hud.HudLayoutSmoke().install();
+                        return;
+                    }
                     if (Boolean.getBoolean("mmm.reliabilitySmoke")) {
                         phase = 4;
                         new ReliabilitySmoke().install();

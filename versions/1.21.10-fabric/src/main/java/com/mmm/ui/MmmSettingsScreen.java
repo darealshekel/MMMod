@@ -57,7 +57,6 @@ public class MmmSettingsScreen extends CompatScreen
     private static final int CONTROL_WIDTH = 112;
     private static final int RESET_WIDTH = 18;
     private static final int CONTENT_HEADER_HEIGHT = 44;
-    private static final boolean SPEED_GRAPH_AVAILABLE = false;
     private static final long OPENING_HOTKEY_SUPPRESSION_TIMEOUT_MS = 750L;
 
     private final Screen parent;
@@ -612,6 +611,10 @@ public class MmmSettingsScreen extends CompatScreen
                 {
                     MinecraftClient.getInstance().setScreen(new GoalSoundSettingsScreen(this));
                 }
+                else if ("Auto Fill Items".equals(row.label()))
+                {
+                    MinecraftClient.getInstance().setScreen(new AutoFillItemsScreen(this));
+                }
                 else if ("Perimeter Block List".equals(row.label()))
                 {
                     MinecraftClient.getInstance().setScreen(new PerimeterBlockListScreen(this));
@@ -768,6 +771,8 @@ public class MmmSettingsScreen extends CompatScreen
             value = config == Configs.Generic.MENU_OPACITY
                     ? integerConfig.getIntegerValue() + "%"
                     : Integer.toString(integerConfig.getIntegerValue());
+            if (config == Configs.Generic.MINING_SWING_SPEED)
+                value = (current > 0 ? "+" : "") + value + " ticks/s";
         }
         else
         {
@@ -990,7 +995,7 @@ public class MmmSettingsScreen extends CompatScreen
     private static void organizeSections(List<SettingsSection> sections)
     {
         List<SettingRow> everyday = new ArrayList<>();
-        java.util.Set<String> quickLabels = java.util.Set.of("Mining Tracker", "Main HUD", "Move HUD", "Daily Goal", "MMM Chat Messages");
+        java.util.Set<String> quickLabels = java.util.Set.of("Main HUD", "Move HUD", "Daily Goal", "MMM Chat");
         List<SettingsSection> grouped = new ArrayList<>();
         for (SettingsSection section : sections)
         {
@@ -1010,7 +1015,7 @@ public class MmmSettingsScreen extends CompatScreen
             };
             grouped.add(new SettingsSection(section.sidebarItem(), title, section.description(), List.copyOf(remaining)));
         }
-        List<String> order = List.of("Mining Tracker", "Main HUD", "Move HUD", "Daily Goal", "MMM Chat Messages");
+        List<String> order = List.of("Main HUD", "Move HUD", "Daily Goal", "MMM Chat");
         everyday.sort(java.util.Comparator.comparingInt(row -> order.indexOf(row.label())));
         if (com.mmm.advancement.AchievementBuildFlags.PREVIEW)
         {
@@ -1297,6 +1302,7 @@ public class MmmSettingsScreen extends CompatScreen
                 new SettingRow("Flat Digger", "Stop digging below your feet.", FeatureToggle.MMM_FLAT_DIGGER, ControlKind.BOOLEAN),
                 new SettingRow("Perimeter Wall Helper", "Protect the configured floor; sneak to bypass it.", FeatureToggle.MMM_PERIMETER_WALL_DIG_HELPER, ControlKind.BOOLEAN),
                 new SettingRow("Perimeter Block List", "Choose which floor blocks are protected.", null, ControlKind.ACTION),
+                new SettingRow("Auto Fill Items", "Toggle shulker filling and edit allowed item or block IDs.", null, ControlKind.ACTION),
                 new SettingRow("Toggle Tab", "Keep the player list open.", FeatureToggle.MMM_TOGGLE_TAB, ControlKind.BOOLEAN)
         ));
         sections.add(SettingsSection.sync(
@@ -1311,10 +1317,9 @@ public class MmmSettingsScreen extends CompatScreen
                 MmmUi.availableTools().stream().map(tool -> new SettingRow(tool.label, tool.description,
                         null, ControlKind.ACTION)).toList()));
         sections.add(SettingsSection.notifications(
-                new SettingRow("Daily Goal", "Blocks to mine today.", Configs.Generic.DAILY_GOAL, ControlKind.NUMBER),
+                new SettingRow("Daily Goal", "Blocks to mine today; 0 for no goal.", Configs.Generic.DAILY_GOAL, ControlKind.NUMBER),
                 new SettingRow("Decimal Percent", "Show decimals in goal progress.", Configs.Generic.GOAL_PERCENT_DECIMALS, ControlKind.BOOLEAN),
                 new SettingRow("Decimal Places", "Choose 1, 2, or 3 decimal places.", Configs.Generic.GOAL_PERCENT_DECIMAL_PLACES, ControlKind.SLIDER),
-                new SettingRow("Goal Tracking", "Track today's goal.", FeatureToggle.MMM_DAILY_GOAL, ControlKind.BOOLEAN),
                 new SettingRow("Milestone Messages", "Post progress alerts in chat.", FeatureToggle.MMM_NOTIFICATIONS, ControlKind.BOOLEAN),
                 new SettingRow("Sound Alerts", "Play achievement and goal sounds.", FeatureToggle.MMM_SOUND_ALERTS, ControlKind.BOOLEAN),
                 new SettingRow("Custom Sounds", "Choose sounds for 25%, 50%, 75%, and 100%.", null, ControlKind.ACTION),
@@ -1326,7 +1331,7 @@ public class MmmSettingsScreen extends CompatScreen
                 new SettingRow("Share Milestones", "Share your goal milestones with linked MMM players.", Configs.Generic.SHARE_GOAL_MILESTONES, ControlKind.BOOLEAN),
                 new SettingRow("Collection Milestones", "Share new collection tiers in MMM chat, before sync.", Configs.Generic.SHARE_COLLECTION_MILESTONES, ControlKind.BOOLEAN),
                 new SettingRow("Receive Milestones", "Show milestones from linked MMM players.", Configs.Generic.RECEIVE_GOAL_MILESTONES, ControlKind.BOOLEAN),
-                new SettingRow("MMM Chat Messages", "Show MMM chat in Minecraft chat.", Configs.Generic.SHOW_MMM_CHAT_MESSAGES, ControlKind.BOOLEAN),
+                new SettingRow("MMM Chat", "Enable MMM chat messages and the channel buttons above chat.", Configs.Generic.SHOW_MMM_CHAT_MESSAGES, ControlKind.BOOLEAN),
                 new SettingRow("Censor MMM Chat", "Hide slurs in MMM chat.", Configs.Generic.CENSOR_MMM_CHAT, ControlKind.BOOLEAN),
                 new SettingRow("Ignored Players", "Hide selected players' chat and milestones.", null, ControlKind.ACTION)
         ));
@@ -1349,14 +1354,11 @@ public class MmmSettingsScreen extends CompatScreen
         ));
         sections.add(SettingsSection.hudContent(
                 SettingRow.heading("TRACKING & SESSION"),
-                new SettingRow("Mining Tracker", "Track mined blocks and sessions.", FeatureToggle.MMM_MINING_TRACKER, ControlKind.BOOLEAN),
                 new SettingRow("Summary on Exit", "Open the summary when leaving.", FeatureToggle.MMM_SUMMARY_ON_EXIT, ControlKind.BOOLEAN),
-                new SettingRow("Carry Goal Progress", "Keep today's progress between sessions.", FeatureToggle.MMM_CARRY_GOAL_PROGRESS, ControlKind.BOOLEAN),
                 SettingRow.heading("MAIN HUD"),
                 new SettingRow("Main HUD", "Show the stats HUD.", FeatureToggle.MMM_HUD, ControlKind.BOOLEAN),
                 new SettingRow("MMM Header", "Show MMM and sync status.", Configs.Generic.HUD_TITLE_VISIBLE, ControlKind.BOOLEAN),
                 new SettingRow("Project", "Show your active project.", FeatureToggle.MMM_HUD_PROJECT, ControlKind.BOOLEAN),
-                new SettingRow("Mining Totals", "Enable mining total rows.", FeatureToggle.MMM_HUD_TOTAL_MINED, ControlKind.BOOLEAN),
                 new SettingRow("Global Total", "Show your website total.", Configs.Generic.HUD_GLOBAL_TOTAL_VISIBLE, ControlKind.BOOLEAN),
                 new SettingRow("Rank Overtake Estimate", "Projects manual rank using website totals plus new local mining. ETA uses the HUD Blocks/hr pace and shows active mining time. Reconciles after sync; assumes the target stops mining.", Configs.Generic.HUD_RANK_OVERTAKE_VISIBLE, ControlKind.BOOLEAN),
                 new SettingRow("World Total", "Show this world's total.", Configs.Generic.HUD_WORLD_TOTAL_VISIBLE, ControlKind.BOOLEAN),
@@ -1413,24 +1415,22 @@ public class MmmSettingsScreen extends CompatScreen
                 new SettingRow("Opacity", "Change highlight strength.", Configs.Generic.BLOCK_ESP_OPACITY, ControlKind.NUMBER),
                 new SettingRow("Rainbow Speed", "Change rainbow speed.", Configs.Generic.BLOCK_ESP_RAINBOW_SPEED, ControlKind.NUMBER)
         ));
-        if (SPEED_GRAPH_AVAILABLE)
-        {
-            sections.add(SettingsSection.speedGraph(
-                    new SettingRow("Speed Graph", "Show the live speed graph.", FeatureToggle.MMM_HUD_SPEED_GRAPH, ControlKind.BOOLEAN),
-                    new SettingRow("Background Opacity", "Change background strength.", Configs.Generic.GRAPH_BG_OPACITY, ControlKind.NUMBER),
-                    new SettingRow("Line Color", "Set the graph line color.", Configs.Generic.GRAPH_LINE_HEX_COLOR, ControlKind.COLOR),
-                    new SettingRow("Fill Color", "Set the graph fill color.", Configs.Generic.GRAPH_FILL_HEX_COLOR, ControlKind.COLOR),
-                    new SettingRow("Fill Opacity", "Change fill strength.", Configs.Generic.GRAPH_FILL_OPACITY, ControlKind.NUMBER),
-                    new SettingRow("Grid Color", "Set the grid color.", Configs.Generic.GRAPH_GRID_HEX_COLOR, ControlKind.COLOR),
-                    new SettingRow("Grid Opacity", "Change grid strength.", Configs.Generic.GRAPH_GRID_OPACITY, ControlKind.NUMBER),
-                    new SettingRow("Scale Step", "Set Blocks/hr grid gaps.", Configs.Generic.GRAPH_SCALE_STEP, ControlKind.NUMBER)
-            ));
-        }
+        sections.add(SettingsSection.speedGraph(
+                new SettingRow("Speed Graph", "Show the live speed graph.", FeatureToggle.MMM_HUD_SPEED_GRAPH, ControlKind.BOOLEAN),
+                new SettingRow("Background Opacity", "Change background strength.", Configs.Generic.GRAPH_BG_OPACITY, ControlKind.NUMBER),
+                new SettingRow("Line Color", "Set the graph line color.", Configs.Generic.GRAPH_LINE_HEX_COLOR, ControlKind.COLOR),
+                new SettingRow("Fill Color", "Set the graph fill color.", Configs.Generic.GRAPH_FILL_HEX_COLOR, ControlKind.COLOR),
+                new SettingRow("Fill Opacity", "Change fill strength.", Configs.Generic.GRAPH_FILL_OPACITY, ControlKind.NUMBER),
+                new SettingRow("Grid Color", "Set the grid color.", Configs.Generic.GRAPH_GRID_HEX_COLOR, ControlKind.COLOR),
+                new SettingRow("Grid Opacity", "Change grid strength.", Configs.Generic.GRAPH_GRID_OPACITY, ControlKind.NUMBER),
+                new SettingRow("Scale Step", "Set Blocks/hr grid gaps.", Configs.Generic.GRAPH_SCALE_STEP, ControlKind.NUMBER)
+        ));
         sections.add(SettingsSection.visuals(
                 new SettingRow("Blocks/sec Smoothing", "Change speed response.", Configs.Generic.BPS_SMOOTHING, ControlKind.OPTION),
                 new SettingRow("Small Dig Items", "Shrink tracked block items.", Configs.Generic.SMALL_DIG_ITEMS, ControlKind.BOOLEAN),
                 new SettingRow("Item Size", "Choose the smaller size.", Configs.Generic.SMALL_DIG_ITEM_SCALE, ControlKind.SLIDER),
                 new SettingRow("No Swinging Animation", "Keep your tool still.", Configs.Generic.NO_SWINGING_ANIMATION, ControlKind.BOOLEAN),
+                new SettingRow("Mining Swing Speed", "Slower (-), vanilla (0), faster (+). Visual only.", Configs.Generic.MINING_SWING_SPEED, ControlKind.SLIDER),
                 SettingRow.heading("BREAKING INDICATORS"),
                 new SettingRow("Breaking Indicators", "Show live block-breaking progress.", Configs.Generic.BREAKING_INDICATORS, ControlKind.BOOLEAN),
                 new SettingRow("Start Color", "Color when breaking begins.", Configs.Generic.BREAKING_INDICATOR_START_HEX_COLOR, ControlKind.COLOR),

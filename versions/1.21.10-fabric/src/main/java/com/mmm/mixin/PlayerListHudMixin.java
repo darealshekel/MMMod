@@ -3,7 +3,6 @@ package com.mmm.mixin;
 import java.util.Locale;
 
 import com.mmm.config.Configs;
-import com.mmm.config.FeatureToggle;
 import com.mmm.social.ActiveDiggerManager;
 import com.mmm.tags.ActiveDiggerTabName;
 import com.mmm.tracker.MiningStats;
@@ -94,8 +93,7 @@ public abstract class PlayerListHudMixin
     {
         MutableText extraFooter = Text.empty();
         boolean hasExtraFooter = false;
-        if (FeatureToggle.MMM_MINING_TRACKER.getBooleanValue()
-                && FeatureToggle.MMM_DAILY_GOAL.getBooleanValue())
+        if (Configs.hasDailyGoal())
         {
             MiningStats.GoalProgress progress = MiningStats.getDailyGoalProgress();
             if (progress.enabled())

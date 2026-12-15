@@ -26,6 +26,7 @@ public abstract class ScoreboardChatScreenMixin extends Screen
 {
     private static final int TAB_HEIGHT = 14;
     private static final String MINECRAFT_CHANNEL_LABEL = "MINECRAFT";
+    private static final String DISABLE_CHAT_LABEL = "Turn off MMM";
     private static final String MMM_CHANNEL_LABEL = "MMM";
     private static boolean mmm$publicChannelSelected;
 
@@ -40,7 +41,7 @@ public abstract class ScoreboardChatScreenMixin extends Screen
     @Inject(method = "init", at = @At("TAIL"))
     private void mmm$initializeChannel(CallbackInfo ci)
     {
-        if (this.chatField == null)
+        if (!mmm$channelTabsEnabled() || this.chatField == null)
         {
             return;
         }
@@ -60,7 +61,7 @@ public abstract class ScoreboardChatScreenMixin extends Screen
     @Inject(method = "render", at = @At("TAIL"))
     private void mmm$renderChannelTabs(MatrixStack matrices, int mouseX, int mouseY, float delta, CallbackInfo ci)
     {
-        if (this.chatField == null)
+        if (!mmm$channelTabsEnabled() || this.chatField == null)
         {
             return;
         }
@@ -71,13 +72,15 @@ public abstract class ScoreboardChatScreenMixin extends Screen
         mmm$drawTab(context, false, MINECRAFT_CHANNEL_LABEL, x, y, mouseX, mouseY);
         x += mmm$tabWidth(MINECRAFT_CHANNEL_LABEL);
         mmm$drawTab(context, true, MMM_CHANNEL_LABEL, x, y, mouseX, mouseY);
+        x += mmm$tabWidth(MMM_CHANNEL_LABEL) + 2;
+        mmm$drawTab(context, false, DISABLE_CHAT_LABEL, x, y, mouseX, mouseY);
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void mmm$selectChannel(double mouseX, double mouseY, int button,
                                    CallbackInfoReturnable<Boolean> cir)
     {
-        if (button != 0 || this.chatField == null)
+        if (!mmm$channelTabsEnabled() || button != 0 || this.chatField == null)
         {
             return;
         }
@@ -98,6 +101,14 @@ public abstract class ScoreboardChatScreenMixin extends Screen
             mmm$switchChannel(true);
             cir.setReturnValue(true);
         }
+        else if (mmm$isInside(mouseX, mouseY, x + mmm$tabWidth(MMM_CHANNEL_LABEL) + 2, y, mmm$tabWidth(DISABLE_CHAT_LABEL), TAB_HEIGHT))
+        {
+            if (mmm$publicChannelSelected) this.chatField.setText("");
+            mmm$switchChannel(false);
+            Configs.Generic.SHOW_MMM_CHAT_MESSAGES.setBooleanValue(false);
+            Configs.saveToFile();
+            cir.setReturnValue(true);
+        }
     }
 
     @Redirect(
@@ -106,7 +117,7 @@ public abstract class ScoreboardChatScreenMixin extends Screen
             require = 0)
     private void mmm$routeChatMessage(ChatScreen screen, String message)
     {
-        if (mmm$publicChannelSelected == false)
+        if (!mmm$channelTabsEnabled() || mmm$publicChannelSelected == false)
         {
             if (Configs.Generic.SCOREBOARD_DEFAULT_TEAM_CHAT.getBooleanValue())
             {
@@ -151,7 +162,7 @@ public abstract class ScoreboardChatScreenMixin extends Screen
                              int x, int y, int mouseX, int mouseY)
     {
         int width = mmm$tabWidth(label);
-        boolean selected = mmm$publicChannelSelected == publicChannel;
+        boolean selected = !DISABLE_CHAT_LABEL.equals(label) && mmm$publicChannelSelected == publicChannel;
         boolean hovered = mmm$isInside(mouseX, mouseY, x, y, width, TAB_HEIGHT);
         int background = selected ? 0xEE151515 : hovered ? 0xDD101010 : 0xCC070707;
         int border = selected ? MmmUi.accent() : hovered ? 0xFF5A5A5A : 0xFF292929;
@@ -169,6 +180,13 @@ public abstract class ScoreboardChatScreenMixin extends Screen
         }
 
         mmm$publicChannelSelected = publicChannel;
+    }
+
+    private boolean mmm$channelTabsEnabled()
+    {
+        boolean enabled = Configs.Generic.SHOW_MMM_CHAT_MESSAGES.getBooleanValue();
+        if (!enabled) mmm$publicChannelSelected = false;
+        return enabled;
     }
 
     private int mmm$tabWidth(String label)

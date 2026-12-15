@@ -40,12 +40,16 @@ unimined.minecraft {
 // Compile legacy adapters and portable MMM features, excluding modern game APIs.
 sourceSets {
     main {
+        java.include 'com/mmm/inventory/**'
         java.include 'com/mmm/event/UnearthedEvent.java'
         java.include 'com/mmm/legacy/**', 'com/mmm/liteloader/**', 'com/mmm/config/**', 'com/mmm/storage/**'
         java.include 'com/mmm/sync/**', 'com/mmm/tracker/**', 'com/mmm/hotkey/**', 'com/mmm/util/**'
         java.include 'com/mmm/ui/BoardEditorStyle.java', 'com/mmm/ui/ToolDirectory.java', 'com/mmm/ui/SettingsNavigation.java', 'com/mmm/ui/CollectionBoardState.java', 'com/mmm/ui/ProgressShareData.java'
         java.include 'com/mmm/Reference.java', 'com/mmm/hud/MiningHudRenderer.java', 'com/mmm/timer/MmmTimerState.java'
         java.include 'com/mmm/hud/HudModuleId.java', 'com/mmm/hud/SpeedGraphRenderer.java', 'com/mmm/timer/TimerHudRenderer.java'
+        java.include 'com/mmm/hud/MinedBlockOverlayState.java'
+        java.include 'com/mmm/hud/HudPart.java', 'com/mmm/hud/HudPositions.java'
+        java.include 'com/mmm/hud/ActiveDiggersPanel.java'
         java.include 'com/mmm/timer/MmmBlockBreakDetector.java', 'com/mmm/timer/ConfirmedBreaks.java'
         java.include 'com/mmm/feature/PerimeterWallDigHelper.java', 'com/mmm/feature/FlatDigger.java'
         java.include 'com/mmm/feature/**', 'com/mmm/scoreboard/**', 'com/mmm/social/**', 'com/mmm/tags/**'
@@ -54,7 +58,9 @@ sourceSets {
         resources.exclude 'fabric.mod.json', 'mmm.mixins.json', 'META-INF/**'
     }
     test {
+        java.include 'com/mmm/inventory/**'
         java.include 'com/mmm/event/UnearthedEventTest.java'
+        java.include 'com/mmm/hud/HudPositionsTest.java'
         compileClasspath += sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.runtimeClasspath
         java.include 'com/mmm/liteloader/**', 'com/mmm/config/**', 'com/mmm/storage/**'
@@ -219,6 +225,9 @@ tasks.register('verifyDevelopmentArtifact') {
             assert metadata.version == project.version.toString()
             assert zip.getEntry('fabric.mod.json') == null
             assert zip.getEntry('com/mmm/liteloader/LiteModMMM.class') != null
+            ['RankProjectionLedger', 'RankOvertakeClient', 'CloudSyncManager', 'SyncQueueManager', 'PendingSyncQueue'].each {
+                assert zip.getEntry("com/mmm/sync/${it}.class") != null
+            }
             assert zip.getEntry('com/mmm/ui/BoardEditorStyle$RectSink.class') != null
             assert zip.getEntry('com/mmm/legacy/settings/BoardField.class') != null
             assert zip.getEntry('mmm.refmap.json') != null

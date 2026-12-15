@@ -56,7 +56,8 @@ class VisibleToolsTest(unittest.TestCase):
     def test_version_matrix(self):
         for mc, leaderboard, ignored, share in [("1.17.1", False, False, True), ("1.19.4", True, True, True),
                                                 ("1.20.1", False, True, True), ("26.1.2", False, False, False),
-                                                ("26.2", True, True, False), ("26.3", True, True, False)]:
+                                                ("26.2", True, True, False), ("26.3", True, True, False),
+                                                ("26.4", True, True, False)]:
             with self.subTest(mc=mc):
                 routes = self.expected(mc)
                 self.assertEqual("compact-tools-Leaderboards" in routes, leaderboard)
@@ -74,7 +75,7 @@ class VisibleToolsTest(unittest.TestCase):
         versions = [v["minecraft"] for v in wrappers if v["id"].endswith("-fabric")]
         self.assertCountEqual(versions, [
             "1.17.1", "1.19.4", "1.20.1", "1.21", "1.21.1", "1.21.4",
-            "1.21.6", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3",
+            "1.21.6", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3", "26.4",
         ])
         for mc in versions:
             with self.subTest(mc=mc):
@@ -117,7 +118,7 @@ class VisibleToolsTest(unittest.TestCase):
             audit["legacy"]({"scope": "screens", "legacyEditorRoutes": "pass", "colorPicker": "pass"}, "old")
         lines = [f"[Render] {s}" for size in ("wide", "compact") for s in
                  (f"MMM_BOARD_INLINE_OK {size} categories=6 controls=103",
-                  f"MMM_BOARD_EVERYDAY_CLICK_OK {size} Mining Tracker",
+                  f"MMM_BOARD_EVERYDAY_CLICK_OK {size} Main HUD",
                   f"MMM_BOARD_INLINE_PIXELS {size} Everyday settings ink=58",
                   f"MMM_BOARD_INLINE_PIXELS {size} HUD ink=74")]
         keys = [f"[Render] MMM_BOARD_TOOL_KEYS_OK {layout} enter=Leaderboards" for layout in
@@ -128,7 +129,7 @@ class VisibleToolsTest(unittest.TestCase):
         check = audit["legacy_inline_evidence"]
         self.assertEqual(lines, check(r, r, log))
         with self.assertRaisesRegex(ValueError, "inline Settings"):
-            check(r, r, log.replace("compact Mining Tracker", "wide Mining Tracker"))
+            check(r, r, log.replace("compact Main HUD", "wide Main HUD"))
         with self.assertRaisesRegex(ValueError, "input checks"):
             check(r, {**r, "mode": "liteloader+forge"}, log)
         with self.assertRaisesRegex(ValueError, "keyboard"):

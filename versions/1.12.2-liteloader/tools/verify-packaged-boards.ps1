@@ -47,7 +47,7 @@ foreach ($run in $runs) {
             throw "Missing $size Tools arrow, focus or activation evidence for $($run.mode)."
         }
         if (!(Select-String -LiteralPath $run.stdout -Pattern "MMM_BOARD_INLINE_OK $size categories=[1-9][0-9]* controls=[1-9][0-9]*$" -Quiet) -or
-            !(Select-String -LiteralPath $run.stdout -SimpleMatch "MMM_BOARD_EVERYDAY_CLICK_OK $size Mining Tracker" -Quiet) -or
+            !(Select-String -LiteralPath $run.stdout -SimpleMatch "MMM_BOARD_EVERYDAY_CLICK_OK $size Main HUD" -Quiet) -or
             !(Select-String -LiteralPath $run.stdout -SimpleMatch "MMM_BOARD_INLINE_PIXELS $size Everyday settings ink=" -Quiet) -or
             !(Select-String -LiteralPath $run.stdout -SimpleMatch "MMM_BOARD_INLINE_PIXELS $size HUD ink=" -Quiet) -or
             !(Test-Path -LiteralPath (Join-Path $run.gameDirectory "screenshots/board-launcher-$size.png")) -or
@@ -65,9 +65,9 @@ foreach ($run in $runs) {
     $run | Add-Member -NotePropertyName toolArrowKeys -NotePropertyValue @($toolKeys | ForEach-Object Line)
     $run | Add-Member -NotePropertyName pagerClicks -NotePropertyValue @($pager | ForEach-Object Line)
     $run | Add-Member -NotePropertyName inlineSettings -NotePropertyValue @((Select-String -LiteralPath $run.stdout -Pattern 'MMM_BOARD_(INLINE_OK|INLINE_PIXELS|EVERYDAY_CLICK_OK)').Line)
-    if ($markers.Count -ne 2 -or $routes.Count -ne 29 -or
-        !(Select-String -LiteralPath $run.stdout -SimpleMatch "MMM_BOARD_EDITORS_OK count=29" -Quiet)) { throw "Missing editor evidence for $($run.mode)." }
-    foreach ($name in @("color-compact", "color-wide", "share") + @(0..28 | ForEach-Object { "route-$_" })) {
+    if ($markers.Count -ne 2 -or $routes.Count -ne 30 -or
+        !(Select-String -LiteralPath $run.stdout -SimpleMatch "MMM_BOARD_EDITORS_OK count=30" -Quiet)) { throw "Missing editor evidence for $($run.mode)." }
+    foreach ($name in @("color-compact", "color-wide", "share") + @(0..29 | ForEach-Object { "route-$_" })) {
         if (!(Test-Path -LiteralPath (Join-Path $run.gameDirectory "screenshots/board-$name.png"))) { throw "Missing $name evidence for $($run.mode)." }
     }
     $run | Add-Member -NotePropertyName picker -NotePropertyValue @($markers | ForEach-Object Line)

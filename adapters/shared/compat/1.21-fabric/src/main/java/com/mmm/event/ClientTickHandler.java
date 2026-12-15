@@ -37,6 +37,8 @@ public class ClientTickHandler
         MmmBlockBreakDetector.onClientTick(mc);
         com.mmm.hud.MinedBlockOverlayRenderer.tick(mc);
         MmmTimerState.onClientTick(mc);
+        if (com.mmm.config.FeatureToggle.MMM_HUD_SPEED_GRAPH.getBooleanValue()) com.mmm.tracker.MiningSpeedTracker.tick(mc);
+        else com.mmm.tracker.MiningSpeedTracker.resetSession();
         PublicChatClient.onClientTick(mc);
         TierTagManager.onClientTick(mc);
 

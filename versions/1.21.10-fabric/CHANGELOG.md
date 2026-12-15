@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.25 - 2026-12-15
+
+- Add optional shulker autofill with an editable item list and a configurable hotkey.
+- Show the same Blocks/hr rate in the HUD and in sync.
+
 ## 1.0.24 - First Minecraft 1.21.10 release
 
 - First Fabric wrapper for Minecraft 1.21.10, including the shared anti-FLC mining and sync rules.

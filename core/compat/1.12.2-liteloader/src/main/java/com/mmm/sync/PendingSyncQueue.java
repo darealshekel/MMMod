@@ -164,6 +164,9 @@ public final class PendingSyncQueue
         synchronized (this.lock)
         {
             long now = System.currentTimeMillis();
+            if (replaceExisting && type == SyncItemType.WEBSITE_LINK_CLAIM) {
+                this.items.removeIf(old -> type.supersedes(old, dedupeKey, payload));
+            }
             QueuedSyncItem existing = replaceExisting ? findByTypeAndKey(type, dedupeKey) : null;
             if (existing != null)
             {
@@ -343,35 +346,37 @@ public final class PendingSyncQueue
                 return;
             }
 
-            if (result.outcome() == SyncSendResult.Outcome.SUCCESS)
+            // A terminal response belongs to the payload sent, not its replacement.
+            if (result.outcome() == SyncSendResult.Outcome.SUCCESS || result.outcome() == SyncSendResult.Outcome.DROP)
             {
-                if (current.payload.equals(attemptedItem.payload) == false)
+                boolean replaced = !current.payload.equals(attemptedItem.payload);
+                if (replaced)
                 {
                     current.nextRetryAtMs = 0L;
                     current.retryCount = 0;
-                    persistLocked();
-                    MmmLog.LOGGER.info(
-                            "{} item-retained-newer-payload id={} type={} note=payload_changed_during_send queueSize={}",
-                            LOG_PREFIX,
-                            attemptedItem.id,
-                            attemptedItem.type,
-                            snapshotLocked().queueSize()
-                    );
-                    return;
+                    MmmLog.LOGGER.info("{} item-retained-newer-payload id={} type={}", LOG_PREFIX, current.id, current.type);
+                }
+                else
+                {
+                    this.items.remove(current);
                 }
 
-                this.items.removeIf(item -> item.id.equals(attemptedItem.id));
-                this.lastSuccessfulSyncAtMs = now;
+                boolean succeeded = result.outcome() == SyncSendResult.Outcome.SUCCESS;
+                if (succeeded)
+                {
+                    this.lastSuccessfulSyncAtMs = now;
+                }
                 persistLocked();
-                notifyListenerSafely("item-succeeded", () -> this.listener.onItemSucceeded(attemptedItem, result, snapshotLocked()));
-                return;
-            }
 
-            if (result.outcome() == SyncSendResult.Outcome.DROP)
-            {
-                this.items.removeIf(item -> item.id.equals(attemptedItem.id));
-                persistLocked();
-                notifyListenerSafely("item-dropped", () -> this.listener.onItemDropped(attemptedItem, result, snapshotLocked()));
+                // Success acknowledges the attempted payload; a drop only signals actual removal.
+                if (succeeded)
+                {
+                    notifyListenerSafely("item-succeeded", () -> this.listener.onItemSucceeded(attemptedItem, result, snapshotLocked()));
+                }
+                else if (!replaced)
+                {
+                    notifyListenerSafely("item-dropped", () -> this.listener.onItemDropped(attemptedItem, result, snapshotLocked()));
+                }
                 return;
             }
 

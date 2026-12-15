@@ -98,6 +98,13 @@ public final class ActiveDiggerManager
         {
             return List.of();
         }
+        return filteredDiggers(localPlayerNames);
+    }
+
+    public static List<String> hudDiggers() { return filteredDiggers(List.of()); }
+
+    private static List<String> filteredDiggers(Collection<String> localPlayerNames)
+    {
         Set<String> localNames = new HashSet<>();
         for (String name : localPlayerNames)
         {

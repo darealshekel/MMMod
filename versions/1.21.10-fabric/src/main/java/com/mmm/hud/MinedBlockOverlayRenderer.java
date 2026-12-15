@@ -119,14 +119,12 @@ public final class MinedBlockOverlayRenderer
 
     private static void draw(DrawContext context, MinecraftClient client, View shown, float alpha)
     {
-        int width = contentWidth(client, shown);
         var layout = layout(client, shown);
         context.getMatrices().pushMatrix();
         try
         {
             context.getMatrices().translate(layout.x(), layout.y());
             context.getMatrices().scale(layout.scale(), layout.scale());
-            context.fill(0, 0, width, MinedBlockOverlayState.Layout.HEIGHT, fade(0xFF111111, alpha));
             boolean shadow = Configs.useHudTextShadow();
             context.drawText(client.textRenderer, shown.heading(), 36, 5, fade(0xFFFFFFFF, alpha), shadow);
             context.drawText(client.textRenderer, shown.target(), 36, 18, fade(0xFFFFFFFF, alpha), shadow);

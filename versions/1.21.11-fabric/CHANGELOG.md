@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.25 - 2026-12-15
+
+- Adjust first-person mining swing speed under Visuals (-20 to +20 animation ticks/s, default 0). Block-breaking speed is unchanged.
+
+- Move HUD: split, drag and resize individual HUD features, or join them back to the main HUD. Keep the HUD visible in inventory.
+- Remove the collection overlay's solid background in gameplay and Move HUD.
+- Add optional shulker autofill with an editable item list and a configurable hotkey.
+- Show the same Blocks/hr rate in the HUD and in sync.
+
 ## 1.0.24 - Release candidate
 
 - Ignore breaks while Tweakeroo Fast Left Click applies to the held item, without adding them back on sync. Keep mining counters responsive during ordinary digging.

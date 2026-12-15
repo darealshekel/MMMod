@@ -40,7 +40,7 @@ public final class LegacyGoalNotifications {
                     net.minecraft.sound.SoundCategory.MASTER, 1.0F, 1.0F, false, 0,
                     net.minecraft.client.sound.instance.SoundInstance.Attenuation.NONE, 0, 0, 0));
         }
-        if (Configs.Generic.GOAL_PICKAXE_ANIMATION.getBooleanValue() && FeatureToggle.MMM_DAILY_GOAL.getBooleanValue()) {
+        if (Configs.Generic.GOAL_PICKAXE_ANIMATION.getBooleanValue() && Configs.hasDailyGoal()) {
             // Netherite does not exist in 1.12.2; use the highest vanilla tool tier.
             ItemStack stack = new ItemStack(threshold == 25 ? Items.STONE_PICKAXE
                     : threshold == 50 ? Items.IRON_PICKAXE : Items.DIAMOND_PICKAXE);

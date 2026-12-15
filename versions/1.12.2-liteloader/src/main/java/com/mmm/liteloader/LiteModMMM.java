@@ -33,10 +33,14 @@ public final class LiteModMMM implements Tickable, HUDRenderListener {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.world == null || client.options.hideGui) return;
         com.mmm.legacy.LegacyEventBar.draw(client);
-        if (!FeatureToggle.MMM_MINING_TRACKER.getBooleanValue()) return;
+        if (client.screen instanceof com.mmm.legacy.settings.HudEditorScreen) return;
         LegacyDrawContext context = new LegacyDrawContext();
+        TimerHudRenderer.renderCollectionOverlay(context, client, false);
+        TimerHudRenderer.renderActiveDiggers(context, client);
         MiningHudRenderer.render(context, client);
         TimerHudRenderer.render(context, client);
+        if (FeatureToggle.MMM_HUD_SPEED_GRAPH.getBooleanValue() && com.mmm.tracker.MiningSpeedTracker.hasSessionData())
+            com.mmm.hud.SpeedGraphRenderer.render(context, client);
     }
 
     @Override public void upgradeSettings(String version, File configPath, File oldConfigPath) {

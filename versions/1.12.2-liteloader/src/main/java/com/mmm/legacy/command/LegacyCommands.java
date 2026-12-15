@@ -34,6 +34,7 @@ public final class LegacyCommands {
             case LEADERBOARD -> pendingScreen = () -> client.openScreen(new LeaderboardScreen(null));
             case COLLECTIONS -> pendingScreen = () -> client.openScreen(new CollectionBookScreen(null));
             case EFFICIENCY -> pendingScreen = () -> client.openScreen(new LegacySessionScreen(null, null));
+            case PUSH -> feedback(Formatting.YELLOW, com.mmm.sync.CloudSyncManager.requestCompetitionPush());
             case TIMER_START -> startTimer(argument);
             case TIMER_SET -> setTimer(argument);
             case TIMER_PAUSE -> feedback(MmmTimerState.pause() ? Formatting.YELLOW : Formatting.RED,

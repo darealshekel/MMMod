@@ -15,7 +15,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import com.mmm.config.Configs;
 import com.mmm.config.Configs.ProjectEntry;
-import com.mmm.config.FeatureToggle;
 import com.mmm.storage.SessionData;
 import com.mmm.storage.SessionHistory;
 import com.mmm.storage.ActiveSessionCheckpoint;
@@ -61,6 +60,8 @@ public final class MiningStats
     private static final LongArrayFIFOQueue FASTEST_100K_EVENT_TIMES = new LongArrayFIFOQueue();
     private static final RollingMiningMetrics METRIC_TICK_COUNTS = new RollingMiningMetrics(BPH_WINDOW_TICKS);
     private static SessionData currentSession = new SessionData(System.currentTimeMillis(), com.mmm.Reference.MOD_VERSION);
+    private static final CompetitionSession COMPETITION = new CompetitionSession();
+    static { COMPETITION.begin(currentSession, currentSession.startTimeMs, false); }
     private static String currentWorldId = "default";
     private static boolean currentSourceScoreboardAuthoritative;
     private static boolean sessionActive = true;
@@ -86,7 +87,6 @@ public final class MiningStats
     private static double rollingBlocksPerSecond;
     private static double rollingBlocksPerHour;
     private static double displayedBlocksPerSecond;
-    private static double displayedBlocksPerHour;
     private static Configs.BpsSmoothing lastBpsSmoothing = Configs.BpsSmoothing.FAST;
 
     private static long streakStartMs;
@@ -177,6 +177,17 @@ public final class MiningStats
 
     public static void recordBlockMined(Block block, BlockPos pos, BlockState previousState, boolean nonInstant, boolean blockedAtHit)
     {
+        recordBlockMined(block, pos, previousState, nonInstant, blockedAtHit, isAttackKeyHeld());
+    }
+
+    public static boolean isAttackKeyHeld()
+    {
+        Minecraft client = Minecraft.getInstance();
+        return client != null && client.options != null && client.options.keyAttack.isDown();
+    }
+
+    public static void recordBlockMined(Block block, BlockPos pos, BlockState previousState, boolean nonInstant, boolean blockedAtHit, boolean attackAtHit)
+    {
         Minecraft miningClient = Minecraft.getInstance();
         if (miningClient == null || miningClient.player == null || miningClient.player.isCreative() || miningClient.player.isSpectator()) return;
         long now = System.currentTimeMillis();
@@ -189,7 +200,6 @@ public final class MiningStats
             CloudSyncManager.recordExcludedBlock(BlockBreakdownCatalog.blockId(block));
             return;
         }
-        if (!FeatureToggle.MMM_MINING_TRACKER.getBooleanValue()) return;
 
         String dimensionId = getCurrentDimensionId();
         if (MiningSanityGuard.shouldAcceptBlock(pos, WorldSessionContext.getCurrentWorldId(), dimensionId, now) == false)
@@ -227,6 +237,8 @@ public final class MiningStats
             worldStats.pendingLocalBlocks++;
         }
         recordCurrentWorldBlockBreakdown(worldStats, block, now);
+        if (block != null && Configs.Generic.MINED_BLOCK_OVERLAY.getBooleanValue())
+            LiveCollections.OVERLAY.mined(Minecraft.getInstance().level, BlockBreakdownCatalog.blockId(block), System.nanoTime());
         MmmTimerState.onBlockMined(block);
 
         resetDailyProgressIfNeeded();
@@ -257,6 +269,7 @@ public final class MiningStats
             currentSession.recordMineEvent(getActiveElapsedMs(now));
             currentSession.captureBestHourBlocks(MmmTimerState.getBestHourBlocks());
             recordFastest100kIfReached(now);
+            COMPETITION.accepted(miningClient.player.getStringUUID(), currentWorldId, now, pausedAccumulatedMs, attackAtHit);
 
             if (lastMineMs == 0L || now - lastMineMs > STREAK_GAP_MS)
             {
@@ -305,6 +318,7 @@ public final class MiningStats
     {
         MINE_EVENTS.clear();
         currentSession = new SessionData(System.currentTimeMillis(), com.mmm.Reference.MOD_VERSION);
+        COMPETITION.begin(currentSession, currentSession.startTimeMs, false);
         streakStartMs = 0L;
         lastMineMs = 0L;
         pausedAtMs = 0L;
@@ -496,6 +510,8 @@ public final class MiningStats
         }
 
         updateRollingMetrics(hasMiningContext);
+        if (hasMiningContext) COMPETITION.sample(client.player.getStringUUID(), currentWorldId, now, sessionActive && !sessionPaused
+                && com.mmm.timer.MmmBlockBreakDetector.isSurvivalMiningMode(client) && FastLeftClickHeldItem.blocksMining());
         DigsSyncManager.onClientTick(now);
         CloudSyncManager.onClientTick(now);
         BlockBreakdownTracker.onClientTick(client, now);
@@ -531,12 +547,7 @@ public final class MiningStats
 
     public static int getDisplayedBlocksPerHour()
     {
-        if (sessionActive == false)
-        {
-            return 0;
-        }
-
-        return SessionData.clampBlocksPerHour(Math.round(displayedBlocksPerHour));
+        return getEstimatedBlocksPerHour();
     }
 
     public static double getDisplayedBlocksPerSecond()
@@ -813,7 +824,7 @@ public final class MiningStats
         long now = System.currentTimeMillis();
         resetDailyProgressIfNeeded();
         resetPeriodStatsIfNeeded(now);
-        return new GoalProgress("Daily Goal", FeatureToggle.MMM_DAILY_GOAL.getBooleanValue(), Math.max(0L, Configs.dailyBlocksMined), Configs.Generic.DAILY_GOAL.getIntegerValue());
+        return new GoalProgress("Daily Goal", Configs.hasDailyGoal(), Math.max(0L, Configs.dailyBlocksMined), Configs.Generic.DAILY_GOAL.getIntegerValue());
     }
 
     public static long getDailyBlocksMined()
@@ -901,6 +912,11 @@ public final class MiningStats
             return new ProjectProgress("No Project", 0L);
         }
         return new ProjectProgress(activeProject.name, activeProject.progress);
+    }
+
+    public static void appendCompetition(com.google.gson.JsonObject payload, SessionData primary, String worldId)
+    {
+        COMPETITION.append(payload, primary, worldId, System.currentTimeMillis());
     }
 
     public static SessionData getCurrentSession()
@@ -1288,14 +1304,12 @@ public final class MiningStats
         rollingBlocksPerSecond = 0D;
         rollingBlocksPerHour = 0D;
         displayedBlocksPerSecond = 0D;
-        displayedBlocksPerHour = 0D;
         lastBpsSmoothing = Configs.getBpsSmoothingMode();
     }
 
     private static void updateDisplayedRollingMetrics()
     {
         displayedBlocksPerSecond = Math.max(0D, Math.min(20D, rollingBlocksPerSecond));
-        displayedBlocksPerHour = Math.max(0D, Math.min(SessionData.MAX_BLOCKS_PER_HOUR, MmmTimerState.getEstimatedBlocksPerHour()));
     }
 
 
@@ -1311,7 +1325,6 @@ public final class MiningStats
         rollingBlocksPerSecond = 0D;
         rollingBlocksPerHour = 0D;
         displayedBlocksPerSecond = 0D;
-        displayedBlocksPerHour = 0D;
     }
 
     private static double calculateRollingBps(Configs.BpsSmoothing mode)
@@ -1583,6 +1596,7 @@ public final class MiningStats
         }
 
         currentSession = checkpoint.session();
+        COMPETITION.begin(currentSession, currentSession.startTimeMs, true);
         if (currentSession.repairInflatedTotalFromBreakdown())
         {
             MMM.LOGGER.warn(

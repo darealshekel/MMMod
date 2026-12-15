@@ -26,12 +26,13 @@ class CollectionCatalogTest {
         for (String id : ids) assertTrue(BlockBreakdownCatalog.isValid(id), id);
         assertThrows(UnsupportedOperationException.class, () -> ids.add("minecraft:made_up"));
     }
-    @Test void groupedCollectionsHaveEveryTierInTheOverviewAndFitFiveBadges() {
+    @Test void groupedCollectionsHaveEveryTierInThePagedOverview() {
         for (String id : CollectionCatalog.blockIds()) {
             var tiers = CollectionProgress.milestones(CollectionProgress.collectionId(id));
-            assertTrue(tiers.size() <= 5, id);
+            assertTrue(tiers.size() <= CollectionProgress.MILESTONES.size(), id);
             assertTrue(CollectionProgress.OVERVIEW_MILESTONES.containsAll(tiers), id);
         }
+        assertEquals(16, CollectionProgress.milestones("minecraft:stone").size());
         assertTrue(BlockRankingCategory.PICKAXE.includes("mmm:coral"));
         assertTrue(BlockRankingCategory.PICKAXE.includes("mmm:non_insta_deepslate"));
         assertTrue(BlockRankingCategory.SHOVEL.includes("minecraft:red_sand"));

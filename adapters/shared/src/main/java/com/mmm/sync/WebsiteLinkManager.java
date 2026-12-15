@@ -4,7 +4,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mmm.MMM;
 import com.mmm.config.Configs;
-import com.mmm.util.MmmDebugLogger;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -13,7 +12,6 @@ import net.minecraft.client.MinecraftClient;
 
 public final class WebsiteLinkManager
 {
-    private static final long JSON_PARSE_DEBUG_LOG_INTERVAL_MS = 30_000L;
     private static final AtomicReference<LinkState> STATE = new AtomicReference<>(LinkState.idle());
     private static final DateTimeFormatter RETRY_TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault());
 
@@ -70,7 +68,26 @@ public final class WebsiteLinkManager
             return false;
         }
 
-        return client.player.getUuidAsString().equalsIgnoreCase(Configs.websiteLinkedMinecraftUuid);
+        return accountUuid(client).equalsIgnoreCase(Configs.websiteLinkedMinecraftUuid);
+    }
+
+    /** The launcher account, independent of the server's player entity. */
+    public static String accountUuid(MinecraftClient client)
+    {
+        var session = client == null ? null : client.getSession();
+        var uuid = session == null ? null : session.getUuidOrNull();
+        return uuid == null || (uuid.getMostSignificantBits() == 0 && uuid.getLeastSignificantBits() == 0) ? "" : uuid.toString();
+    }
+
+    static SyncSendResult accountError(JsonObject payload, boolean claim, String current, String linked)
+    {
+        if (current == null || current.isBlank())
+            return SyncSendResult.retry(-1, "Minecraft account is unavailable.", "");
+        if (!current.equalsIgnoreCase(payloadString(payload, "minecraft_uuid"))
+                || (claim && !current.equalsIgnoreCase(payloadString(payload, "minecraftUuid")))
+                || (!claim && !current.equalsIgnoreCase(linked)))
+            return SyncSendResult.drop(409, "Saved request does not belong to the current account.", "");
+        return null;
     }
 
     public static void claimCode(String rawCode)
@@ -90,8 +107,14 @@ public final class WebsiteLinkManager
         }
 
         JsonObject payload = buildPayload(client, code);
+        String uuid = payload.get("minecraft_uuid").getAsString();
+        if (uuid.isEmpty())
+        {
+            STATE.set(LinkState.error("No Minecraft account ID is available from the launcher."));
+            return;
+        }
         STATE.set(LinkState.submitting(code));
-        SyncQueueManager.enqueueWebsiteLinkClaim("website-link|" + client.player.getUuidAsString() + "|" + code, payload);
+        SyncQueueManager.enqueueWebsiteLinkClaim("website-link|" + uuid + "|" + code, payload);
         SyncQueueManager.forceFlush("website link request");
     }
 
@@ -111,7 +134,7 @@ public final class WebsiteLinkManager
         }
         if (persistLink(payload, linkedUsername, syncToken) == false)
         {
-            STATE.set(LinkState.error("The saved link request did not contain a Minecraft identity. Generate a new link code."));
+            STATE.set(LinkState.error("The link response does not belong to the current Minecraft account."));
             return;
         }
         STATE.set(LinkState.success(linkedUsername));
@@ -123,10 +146,12 @@ public final class WebsiteLinkManager
         });
     }
 
-    static void onQueueRetry(String detail, long nextRetryAtMs)
+    static void onQueueRetry(int statusCode, long nextRetryAtMs)
     {
         String retryLabel = nextRetryAtMs > 0L ? RETRY_TIME_FORMATTER.format(Instant.ofEpochMilli(nextRetryAtMs)) : "soon";
-        STATE.set(LinkState.queued("", "Link request queued. Next retry at " + retryLabel + "."));
+        String reason = statusCode == 429 ? "Too many link attempts."
+                : statusCode > 0 ? "Website returned HTTP " + statusCode + "." : "Website could not be reached.";
+        STATE.set(LinkState.queued("", reason + " Next retry at " + retryLabel + "."));
     }
 
     static void onQueueDropped(String detail)
@@ -134,16 +159,18 @@ public final class WebsiteLinkManager
         STATE.set(LinkState.error(detail == null || detail.isBlank() ? "Could not claim link code." : detail));
     }
 
+    static void addUploaderIdentity(JsonObject payload, MinecraftClient client)
+    {
+        payload.addProperty("minecraft_uuid", accountUuid(client));
+        payload.addProperty("username", resolveUsername(client));
+    }
+
     private static JsonObject buildPayload(MinecraftClient client, String code)
     {
-        String username = resolveUsername(client);
-        String uuid = client.player.getUuidAsString();
-
         JsonObject payload = new JsonObject();
+        addUploaderIdentity(payload, client);
         payload.addProperty("code", code);
-        payload.addProperty("minecraftUuid", uuid);
-        payload.addProperty("minecraft_uuid", uuid);
-        payload.addProperty("username", username);
+        payload.add("minecraftUuid", payload.get("minecraft_uuid"));
         payload.addProperty("clientId", Configs.cloudClientId);
         payload.addProperty("client_id", Configs.cloudClientId);
         return payload;
@@ -192,24 +219,8 @@ public final class WebsiteLinkManager
 
     private static String resolveUsername(MinecraftClient client)
     {
-        try
-        {
-            String username = client.getSession().getUsername();
-            if (username != null && username.isBlank() == false)
-            {
-                return username;
-            }
-        }
-        catch (Exception e)
-        {
-            MmmDebugLogger.debug(
-                    "website-link-username",
-                    JSON_PARSE_DEBUG_LOG_INTERVAL_MS,
-                    "[MMM_SYNC] failed to resolve website link username: {}",
-                    e.getMessage());
-        }
-
-        return client.player == null ? "Player" : client.player.getName().getString();
+        var session = client == null ? null : client.getSession();
+        return session == null || session.getUsername() == null ? "" : session.getUsername();
     }
 
     private static String sanitizeCode(String rawCode)
@@ -219,15 +230,8 @@ public final class WebsiteLinkManager
 
     private static boolean persistLink(JsonObject payload, String linkedUsername, String syncToken)
     {
-        String nextUuid = payloadString(payload, "minecraft_uuid");
-        if (nextUuid.isBlank())
-        {
-            nextUuid = payloadString(payload, "minecraftUuid");
-        }
-        if (nextUuid.isBlank())
-        {
-            return false;
-        }
+        String nextUuid = accountUuid(MinecraftClient.getInstance());
+        if (accountError(payload, true, nextUuid, null) != null) return false;
 
         String payloadUsername = payloadString(payload, "username");
         String nextUsername = linkedUsername == null || linkedUsername.isBlank() ? payloadUsername : linkedUsername;
