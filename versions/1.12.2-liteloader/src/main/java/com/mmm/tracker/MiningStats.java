@@ -244,6 +244,10 @@ public final class MiningStats
 
         if (excluded)
         {
+            // New stem exclusions can retain the owning 1.12 counter. Older
+            // offsets only recorded "mushroom_stem" and are folded at capture.
+            if ("minecraft:mushroom_stem".equals(minedBlockId))
+                minedBlockId = com.mmm.legacy.LegacyBlockIds.minedStatId(Block.REGISTRY.getKey(minedState.getBlock()).toString());
             EXCLUSIONS.record(miningClient.player.getUuidString(), WorldSessionContext.getCurrentWorldId(), minedBlockId);
             return;
         }
@@ -751,19 +755,15 @@ public final class MiningStats
         applyScoreboardTotalMined(scoreboardPlayerTotal, objectiveTitle, parserValidated, now);
     }
 
-    public static void applyMinecraftStatsBlockBreakdown(Map<String, Long> breakdown, long now)
+    // Only the tracker can supply a complete, already offset-adjusted cache.
+    static void applyMinecraftStatsBlockBreakdown(Map<String, Long> breakdown, long now)
     {
         Map<String, Long> sanitized = Configs.sanitizeBlockBreakdown(breakdown);
-        if (sanitized.isEmpty())
-        {
-            return;
-        }
-
-        sanitized = adjustedRawBreakdown(sanitized);
         Configs.WorldStatsEntry worldStats = touchCurrentWorldStats(now);
         Map<String, Long> previous = Configs.sanitizeBlockBreakdown(worldStats.blockBreakdown);
         boolean breakdownChanged = sanitized.equals(previous) == false
-                || Configs.BLOCK_BREAKDOWN_SOURCE_MINECRAFT_STATS.equals(worldStats.blockBreakdownSource) == false;
+                || Configs.BLOCK_BREAKDOWN_SOURCE_MINECRAFT_STATS.equals(worldStats.blockBreakdownSource) == false
+                || worldStats.blockBreakdownUpdatedAtMs <= 0;
 
         if (breakdownChanged)
         {
@@ -771,37 +771,9 @@ public final class MiningStats
             worldStats.blockBreakdownSource = Configs.BLOCK_BREAKDOWN_SOURCE_MINECRAFT_STATS;
             worldStats.blockBreakdownUpdatedAtMs = now;
             worldStats.lastSeenAt = now;
-        }
-
-        if (breakdownChanged)
-        {
             Configs.saveToFile();
             CloudSyncManager.syncHeartbeat();
         }
-    }
-
-    public static void mergeLegacyStatsBlockBreakdown(Map<String, Long> breakdown, long now)
-    {
-        Configs.WorldStatsEntry worldStats = touchCurrentWorldStats(now);
-        Map<String, Long> merged = new LinkedHashMap<>(Configs.sanitizeBlockBreakdown(worldStats.blockBreakdown));
-        adjustedRawBreakdown(breakdown).forEach((id, count) -> merged.merge(id, count, Math::max));
-        if (merged.equals(worldStats.blockBreakdown)) return;
-        worldStats.blockBreakdown = merged;
-        // This is a partial breakdown, never an authoritative all-variant vanilla snapshot.
-        worldStats.blockBreakdownSource = Configs.BLOCK_BREAKDOWN_SOURCE_LOCAL_OBSERVED;
-        worldStats.blockBreakdownUpdatedAtMs = now;
-        worldStats.lastSeenAt = now;
-        Configs.saveToFile();
-    }
-
-    private static Map<String, Long> adjustedRawBreakdown(Map<String, Long> breakdown)
-    {
-        Map<String, Long> adjusted = new LinkedHashMap<>();
-        Configs.sanitizeBlockBreakdown(breakdown).forEach((id, raw) -> {
-            long count = adjustRawBlock("vanilla", id, raw);
-            if (count > 0) adjusted.put(id, count);
-        });
-        return adjusted;
     }
 
     public static String getSessionDurationClock()
@@ -1464,15 +1436,14 @@ public final class MiningStats
             return;
         }
 
+        // Session and live collection counters still retain the exact local variant.
+        if (Configs.BLOCK_BREAKDOWN_SOURCE_MINECRAFT_STATS.equals(worldStats.blockBreakdownSource)) return;
         if (worldStats.blockBreakdown == null)
         {
             worldStats.blockBreakdown = new LinkedHashMap<>();
         }
         worldStats.blockBreakdown.merge(key, 1L, Long::sum);
-        if (Configs.BLOCK_BREAKDOWN_SOURCE_MINECRAFT_STATS.equals(worldStats.blockBreakdownSource) == false)
-        {
-            worldStats.blockBreakdownSource = Configs.BLOCK_BREAKDOWN_SOURCE_LOCAL_OBSERVED;
-        }
+        worldStats.blockBreakdownSource = Configs.BLOCK_BREAKDOWN_SOURCE_LOCAL_OBSERVED;
         worldStats.blockBreakdownUpdatedAtMs = now;
     }
 

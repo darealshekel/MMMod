@@ -19,6 +19,8 @@ public abstract class LegacyStatsMixin implements NativeWorldPlaytime.Source {
     @Inject(method = "handleStats", at = @At("RETURN"))
     private void mmm$captureStats(StatsS2CPacket packet, CallbackInfo ci) {
         mmm$clock.observe(packet.getStats().get(net.minecraft.stat.Stats.MINUTES_PLAYED), System.nanoTime());
-        BlockBreakdownTracker.captureVanillaStats(Minecraft.getInstance(), System.currentTimeMillis());
+        Minecraft client = Minecraft.getInstance();
+        if (client.getNetworkHandler() == (Object) this)
+            BlockBreakdownTracker.onStatsReceived(client, packet.getStats(), System.currentTimeMillis());
     }
 }

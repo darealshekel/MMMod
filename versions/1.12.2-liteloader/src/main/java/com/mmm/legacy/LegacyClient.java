@@ -118,6 +118,7 @@ public final class LegacyClient {
         }
         activeWorld = null;
         observedWorld = null;
+        BlockBreakdownTracker.reset();
         com.mmm.timer.MmmBlockBreakDetector.clear();
         CloudSyncManager.resetForDisconnect();
         MiningStats.flushExcludedMining();

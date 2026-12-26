@@ -9,11 +9,19 @@ import com.mmm.timer.MmmTimerState;
 import com.mmm.timer.MmmBlockBreakDetector;
 import com.mmm.sync.SourceLeaderboardEntry;
 import com.mmm.sync.SourceLeaderboardSnapshot;
+import com.mmm.sync.BlockBreakdownPayloads;
+import com.mmm.storage.WorldSessionContext;
+import com.mmm.tracker.BlockBreakdownTracker;
 import com.mmm.tracker.MiningStats;
+import java.util.Map;
 import java.time.Duration;
 import java.lang.reflect.Field;
 import net.minecraft.Bootstrap;
 import net.minecraft.block.Blocks;
+import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
+import net.minecraft.stat.PlayerStats;
+import net.minecraft.stat.Stat;
+import net.minecraft.stat.Stats;
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -44,6 +52,43 @@ class LegacyIntegrationTest {
         @Override public net.minecraft.block.state.BlockState getBlockState(net.minecraft.util.math.BlockPos pos) {
             return Blocks.OBSIDIAN.defaultState();
         }
+    }
+
+    private static final class StatsConnection extends ClientPlayNetworkHandler {
+        int requests;
+        private StatsConnection(net.minecraft.client.Minecraft client) { super(client, null, null, null); }
+        @Override public void sendPacket(net.minecraft.network.packet.Packet<?> packet) {
+            assertInstanceOf(net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket.class, packet);
+            requests++;
+        }
+    }
+
+    private StatsConnection requestStats() throws Exception {
+        if (Stats.blockMined(Blocks.STONE) == null) {
+            var init = Stats.class.getDeclaredMethod("initBlocksMinedStats");
+            init.setAccessible(true);
+            init.invoke(null);
+        }
+        if (client.world == null) client.world = (HeadlessWorld) allocator().allocateInstance(HeadlessWorld.class);
+        var connection = new StatsConnection(client);
+        var field = client.player.getClass().getField("networkHandler");
+        field.setAccessible(true);
+        field.set(client.player, connection);
+        ((HeadlessPlayer) client.player).stats = new PlayerStats();
+        BlockBreakdownTracker.requestStatsOnWorldJoin();
+        BlockBreakdownTracker.onClientTick(client, System.currentTimeMillis() + 2_000);
+        assertEquals(1, connection.requests);
+        return connection;
+    }
+
+    private void receive(Map<Stat, Integer> packet) {
+        var response = new net.minecraft.network.packet.s2c.play.StatsS2CPacket(packet);
+        client.getNetworkHandler().handleStats(response);
+        BlockBreakdownTracker.onStatsReceived(client, response.getStats(), System.currentTimeMillis());
+    }
+
+    private com.google.gson.JsonObject breakdown() {
+        return BlockBreakdownPayloads.buildCurrentWorldBlockBreakdown(WorldSessionContext.getCurrentWorldInfo());
     }
 
     public static final class TestFlags {
@@ -103,6 +148,7 @@ class LegacyIntegrationTest {
     }
     @AfterEach void flush() throws Exception {
         try {
+            BlockBreakdownTracker.reset();
             MiningStats.finaliseSession();
             AsyncPersistence.flush(Duration.ofSeconds(3));
             Configs.WORLD_STATS.clear();
@@ -224,16 +270,9 @@ class LegacyIntegrationTest {
             assertFalse(MmmBlockBreakDetector.awaitingExcludedBreak());
             assertEquals(1, MiningStats.adjustRawTotal("Offset check", 1), "Failed or denied breaks incur no offset");
             MmmBlockBreakDetector.completeBreak(attempt, true);
-            if (net.minecraft.stat.Stats.blockMined(Blocks.OBSIDIAN) == null) {
-                var init = net.minecraft.stat.Stats.class.getDeclaredMethod("initBlocksMinedStats");
-                init.setAccessible(true);
-                init.invoke(null);
-            }
-            var stats = new net.minecraft.stat.PlayerStats();
-            ((HeadlessPlayer) client.player).stats = stats;
-            stats.set(client.player, net.minecraft.stat.Stats.blockMined(Blocks.OBSIDIAN), 1);
-            stats.set(client.player, net.minecraft.stat.Stats.blockMined(Blocks.CLAY), 8);
-            com.mmm.tracker.BlockBreakdownTracker.captureVanillaStats(client, System.currentTimeMillis());
+            requestStats();
+            receive(Map.of(Stats.MINUTES_PLAYED, 150, Stats.blockMined(Blocks.OBSIDIAN), 1, Stats.blockMined(Blocks.CLAY), 8));
+            assertFalse(BlockBreakdownTracker.hasCurrentCapture(client));
             MmmBlockBreakDetector.acknowledged(pos, Blocks.AIR.defaultState());
             MmmBlockBreakDetector.acknowledged(pos, Blocks.AIR.defaultState());
             com.mmm.tracker.BlockBreakdownTracker.onClientTick(client, System.currentTimeMillis());
@@ -245,7 +284,6 @@ class LegacyIntegrationTest {
             client.world = null;
             long now = System.currentTimeMillis();
             MiningStats.applyScoreboardTotalMined(1, "Digs", true, now);
-            MiningStats.mergeLegacyStatsBlockBreakdown(java.util.Map.of("minecraft:obsidian", 1L), now);
             assertEquals(lifetime, Configs.totalBlocksMined);
             assertEquals(0L, MiningStats.getCurrentSourceTotalMined());
             assertEquals(0L, MiningStats.getSessionTotal());
@@ -255,7 +293,9 @@ class LegacyIntegrationTest {
             MiningStats.recordBlockMined(Blocks.OBSIDIAN);
             for (int i = 0; i < 2; i++) {
                 MiningStats.applyScoreboardTotalMined(2, "Digs", true, now + i + 1);
-                MiningStats.mergeLegacyStatsBlockBreakdown(java.util.Map.of("minecraft:obsidian", 2L), now);
+                client.world = (HeadlessWorld) allocator().allocateInstance(HeadlessWorld.class);
+                receive(Map.of(Stats.blockMined(Blocks.OBSIDIAN), 2));
+                client.world = null;
             }
             assertEquals(lifetime + 1L, Configs.totalBlocksMined);
             assertEquals(1L, MiningStats.getCurrentSourceTotalMined());
@@ -349,15 +389,108 @@ class LegacyIntegrationTest {
         assertEquals(1, MmmTimerState.getBestHourBlocks());
     }
 
-    @Test void legacyPartialStatsKeepObservedVariants() {
+    @Test void cumulativeStatsReplaceObservationsAndRefreshWithoutCountingAliases() throws Exception {
         MiningStats.recordBlockMined(Blocks.STONE, null, Blocks.STONE.getStateFromMetadata(3));
-        MiningStats.mergeLegacyStatsBlockBreakdown(java.util.Map.of("minecraft:obsidian", 123L), System.currentTimeMillis());
-        String worldId = com.mmm.storage.WorldSessionContext.getCurrentWorldInfo().id();
-        var stats = Configs.WORLD_STATS.stream().filter(s -> s.worldId.equals(worldId)).findFirst().orElseThrow();
-        assertEquals(1L, stats.blockBreakdown.get("minecraft:diorite"));
-        assertEquals(123L, stats.blockBreakdown.get("minecraft:obsidian"));
-        assertTrue(LegacyBlockIds.hasAmbiguousMinedStat("minecraft:stone"));
-        assertFalse(LegacyBlockIds.hasAmbiguousMinedStat("minecraft:obsidian"));
+        assertEquals("local_observed", breakdown().get("source").getAsString());
+        var connection = requestStats();
+        assertSame(Stats.blockMined(Blocks.DIRT), Stats.blockMined(Blocks.GRASS));
+        assertSame(Stats.blockMined(Blocks.REDSTONE_ORE), Stats.blockMined(Blocks.LIT_REDSTONE_ORE));
+        receive(Map.of());
+        receive(Map.of(Stats.blockMined(Blocks.CLAY), 8));
+        receive(Map.of(Stats.MINUTES_PLAYED, 200));
+        assertFalse(BlockBreakdownTracker.hasCurrentCapture(client));
+        assertEquals("local_observed", breakdown().get("source").getAsString());
+        receive(Map.of(Stats.MINUTES_PLAYED, 300, Stats.blockMined(Blocks.STONE), 20,
+                Stats.blockMined(Blocks.GRASS), 7, Stats.blockMined(Blocks.LIT_REDSTONE_ORE), 5,
+                Stats.blockMined(Blocks.LOG), 4, Stats.blockMined(Blocks.GLASS), 100));
+        assertTrue(BlockBreakdownTracker.hasCurrentCapture(client));
+        var payload = breakdown();
+        assertEquals("minecraft_stats", payload.get("source").getAsString());
+        assertEquals("local_player", payload.get("scope").getAsString());
+        assertTrue(payload.get("filtered").getAsBoolean());
+        assertFalse(payload.get("authoritative_total").getAsBoolean());
+        Map<String, Long> items = new java.util.HashMap<>();
+        for (var row : payload.getAsJsonArray("items")) {
+            var item = row.getAsJsonObject();
+            assertNull(items.put(item.get("block_id").getAsString(), item.get("count").getAsLong()));
+        }
+        assertEquals(Map.of("minecraft:stone", 20L, "minecraft:dirt", 7L, "minecraft:redstone_ore", 5L,
+                "minecraft:oak_log", 4L, "minecraft:clay", 8L), items);
+        assertEquals(items.values().stream().mapToLong(Long::longValue).sum(), payload.get("total_count").getAsLong());
+        client.world = null;
+        MiningStats.recordBlockMined(Blocks.STONE, null, Blocks.STONE.getStateFromMetadata(3));
+        assertEquals(2L, MiningStats.getCurrentSession().blockBreakdown.get("minecraft:diorite"));
+        assertEquals(payload, breakdown(), "Local mines cannot mutate or re-date vanilla evidence");
+        client.world = (HeadlessWorld) allocator().allocateInstance(HeadlessWorld.class);
+        BlockBreakdownTracker.onClientTick(client, System.currentTimeMillis() + 65_000);
+        assertEquals(2, connection.requests);
+        receive(Map.of(Stats.blockMined(Blocks.STONE), 21));
+        receive(Map.of(Stats.blockMined(Blocks.STONE), 21));
+        assertEquals(45L, breakdown().get("total_count").getAsLong());
+        receive(Map.of(Stats.blockMined(Blocks.STONE), -1));
+        assertEquals(45L, breakdown().get("total_count").getAsLong(), "Invalid cache cannot replace a good snapshot");
+        ((HeadlessPlayer) client.player).stats = new PlayerStats();
+        receive(Map.of(Stats.MINUTES_PLAYED, 30, Stats.blockMined(Blocks.CLAY), 1));
+        assertFalse(BlockBreakdownTracker.hasCurrentCapture(client));
+        assertEquals(payload.get("source"), breakdown().get("source"));
+        assertEquals(45L, breakdown().get("total_count").getAsLong());
+    }
+
+    @Test void emptyUnsolicitedAndNonSurvivalRepliesCannotEstablishCapture() throws Exception {
+        requestStats();
+        var player = (HeadlessPlayer) client.player;
+        var packet = Map.of(Stats.MINUTES_PLAYED, 10, Stats.blockMined(Blocks.STONE), 12);
+        player.creative = true;
+        receive(packet);
+        player.creative = false;
+        player.spectator = true;
+        receive(packet);
+        player.spectator = false;
+        receive(Map.of());
+        receive(Map.of(Stats.blockMined(Blocks.STONE), 13));
+        assertNull(breakdown());
+        BlockBreakdownTracker.requestStatsOnWorldJoin();
+        receive(packet);
+        assertFalse(BlockBreakdownTracker.hasCurrentCapture(client));
+        assertNull(breakdown());
+    }
+
+    @Test void distinctCatalogIdsSharingAStatUseItsFirstKeyForCountsAndOffsets() throws Exception {
+        requestStats();
+        var field = Stats.class.getDeclaredField("BLOCKS_MINED");
+        field.setAccessible(true);
+        Stat[] counters = (Stat[]) field.get(null);
+        int clay = net.minecraft.block.Block.getId(Blocks.CLAY);
+        Stat original = counters[clay];
+        try {
+            counters[clay] = Stats.blockMined(Blocks.STONE);
+            MiningStats.recordBlockMined(Blocks.CLAY, null, Blocks.CLAY.defaultState(), true);
+            receive(Map.of(Stats.MINUTES_PLAYED, 100, Stats.blockMined(Blocks.STONE), 10));
+            var payload = breakdown();
+            assertEquals(9L, payload.get("total_count").getAsLong());
+            var items = payload.getAsJsonArray("items");
+            assertEquals(1, items.size());
+            assertEquals("minecraft:stone", items.get(0).getAsJsonObject().get("block_id").getAsString());
+        } finally {
+            counters[clay] = original;
+        }
+    }
+
+    @Test void variantOffsetsAreAppliedOncePerVanillaCounter() throws Exception {
+        requestStats();
+        MiningStats.recordBlockMined(Blocks.STONE, null, Blocks.STONE.getStateFromMetadata(3), true);
+        MiningStats.recordBlockMined(Blocks.GRASS, null, Blocks.GRASS.defaultState(), true);
+        MiningStats.recordBlockMined(Blocks.LOG, null, Blocks.LOG.getStateFromMetadata(5), true);
+        MiningStats.recordBlockMined(Blocks.RED_MUSHROOM_BLOCK, null, Blocks.RED_MUSHROOM_BLOCK.getStateFromMetadata(10), true);
+        receive(Map.of(Stats.MINUTES_PLAYED, 150, Stats.blockMined(Blocks.STONE), 1,
+                Stats.blockMined(Blocks.DIRT), 1, Stats.blockMined(Blocks.LOG), 1,
+                Stats.blockMined(Blocks.RED_MUSHROOM_BLOCK), 1));
+        assertEquals("minecraft_stats", breakdown().get("source").getAsString());
+        assertEquals(0L, breakdown().get("total_count").getAsLong());
+        assertEquals(0, breakdown().getAsJsonArray("items").size());
+        receive(Map.of(Stats.blockMined(Blocks.LOG), 11, Stats.blockMined(Blocks.BROWN_MUSHROOM_BLOCK), 3));
+        assertEquals(13L, breakdown().get("total_count").getAsLong());
+        assertEquals(0, MiningStats.getSessionTotal());
     }
 
     @Test void escapeMenuPausesOnlySingleplayerAndPreservesManualPause() throws Exception {

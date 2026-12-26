@@ -15,6 +15,7 @@ import com.mmm.storage.SessionHistory;
 import com.mmm.storage.MiningCalendarStore;
 import com.mmm.storage.WorldIdentity;
 import com.mmm.storage.WorldSessionContext;
+import com.mmm.tracker.BlockBreakdownTracker;
 import com.mmm.tracker.MiningStats;
 import com.mmm.tracker.SourceTotalPolicy;
 import com.mmm.util.MmmDebugLogger;
@@ -1361,7 +1362,10 @@ public final class CloudSyncManager
         payload.add("current_world_totals", buildCurrentWorldTotals(worldInfo, sourceEvidence.playerTotalDigs()));
 
         JsonObject currentWorldBlockBreakdown = BlockBreakdownPayloads.buildCurrentWorldBlockBreakdown(worldInfo);
-        if (currentWorldBlockBreakdown != null)
+        // Shared storage may contain a snapshot from another version or connection.
+        if (currentWorldBlockBreakdown != null
+                && (!Configs.BLOCK_BREAKDOWN_SOURCE_MINECRAFT_STATS.equals(currentWorldBlockBreakdown.get("source").getAsString())
+                    || BlockBreakdownTracker.hasCurrentCapture(client)))
         {
             payload.add("current_world_block_breakdown", currentWorldBlockBreakdown);
         }

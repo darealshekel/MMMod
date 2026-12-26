@@ -18,6 +18,13 @@ public final class LegacyBlockIds {
 
     private LegacyBlockIds() {}
 
+    // 1.12 records one counter per block, not per metadata value. Use a stable
+    // representative even when the default state changes or an alias sorts first.
+    public static String minedStatId(String id) {
+        if ("minecraft:grass".equals(id) || "minecraft:farmland".equals(id)) return "minecraft:dirt";
+        return canonicalId(id, 0);
+    }
+
     public static boolean hasAmbiguousMinedStat(String id) {
         return switch (id) {
             case "minecraft:stone", "minecraft:dirt", "minecraft:sand", "minecraft:sandstone", "minecraft:red_sandstone",

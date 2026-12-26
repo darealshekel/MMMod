@@ -2,6 +2,7 @@ param(
     [string]$PrismRoot = "$env:APPDATA/PrismLauncher",
     [int]$TimeoutSeconds = 60,
     [switch]$TransportProbe,
+    [switch]$StatsProbe,
     [switch]$RuntimeProbe,
     [string]$CompatibilityModsPath = ''
 )
@@ -17,6 +18,10 @@ foreach ($directory in @($game, $natives, $smokeHome, $appdata, "$game/mods")) {
 $release = (Get-Content (Join-Path $root '../../release.properties') | Where-Object { $_ -match '^mod_version=' }) -replace '^mod_version=', ''
 if ($release -notmatch '^\d+(\.\d+){2,}$') { throw 'Invalid shared release version.' }
 $mod = Join-Path $root "build/libs/mmm-$release+1.12.2-liteloader-development.jar"
+if ($StatsProbe) {
+    $mod = Join-Path $root "build/libs/mmm-$release+1.12.2-liteloader.litemod"
+    if (!(Test-Path -LiteralPath $mod)) { throw 'Run releaseLiteMod compileJava8Probe first.' }
+}
 if (!(Test-Path -LiteralPath $mod)) { throw 'Run verifyDevelopmentArtifact first.' }
 Copy-Item -LiteralPath $mod -Destination "$game/mods/mmm-development.litemod" -Force
 if ($CompatibilityModsPath) {
@@ -76,13 +81,14 @@ $arguments = @(
     '--gameDir', $game, '--assetsDir', "$PrismRoot/assets", '--assetIndex', '1.12',
     '--username', 'MMMPortTest', '--version', '1.12.2', '--accessToken', '0', '--userType', 'legacy', '--width', '1280', '--height', '720'
 )
-if ($TransportProbe) {
+if ($TransportProbe -or $StatsProbe) {
     $classpath.Insert(0, $mod)
     $classpath.Insert(0, (Join-Path $root 'build/java8-probe'))
-    $arguments = @('-Xmx256M', "-Duser.home=$smokeHome", '-cp', ($classpath -join ';'),
-        'com.mmm.liteloader.probe.Java8TransportProbe', $game)
+    $probe = if ($StatsProbe) { 'Java8StatsProbe' } else { 'Java8TransportProbe' }
+    $arguments = @('-Xmx256M', '-XX:+UseSerialGC', '-Djava.util.concurrent.ForkJoinPool.common.parallelism=2', "-Duser.home=$smokeHome", '-cp', ($classpath -join ';'),
+        "com.mmm.liteloader.probe.$probe", $game)
 }
-$logPrefix = if ($TransportProbe) { 'java8-transport' } elseif ($RuntimeProbe) { 'runtime' } else { 'smoke' }
+$logPrefix = if ($StatsProbe) { 'java8-stats' } elseif ($TransportProbe) { 'java8-transport' } elseif ($RuntimeProbe) { 'runtime' } else { 'smoke' }
 if ($CompatibilityModsPath) { $logPrefix += '-compat' }
 $stdout = Join-Path $root "build/$logPrefix-stdout.log"
 $stderr = Join-Path $root "build/$logPrefix-stderr.log"
@@ -104,6 +110,9 @@ try {
 }
 Get-Content -LiteralPath $stdout -Tail 90
 Get-Content -LiteralPath $stderr -Tail 40
+if ($StatsProbe -and ($process.ExitCode -ne 0 -or !(Select-String -LiteralPath $stdout -SimpleMatch 'JAVA8_STATS_OK' -Quiet))) {
+    throw 'Java 8 packaged vanilla stats probe did not pass.'
+}
 if ($TransportProbe -and !(Select-String -LiteralPath $stdout -SimpleMatch 'JAVA8_TRANSPORT_OK' -Quiet)) {
     throw 'Java 8 packaged HTTP transport probe did not pass.'
 }
