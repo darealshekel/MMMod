@@ -2,6 +2,7 @@ package com.mmm.ui;
 
 import com.mmm.MMM;
 import com.mmm.config.Configs;
+import com.mmm.storage.SessionData;
 import com.mmm.sync.WebsiteLinkManager;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,6 +17,7 @@ import net.minecraft.client.gui.components.Button;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Screenshot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
 
@@ -48,6 +50,13 @@ public final class ProgressShareScreen extends com.mmm.ui.CompatScreen
         boolean linked = WebsiteLinkManager.hasPersistedLink() && uuid != null
                 && uuid.toString().equalsIgnoreCase(Configs.websiteLinkedMinecraftUuid);
         this.profileUrl = linked ? "https://www.mmmaniacs.com/player/" + playerName.toLowerCase(Locale.ROOT) : "";
+    }
+
+    public static ProgressShareScreen session(Screen parent, SessionData data, String worldName)
+    {
+        return new ProgressShareScreen(parent, "Session Summary", worldName, new BoardItemIcon(Items.DIAMOND_PICKAXE),
+                ProgressShareData.session(data.totalBlocks, data.getActiveDurationMs(), data.getWallDurationMs(),
+                        data.getAverageBlocksPerHour(), data.getBestHourBlocks()));
     }
 
     public static ProgressShareScreen collection(Screen parent, String name, String id, long count, String scope, ItemStack icon)
@@ -86,7 +95,8 @@ public final class ProgressShareScreen extends com.mmm.ui.CompatScreen
     {
         int panelX = (width - panelWidth()) / 2;
         int ww = 420, xx = 0, yy = 0;
-        BoardMenuChrome.editor(context, font, width, height, "Collections / Share");
+        BoardMenuChrome.editor(context, font, width, height, parent instanceof com.mmm.hud.SummaryScreen
+                ? "Session / Share" : "Collections / Share");
         context.pose().pushMatrix();
         context.pose().translate(panelX, panelY());
         context.pose().scale(panelScale(), panelScale());

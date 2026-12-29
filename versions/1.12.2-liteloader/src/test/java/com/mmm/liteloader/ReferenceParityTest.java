@@ -47,6 +47,12 @@ class ReferenceParityTest {
                         .replace("                SHOW_ACTIVE_DIGGERS,", "                SHOW_UNEARTHED_BOSS_BAR,\n                SHOW_ACTIVE_DIGGERS,");
                 // Compare to the opt-in HUD, not the 1.21 variant that shares the tab indicator setting.
                 String sharedConfig = Files.readString(root.resolve("adapters/shared/src/main/java/com/mmm/config/Configs.java"));
+                var hands = sharedConfig.lines().filter(line -> line.matches(".*public static final Config(Boolean|Double) (HAND_VIEW|SHOW_ARMS|MAIN_HAND_SIZE|OFF_HAND_SIZE) =.*")).toList();
+                assertEquals(4, hands.size());
+                baseline = baseline.replace("        public static final ConfigBoolean NO_SWINGING_ANIMATION",
+                        String.join("\n", hands) + "\n        public static final ConfigBoolean NO_SWINGING_ANIMATION")
+                        .replace("                SMALL_DIG_ITEM_SCALE,",
+                                "                SMALL_DIG_ITEM_SCALE,\n                HAND_VIEW,\n                SHOW_ARMS,\n                MAIN_HAND_SIZE,\n                OFF_HAND_SIZE,");
                 String swing = sharedConfig.lines().filter(line -> line.contains("public static final ConfigInteger MINING_SWING_SPEED =")).findFirst().orElseThrow();
                 baseline = baseline.replace("        public static final ConfigBoolean BREAKING_INDICATORS",
                         swing + "\n        public static final ConfigBoolean BREAKING_INDICATORS")

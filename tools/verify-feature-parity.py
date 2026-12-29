@@ -26,6 +26,12 @@ SUITES = {
 }
 LEGACY_COMPONENTS = (QA / "LegacyComponentParityTest.java", "qa.LegacyComponentParityTest",
                      ["com.mmm.tags.LegacyNameFormatter", "com.mmm.tags.LegacyNameColor"])
+SESSION_SUITES = {
+    "handView": (SHARED / "feature/HandViewTest.java", "com.mmm.feature.HandViewTest",
+                 ["com.mmm.feature.HandView"]),
+    "flight": (SHARED / "flight/FlightStoreTest.java", "com.mmm.flight.FlightStoreTest",
+               ["com.mmm.flight.FlightStore", "com.mmm.flight.FlightLog", "com.mmm.flight.FlightPlayback"]),
+}
 
 
 def read(path):
@@ -198,7 +204,11 @@ def inspect(args, wrapper, junit_cp, parent, expected):
         cp = os.pathsep.join(p.as_posix() for p in [classes, archive, *junit_cp, *game_cp])
         compile_args = ["-proc:none", "-implicit:none", "-sourcepath", str(classes), "-cp", cp, "-d", classes]
         tool(args.jdk, "javac", [*compile_args, QA / "FixtureLauncher.java"], work)
-        suites = dict(SUITES, nameComponents=LEGACY_COMPONENTS) if legacy else SUITES
+        suites = SUITES.copy()
+        if legacy:
+            suites["nameComponents"] = LEGACY_COMPONENTS
+        if tuple(map(int, args.release.split("."))) >= (1, 0, 26):
+            suites.update(SESSION_SUITES)
         for key, (fixture, test, subjects) in suites.items():
             check = row["suites"][key] = {}
             missing = [s for s in subjects if s.replace(".", "/") + ".class" not in names]
@@ -228,7 +238,7 @@ def inspect(args, wrapper, junit_cp, parent, expected):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", action="append", choices=[w["id"] for w in read(ROOT / "versions.json")])
-    parser.add_argument("--release", default="1.0.24")
+    parser.add_argument("--release", default=(ROOT / "release.properties").read_text().strip().split("=", 1)[1])
     parser.add_argument("--matrix", type=Path, help="pin exact archive hashes to a verify-anti-flc matrix.txt")
     parser.add_argument("--jdk", type=Path, default=os.environ.get("JAVA26_HOME") or os.environ.get("JAVA_HOME"))
     parser.add_argument("--gradle-home", type=Path, default=os.environ.get("GRADLE_USER_HOME") or Path.home() / ".gradle")

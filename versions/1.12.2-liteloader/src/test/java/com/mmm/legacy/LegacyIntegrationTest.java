@@ -2,6 +2,8 @@ package com.mmm.legacy;
 
 import com.mmm.config.Configs;
 import com.mmm.config.FeatureToggle;
+import com.mmm.flight.FlightPlayback;
+import com.mmm.flight.FlightRecorder;
 import com.mmm.storage.AsyncPersistence;
 import com.mmm.storage.SessionData;
 import com.mmm.storage.SessionHistory;
@@ -49,6 +51,7 @@ class LegacyIntegrationTest {
 
     private static final class HeadlessWorld extends net.minecraft.client.world.ClientWorld {
         private HeadlessWorld() { super(null, null, 0, null, null); }
+        @Override public boolean isChunkLoaded(net.minecraft.util.math.BlockPos pos, boolean allowEmpty) { return false; }
         @Override public net.minecraft.block.state.BlockState getBlockState(net.minecraft.util.math.BlockPos pos) {
             return Blocks.OBSIDIAN.defaultState();
         }
@@ -177,6 +180,36 @@ class LegacyIntegrationTest {
         assertEquals(12, MmmTimerState.getCurrentHourBlocks());
         assertEquals(12, MmmTimerState.getBestHourBlocks());
         assertEquals(MmmTimerState.getBestHourBlocks(), MiningStats.getCurrentSession().getBestHourBlocks());
+    }
+
+    @Test void confirmedBreakSurvivesMissingTerrainAndShortSessionFinish() throws Exception {
+        client.world = (HeadlessWorld) allocator().allocateInstance(HeadlessWorld.class);
+        Field dimension = net.minecraft.world.World.class.getField("dimension");
+        dimension.setAccessible(true);
+        dimension.set(client.world, new net.minecraft.world.dimension.OverworldDimension());
+        var pos = new net.minecraft.util.math.BlockPos(21, 63, -19);
+        var diorite = Blocks.STONE.getStateFromMetadata(3);
+        MiningStats.recordBlockMined(Blocks.STONE, pos, diorite, true, false);
+        assertTrue(FlightRecorder.preview(MiningStats.getCurrentSession()).empty());
+        MiningStats.recordBlockMined(Blocks.STONE, pos, diorite, false, true);
+        assertTrue(FlightRecorder.available(MiningStats.getCurrentSession()));
+        var finished = MiningStats.finaliseSession();
+        assertEquals(1, finished.totalBlocks);
+        AsyncPersistence.flush(Duration.ofSeconds(3));
+        var recent = FlightRecorder.latestShort();
+        assertNotNull(recent);
+        assertEquals(finished.startTimeMs, recent.session().startTimeMs);
+        assertEquals(finished.blockBreakdown, recent.session().blockBreakdown);
+        var materials = new java.util.HashSet<String>();
+        var playback = new FlightPlayback(FlightRecorder.preview(recent.session()), id -> {
+            materials.add(id);
+            return null;
+        });
+        assertEquals("minecraft:overworld", playback.dimension());
+        playback.skip();
+        playback.draw(new int[160 * 90], 160, 90);
+        assertTrue(materials.contains("minecraft:diorite"));
+        assertEquals(4, playback.visibleStats());
     }
 
     @Test void hudTotalRowsCanBeChosenIndependently() throws Exception {

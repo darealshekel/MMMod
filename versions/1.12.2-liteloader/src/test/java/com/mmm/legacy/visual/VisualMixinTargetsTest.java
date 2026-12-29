@@ -92,6 +92,17 @@ class VisualMixinTargetsTest {
         for (var m : mixin.methods) for (var a : m.visibleAnnotations == null ? List.<AnnotationNode>of() : m.visibleAnnotations)
             assertFalse(a.desc.endsWith("/ModifyVariable;"), "LiteLoader 0.7 cannot capture target arguments in ModifyVariable");
     }
+    @Test void handViewUsesOneIsolatedTransformAndBothArmPaths() throws Exception {
+        String owner = "net.minecraft.client.render.ItemInHandRenderer";
+        var hand = method(owner, "renderHandInFirstPerson",
+                "(Lnet/minecraft/client/entity/living/player/ClientPlayerEntity;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/item/ItemStack;F)V");
+        String gl = "net/minecraft/client/render/platform/GlStateManager";
+        assertEquals(1, count(hand, n -> invoke(n, gl, "pushMatrix", "()V")));
+        assertEquals(1, count(hand, n -> invoke(n, gl, "popMatrix", "()V")));
+        assertTrue(read(owner).fields.stream().anyMatch(f -> f.name.equals("itemInOffHand") && f.desc.equals("Lnet/minecraft/item/ItemStack;")));
+        assertNotNull(method(owner, "renderHand", "(FFLnet/minecraft/entity/living/Arm;)V"));
+        assertNotNull(method(owner, "renderArm", "(Lnet/minecraft/entity/living/Arm;)V"));
+    }
     @Test void itemScalingWrapsVanillaModelAndGlintTogether() throws Exception {
         var render = method("net.minecraft.client.render.entity.ItemRenderer", "renderItemInHand",
                 "(Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/render/model/block/BakedModel;Lnet/minecraft/client/resource/model/ModelTransformations$Type;Z)V");

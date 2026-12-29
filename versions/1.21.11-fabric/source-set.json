@@ -1,5 +1,12 @@
 {
   "main": {
+    "com/mmm/mixin/HandViewMixin.java": "adapters/shared/compat/1.21.10-fabric/src/main/java/com/mmm/mixin/HandViewMixin.java",
+    "com/mmm/flight/FlightLog.java": "core/src/main/java/com/mmm/flight/FlightLog.java",
+    "com/mmm/flight/FlightMesh.java": "versions/1.21.11-fabric/src/main/java/com/mmm/flight/FlightMesh.java",
+    "com/mmm/flight/FlightTimeline.java": "core/src/main/java/com/mmm/flight/FlightTimeline.java",
+    "com/mmm/flight/FlightRecorder.java": "adapters/shared/src/main/java/com/mmm/flight/FlightRecorder.java",
+    "com/mmm/flight/SessionFlight.java": "versions/1.21.11-fabric/src/main/java/com/mmm/flight/SessionFlight.java",
+    "com/mmm/flight/FlightWorld.java": "versions/1.21.11-fabric/src/main/java/com/mmm/flight/FlightWorld.java",
     "com/mmm/hud/HudPositions.java": "core/src/main/java/com/mmm/hud/HudPositions.java",
     "com/mmm/feature/MiningSwing.java": "core/src/main/java/com/mmm/feature/MiningSwing.java",
     "com/mmm/mixin/MiningSwingInputMixin.java": "adapters/shared/compat/yarn-swing/src/main/java/com/mmm/mixin/MiningSwingInputMixin.java",
@@ -259,9 +266,17 @@
     "com/mmm/tracker/SessionAntiCheatCounters.java": "core/src/main/java/com/mmm/tracker/SessionAntiCheatCounters.java",
     "com/mmm/tracker/WeeklyFastest100kTracker.java": "core/src/main/java/com/mmm/tracker/WeeklyFastest100kTracker.java",
     "com/mmm/sync/PushTokenState.java": "core/src/main/java/com/mmm/sync/PushTokenState.java",
-    "com/mmm/sync/CompetitionSyncSwitches.java": "core/src/main/java/com/mmm/sync/CompetitionSyncSwitches.java"
+    "com/mmm/sync/CompetitionSyncSwitches.java": "core/src/main/java/com/mmm/sync/CompetitionSyncSwitches.java",
+    "com/mmm/flight/FlightStore.java": "core/src/main/java/com/mmm/flight/FlightStore.java",
+    "com/mmm/flight/FlightPlayback.java": "core/src/main/java/com/mmm/flight/FlightPlayback.java",
+    "com/mmm/flight/FlightRaster.java": "core/src/main/java/com/mmm/flight/FlightRaster.java",
+    "com/mmm/flight/FlightPlatform.java": "adapters/shared/compat/1.21.11-fabric/src/main/java/com/mmm/flight/FlightPlatform.java",
+    "com/mmm/flight/FlightIdentity.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/flight/FlightIdentity.java",
+    "com/mmm/feature/HandView.java": "core/src/main/java/com/mmm/feature/HandView.java"
   },
   "test": {
+    "com/mmm/flight/FlightLogTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightLogTest.java",
+    "com/mmm/flight/FlightTimelineTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightTimelineTest.java",
     "com/mmm/hud/HudPositionsTest.java": "shared-tests/src/test/java/com/mmm/hud/HudPositionsTest.java",
     "com/mmm/feature/MiningSwingTest.java": "shared-tests/src/test/java/com/mmm/feature/MiningSwingTest.java",
     "com/mmm/sync/SyncSnapshotIdentityTest.java": "shared-tests/src/test/java/com/mmm/sync/SyncSnapshotIdentityTest.java",
@@ -366,7 +381,9 @@
     "com/mmm/sync/PushTokenStateTest.java": "shared-tests/src/test/java/com/mmm/sync/PushTokenStateTest.java",
     "com/mmm/tracker/TweakerooFastLeftClickTest.java": "shared-tests/src/test/java/com/mmm/tracker/TweakerooFastLeftClickTest.java",
     "com/mmm/sync/CompetitionSyncSwitchesTest.java": "shared-tests/src/test/java/com/mmm/sync/CompetitionSyncSwitchesTest.java",
-    "com/mmm/sync/PendingSyncQueueForcePushTest.java": "shared-tests/src/test/java/com/mmm/sync/PendingSyncQueueForcePushTest.java"
+    "com/mmm/sync/PendingSyncQueueForcePushTest.java": "shared-tests/src/test/java/com/mmm/sync/PendingSyncQueueForcePushTest.java",
+    "com/mmm/flight/FlightRasterTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightRasterTest.java",
+    "com/mmm/flight/FlightStoreTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightStoreTest.java"
   },
   "resources": {
     "assets/mmm/chat-censor-terms.txt": "core/src/main/resources/assets/mmm/chat-censor-terms.txt"

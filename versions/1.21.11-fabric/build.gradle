@@ -90,6 +90,12 @@ if (project.hasProperty('smokeTest')) {
         if (project.hasProperty('achievementSmoke')) jvmArgs '-Dmmm.achievementSmoke=true'
         if (project.hasProperty('achievementBadgeSmoke')) jvmArgs '-Dmmm.achievementBadgeSmoke=true'
         if (project.hasProperty('blockOverlaySmoke')) jvmArgs '-Dmmm.blockOverlaySmoke=true'
+        if (project.hasProperty('flightSmoke')) jvmArgs '-Dmmm.flightSmoke=true'
+        if (project.hasProperty('handViewSmoke')) jvmArgs '-Dmmm.handViewSmoke=true'
+        if (project.hasProperty('flightCapture')) jvmArgs '-Dmmm.flightCapture=true'
+        if (project.hasProperty('flightRecording')) jvmArgs '-Dmmm.flightRecording=' + project.property('flightRecording')
+        if (project.hasProperty('flightSample')) jvmArgs '-Dmmm.flightSample=' + project.property('flightSample')
+        if (project.hasProperty('flightWorld')) jvmArgs '-Dmmm.flightWorld=' + project.property('flightWorld')
         if (project.hasProperty('hudSettingsSmoke')) jvmArgs '-Dmmm.hudSettingsSmoke=true'
         if (project.hasProperty('hudLayoutSmoke')) jvmArgs '-Dmmm.hudLayoutSmoke=true'
     }

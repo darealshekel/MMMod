@@ -283,19 +283,23 @@ final class MiningFeaturesSmoke
                 } else if (phase == 7 && ++ticks > 20) {
                     shot(client, "efficiency-small.png");
                     efficiency.init(client, 320, 240); checkBounds(efficiency);
-                    int before = (int)field(efficiency, "contentScroll");
-                    efficiency.mouseScrolled(270, 140, 0, -1);
-                    if ((int)field(efficiency, "contentScroll") <= before) throw new AssertionError("Summary scrolling failed");
-                    efficiency.mouseScrolled(270, 140, 0, -100);
-                    if ((int)field(efficiency, "contentScroll") != (int)field(efficiency, "maxContentScroll")) throw new AssertionError("Summary bottom unreachable");
+                    ticks = 0; phase = 8;
+                } else if (phase == 8 && ++ticks > 4) {
+                    int before = (int)field(efficiency, "leftScroll");
+                    efficiency.mouseScrolled(90, 140, 0, -1);
+                    if ((int)field(efficiency, "leftScroll") <= before) throw new AssertionError("Summary scrolling failed");
+                    efficiency.mouseScrolled(90, 140, 0, -100);
+                    if ((int)field(efficiency, "leftScroll") != (int)field(efficiency, "maxLeft")) throw new AssertionError("Summary bottom unreachable");
                     var search = (TextFieldWidget)field(efficiency, "searchField");
                     if (!search.visible) throw new AssertionError("Summary search inaccessible");
                     search.setText("stone");
                     var exit = SummaryScreen.worldExit(demo, null, "Smoke world");
                     client.setScreen(exit); exit.init(client, 320, 240); checkBounds(exit);
-                    exit.mouseScrolled(270, 140, 0, -100);
+                    button(exit, "Full details").onPress(new net.minecraft.client.input.KeyInput(257, 0, 0));
+                    checkBounds(exit);
                     if (!((TextFieldWidget)field(exit, "searchField")).visible) throw new AssertionError("World exit search inaccessible");
-                    efficiency.close();
+                    exit.close();
+                    button(exit, "Done").onPress(new net.minecraft.client.input.KeyInput(257, 0, 0));
                     if (client.currentScreen != null) throw new AssertionError("Close failed");
                     checkCollectionPreferences(client);
                     client.getTutorialManager().setStep(net.minecraft.client.tutorial.TutorialStep.NONE);
@@ -416,7 +420,9 @@ final class MiningFeaturesSmoke
         });
     }
     private static Object field(Object object, String name) throws Exception {
-        var field = (object instanceof Class<?> type ? type : object.getClass()).getDeclaredField(name);
+        Class<?> owner = object instanceof SummaryScreen ? SummaryScreen.class.getSuperclass()
+                : object instanceof Class<?> type ? type : object.getClass();
+        var field = owner.getDeclaredField(name);
         field.setAccessible(true); return field.get(object instanceof Class<?> ? null : object);
     }
     private static ButtonWidget button(Screen screen, String label) {

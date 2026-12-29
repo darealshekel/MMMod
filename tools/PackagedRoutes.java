@@ -35,8 +35,8 @@ final class PackagedRoutes {
     PackagedRoutes(String mc) {
         mapped = mc.startsWith("1.");
         typedClick = !mapped || mc.equals("1.21.10") || mc.equals("1.21.11");
-        sdl = mc.equals("26.3") || mc.equals("26.4");
-        keyRepeat = mc.equals("26.4");
+        keyRepeat = mc.equals("26.4") || mc.equals("26.4.1");
+        sdl = mc.equals("26.3") || keyRepeat;
         if (!mc.equals("1.17.1") && !mc.equals("26.1.2")) {
             editors.add(1, new Route("Ignored Players", "com.mmm.ui.MmmChatIgnoreListScreen"));
         }

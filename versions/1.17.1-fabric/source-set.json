@@ -237,7 +237,23 @@
     "com/mmm/ui/BoardEditorStyle.java": "core/src/main/java/com/mmm/ui/BoardEditorStyle.java",
     "com/mmm/ui/ToolDirectory.java": "core/src/main/java/com/mmm/ui/ToolDirectory.java",
     "com/mmm/ui/BoardChrome.java": "adapters/shared/compat/pre-1.21/src/main/java/com/mmm/ui/BoardChrome.java",
-    "com/mmm/ui/PickerGradients.java": "adapters/shared/compat/pre-1.21/src/main/java/com/mmm/ui/PickerGradients.java"
+    "com/mmm/ui/PickerGradients.java": "adapters/shared/compat/pre-1.21/src/main/java/com/mmm/ui/PickerGradients.java",
+    "com/mmm/flight/FlightStore.java": "core/src/main/java/com/mmm/flight/FlightStore.java",
+    "com/mmm/flight/FlightLog.java": "core/src/main/java/com/mmm/flight/FlightLog.java",
+    "com/mmm/flight/FlightTimeline.java": "core/src/main/java/com/mmm/flight/FlightTimeline.java",
+    "com/mmm/flight/FlightPlayback.java": "core/src/main/java/com/mmm/flight/FlightPlayback.java",
+    "com/mmm/flight/FlightRaster.java": "core/src/main/java/com/mmm/flight/FlightRaster.java",
+    "com/mmm/flight/FlightRecorder.java": "adapters/shared/src/main/java/com/mmm/flight/FlightRecorder.java",
+    "com/mmm/flight/FlightPlatform.java": "adapters/shared/compat/yarn/src/main/java/com/mmm/flight/FlightPlatform.java",
+    "com/mmm/flight/FlightIdentity.java": "adapters/shared/compat/pre-1.21/src/main/java/com/mmm/flight/FlightIdentity.java",
+    "com/mmm/feature/HandView.java": "core/src/main/java/com/mmm/feature/HandView.java",
+    "com/mmm/mixin/HandViewMixin.java": "adapters/shared/compat/1.17.1-fabric/src/main/java/com/mmm/mixin/HandViewMixin.java",
+    "com/mmm/hud/SummaryReport.java": "adapters/shared/compat/yarn/src/main/java/com/mmm/hud/SummaryReport.java",
+    "com/mmm/hud/SessionScreen.java": "adapters/shared/compat/pre-1.21/src/main/java/com/mmm/hud/SessionScreen.java",
+    "com/mmm/hud/FlightTexture.java": "versions/1.17.1-fabric/src/main/java/com/mmm/hud/FlightTexture.java",
+    "com/mmm/hud/SessionActivity.java": "adapters/shared/compat/pre-1.21/src/main/java/com/mmm/hud/SessionActivity.java",
+    "com/mmm/hud/HistoryReport.java": "adapters/shared/compat/yarn/src/main/java/com/mmm/hud/HistoryReport.java",
+    "com/mmm/hud/FlightView.java": "adapters/shared/compat/yarn/src/main/java/com/mmm/hud/FlightView.java"
   },
   "test": {
     "com/mmm/hud/HudPositionsTest.java": "shared-tests/src/test/java/com/mmm/hud/HudPositionsTest.java",
@@ -308,6 +324,10 @@
     "com/mmm/ui/SettingsNavigationTest.java": "shared-tests/src/test/java/com/mmm/ui/SettingsNavigationTest.java",
     "com/mmm/ui/CollectionBoardStateTest.java": "shared-tests/src/test/java/com/mmm/ui/CollectionBoardStateTest.java",
     "com/mmm/ui/ProgressShareDataTest.java": "shared-tests/src/test/java/com/mmm/ui/ProgressShareDataTest.java",
-    "com/mmm/ui/Pre121SettingsTest.java": "adapters/shared/compat/pre-1.21/src/test/java/com/mmm/ui/Pre121SettingsTest.java"
+    "com/mmm/ui/Pre121SettingsTest.java": "adapters/shared/compat/pre-1.21/src/test/java/com/mmm/ui/Pre121SettingsTest.java",
+    "com/mmm/flight/FlightLogTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightLogTest.java",
+    "com/mmm/flight/FlightTimelineTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightTimelineTest.java",
+    "com/mmm/flight/FlightRasterTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightRasterTest.java",
+    "com/mmm/flight/FlightStoreTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightStoreTest.java"
   }
 }

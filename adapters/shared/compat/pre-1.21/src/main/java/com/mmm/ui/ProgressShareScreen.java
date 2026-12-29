@@ -48,6 +48,13 @@ public final class ProgressShareScreen extends BoardPlatform.BoardScreen impleme
         this.profileUrl = linked ? "https://www.mmmaniacs.com/player/" + playerName.toLowerCase(Locale.ROOT) : "";
     }
 
+    public static ProgressShareScreen session(Screen parent, SessionData data, String worldName)
+    {
+        return new ProgressShareScreen(parent, "Session Summary", worldName, new ItemStack(Items.DIAMOND_PICKAXE),
+                ProgressShareData.session(data.totalBlocks, data.getActiveDurationMs(), data.getWallDurationMs(),
+                        data.getAverageBlocksPerHour(), data.getBestHourBlocks()));
+    }
+
     public static ProgressShareScreen collection(Screen parent, String name, String id, long count, String scope, ItemStack icon)
     {
         return new ProgressShareScreen(parent, name + " Collection", scope, icon, ProgressShareData.collection(id, count));
@@ -79,7 +86,7 @@ public final class ProgressShareScreen extends BoardPlatform.BoardScreen impleme
     {
         int panelX = (width - panelWidth()) / 2;
         int ww = 420, xx = 0, yy = 0;
-        BoardChrome.header(context, width, height, "Share collection");
+        BoardChrome.header(context, width, height, "Share progress");
         context.raw().getMatrices().push();
         context.raw().getMatrices().translate(panelX, panelY(), 0);
         context.raw().getMatrices().scale(panelScale(), panelScale(), 1);

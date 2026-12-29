@@ -1,5 +1,8 @@
 package com.mmm.ui;
 
+import com.google.gson.JsonObject;
+import com.mmm.config.Configs.Generic;
+import com.mmm.config.MmmConfigIO;
 import com.mmm.ui.MmmSettingsScreen.ControlKind;
 import com.mmm.ui.MmmSettingsScreen.SettingRow;
 import com.mmm.ui.SettingsNavigation.Page;
@@ -13,6 +16,39 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class MmmSettingsNavigationTest
 {
+    @Test void firstPersonSettingsKeepIndependentScalesWhenHidden() {
+        var root = SettingsNavigation.<SettingRow, SettingsSection>build(inventory());
+        var rows = find(find(root, "Mining visuals"), "First person").rows();
+        assertEquals(List.of(Generic.HAND_VIEW, Generic.MAIN_HAND_SIZE, Generic.OFF_HAND_SIZE, Generic.SHOW_ARMS),
+                rows.stream().map(SettingRow::config).toList());
+        assertEquals(List.of(ControlKind.BOOLEAN, ControlKind.SLIDER, ControlKind.SLIDER, ControlKind.BOOLEAN),
+                rows.stream().map(SettingRow::kind).toList());
+        var saved = new JsonObject();
+        MmmConfigIO.writeConfigBase(saved, "Generic", Generic.PERSISTED_OPTIONS);
+        try {
+            rows.forEach(row -> row.config().resetToDefault());
+            assertTrue(Generic.HAND_VIEW.getBooleanValue());
+            assertTrue(Generic.SHOW_ARMS.getBooleanValue());
+            assertEquals(1, Generic.MAIN_HAND_SIZE.getDoubleValue());
+            assertEquals(1, Generic.OFF_HAND_SIZE.getDoubleValue());
+            Generic.MAIN_HAND_SIZE.setDoubleValue(0.5);
+            Generic.OFF_HAND_SIZE.setDoubleValue(1.25);
+            Generic.HAND_VIEW.setBooleanValue(false);
+            Generic.SHOW_ARMS.setBooleanValue(false);
+            var json = new JsonObject();
+            MmmConfigIO.writeConfigBase(json, "Generic", Generic.PERSISTED_OPTIONS);
+            rows.forEach(row -> row.config().resetToDefault());
+            MmmConfigIO.readConfigBase(json, "Generic", Generic.PERSISTED_OPTIONS);
+            assertFalse(Generic.HAND_VIEW.getBooleanValue());
+            assertFalse(Generic.SHOW_ARMS.getBooleanValue());
+            Generic.HAND_VIEW.setBooleanValue(true);
+            assertEquals(0.5, Generic.MAIN_HAND_SIZE.getDoubleValue());
+            assertEquals(1.25, Generic.OFF_HAND_SIZE.getDoubleValue());
+        } finally {
+            MmmConfigIO.readConfigBase(saved, "Generic", Generic.PERSISTED_OPTIONS);
+        }
+    }
+
     @Test void swingSpeedFollowsNoSwingInVisuals() throws Exception {
         var rows = allRows(SettingsNavigation.<SettingRow, SettingsSection>build(inventory()));
         var labels = rows.stream().map(SettingRow::label).toList();

@@ -1,5 +1,10 @@
 {
   "main": [
+    "core/src/main/java/com/mmm/feature/HandView.java",
+    "core/src/main/java/com/mmm/flight/FlightLog.java",
+    "core/src/main/java/com/mmm/flight/FlightTimeline.java",
+    "core/src/main/java/com/mmm/flight/FlightRaster.java",
+    "core/src/main/java/com/mmm/flight/FlightPlayback.java",
     "core/src/main/java/com/mmm/hud/HudPositions.java",
     "core/src/main/java/com/mmm/feature/MiningSwing.java",
     "core/src/main/java/com/mmm/sync/SyncSnapshotIdentity.java",
@@ -96,6 +101,10 @@
     "core/src/main/java/com/mmm/sync/CompetitionSyncSwitches.java"
   ],
   "test": [
+    "shared-tests/src/test/java/com/mmm/flight/FlightLogTest.java",
+    "shared-tests/src/test/java/com/mmm/flight/FlightTimelineTest.java",
+    "shared-tests/src/test/java/com/mmm/flight/FlightRasterTest.java",
+    "shared-tests/src/test/java/com/mmm/feature/HandViewTest.java",
     "shared-tests/src/test/java/com/mmm/hud/HudPositionsTest.java",
     "shared-tests/src/test/java/com/mmm/feature/MiningSwingTest.java",
     "shared-tests/src/test/java/com/mmm/sync/SyncSnapshotIdentityTest.java",

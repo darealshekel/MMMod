@@ -12,6 +12,7 @@
   "entrypoints": {
     "client": [
       "com.mmm.MMM",
+      "com.mmm.flight.FlightRecorder",
       "com.mmm.event.CommunityFeatureHooks"
     ],
     "modmenu": [

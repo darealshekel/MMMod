@@ -200,6 +200,17 @@ final class HudSettingsSmoke
                     }
                     case 13 -> {
                         shot(client, "tool-" + tools[route] + ".png");
+                        if (tools[route].equals("SummaryScreen")) {
+                            check(client.currentScreen.children().stream().anyMatch(TextFieldWidget.class::isInstance),
+                                    "Summary did not open the searchable details report");
+                            button(client, "Copy");
+                            button(client, "Share");
+                            press(client, "Back");
+                            check(client.currentScreen == settings, "Summary Back opened an intermediate screen");
+                            route++;
+                            phase = 12;
+                            return;
+                        }
                         if (tools[route].equals("ScoreboardScreen")) {
                             scoreboardScreen = client.currentScreen;
                             var board = client.world.getScoreboard();

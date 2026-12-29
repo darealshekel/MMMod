@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.26 - Local preview
+
+- Mining visuals > First person: resize either hand and its held items independently (0-150%), turn off Hand View, or hide only bare arms.
+
+- Settings > Tools > Summary and saved runs in History now open Full details directly. Use Replay for a recorded dig. Ending a session still opens the flyover first.
+
+- Review your mining area in a session flyover. Open Full details for pace, activity and the searchable block breakdown.
+- Follow the trail of mined blocks through turns, a slow close-up and a final pullback. Blocks break in order with brief gold flashes and textured chips.
+- An automatic wide timelapse restores the starting terrain and shows the excavation from a single fixed angle.
+- The flyover shows your most mined block, its item icon and its percentage of all blocks mined in the session.
+- Hear the materials breaking during both passes without wind or sweep sounds. A 200,000-block replay takes about 23 seconds, including the pullback and final timelapse.
+- Flights open with the full recorded terrain. Use Cutaway to see buried sections, or reopen the latest short dig locally via Session History without adding it to synced stats.
+- Compare Before and After from the same angle, even for older recordings without break order.
+
 ## 1.0.25 - 2026-12-15
 
 - Adjust first-person mining swing speed under Visuals (-20 to +20 animation ticks/s, default 0). Block-breaking speed is unchanged.

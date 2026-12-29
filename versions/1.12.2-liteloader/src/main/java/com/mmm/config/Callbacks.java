@@ -8,6 +8,7 @@ import com.mmm.feature.BlockEspRenderer;
 import com.mmm.feature.PerimeterWallDigHelper;
 import com.mmm.feature.TranslucentLavaRenderer;
 import com.mmm.legacy.LegacyHistoryScreen;
+import com.mmm.legacy.LegacyFlightScreen;
 import com.mmm.legacy.LegacySessionScreen;
 import com.mmm.storage.SessionData;
 import com.mmm.storage.SessionHistory;
@@ -104,6 +105,7 @@ public final class Callbacks
 
         SessionData finished = MiningStats.finaliseSession();
         if (MiningStats.isSessionActive()) return;
+        withClient(client -> client.openScreen(new LegacyFlightScreen(client.screen, finished)));
         if (SessionHistory.isQualifyingSession(finished))
         {
             MmmMessages.actionbar("Mining session ended and saved");

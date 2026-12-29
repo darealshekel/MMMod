@@ -14,7 +14,7 @@ from zipfile import BadZipFile, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-HOME = ROOT / ".gradle/verify-anti-flc"
+HOME = Path(os.environ.get("MMM_GRADLE_HOME", ROOT / ".gradle/verify-anti-flc"))
 SCOOP = Path.home() / "scoop/apps"
 IDS = [row["id"] for row in json.loads((ROOT / "versions.json").read_text())]
 POLICY = "com.mmm.tracker.SourceTotalPolicy"
@@ -41,6 +41,14 @@ def verify_mixin(java, artifact, target):
                 registered.update(config["package"] + "." + name for name in config.get(role, []))
     if mixin not in registered:
         raise ValueError(f"{artifact.name}: loader metadata does not register {mixin}")
+    hand = "com.mmm." + ("legacy.visual." if legacy else "") + "mixin.HandViewMixin"
+    if hand not in registered or "Method com/mmm/feature/HandView.scale:" not in disassemble(java, artifact, hand):
+        raise ValueError(f"{artifact.name}: missing registered hand scaling hook")
+    if not legacy:
+        recorder = "com.mmm.flight.FlightRecorder"
+        if (recorder not in metadata["entrypoints"]["client"] or
+                "Method com/mmm/tracker/MiningStats.setSessionObserver:" not in disassemble(java, artifact, recorder)):
+            raise ValueError(f"{artifact.name}: missing session recorder entrypoint")
     ack = "com.mmm." + ("legacy.mixin.LegacyBreakAckMixin" if legacy else "mixin.ClientWorldMixin")
     if ack not in registered or not re.search(
             r"(?m)^\s*\d+: invokestatic\s+#\d+\s+// Method com/mmm/timer/MmmBlockBreakDetector\.acknowledged:",
@@ -68,8 +76,13 @@ def verify_calls(java, artifact, legacy):
              (guard, "tracker.FastLeftClickPolicy", "skipsBreak"), (detector, stats, "recordBlockMined")]
     if not legacy:
         edges.append((held, guard, "blocksMining"))
+    capture = "flight/FlightRecorder" if legacy else "tracker/MiningStats$SessionObserver"
+    stats_code = disassemble(java, artifact, "com.mmm." + stats)
+    for hook in ("record", "reset", "checkpoint", "restore", "finish"):
+        if f"Method com/mmm/{capture}.{hook}:" not in stats_code:
+            raise ValueError(f"{artifact.name}: MiningStats missing {capture}.{hook}")
     for caller, callee, method in edges:
-        instructions = disassemble(java, artifact, "com.mmm." + caller)
+        instructions = stats_code if caller == stats else disassemble(java, artifact, "com.mmm." + caller)
         owner = callee.replace(".", "/")
         call = rf"^\s*\d+: invokestatic\s+#\d+\s+// Method com/mmm/{owner}\.{method}:"
         if not re.search(call, instructions, re.MULTILINE):
@@ -86,13 +99,13 @@ def toolchain(target):
     legacy = target.endswith("-liteloader")
     modern = target.startswith("26.")
     gv = "8.7" if legacy else "9.7.0" if modern else "9.4.1"
-    if target == "26.4-fabric":
+    if target in ("26.4-fabric", "26.4.1-fabric"):
         gv = "9.9.0"
     jv = "26" if modern else "21"
     launchers = [SCOOP / "gradle" / gv / "bin/gradle.bat"]
     distro = SCOOP / "gradle/current/.gradle/wrapper/dists" / f"gradle-{gv}-bin"
     launchers.extend(distro.glob(f"*/gradle-{gv}/bin/gradle.bat"))
-    if target == "26.4-fabric":
+    if target in ("26.4-fabric", "26.4.1-fabric"):
         launchers.append(ROOT / "versions" / target / "gradlew.bat")
     if legacy:
         launchers.append(ROOT.parent / "MMMod-1.12.2-LiteLoader-v1.0.20/tools/gradle-8.7/bin/gradle.bat")

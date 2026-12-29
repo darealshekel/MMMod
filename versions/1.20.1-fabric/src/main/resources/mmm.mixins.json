@@ -18,6 +18,7 @@
     "ClientPlayerInteractionManagerMixin",
     "DecorationParameterMixin",
     "HeldItemRendererMixin",
+    "HandViewMixin",
     "MiningSwingInputMixin",
     "MiningSwingRenderMixin",
     "SwingDurationAccessor",

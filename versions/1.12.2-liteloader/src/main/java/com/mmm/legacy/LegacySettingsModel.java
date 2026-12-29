@@ -84,6 +84,8 @@ final class LegacySettingsModel {
                     page = Page.BLOCK_ESP; section = "Block ESP"; capability = "block-esp";
                 } else if (name.equals("BPS_SMOOTHING")) {
                     page = Page.VISUALS; section = "Mining speed";
+                } else if (name.equals("HAND_VIEW") || name.equals("SHOW_ARMS") || name.endsWith("_HAND_SIZE")) {
+                    page = Page.VISUALS; section = "Hand view"; capability = "items";
                 } else if (name.startsWith("SMALL_DIG_") || name.equals("NO_SWINGING_ANIMATION") || name.equals("MINING_SWING_SPEED")) {
                     page = Page.VISUALS; section = "Items & tools"; capability = "items";
                 } else if (name.startsWith("BREAKING_INDICATOR")) {
@@ -155,7 +157,7 @@ final class LegacySettingsModel {
     private static void add(List<Setting> rows, Page page, String section, String label, IConfigBase config, String capability) {
         String name = config.getName().toLowerCase(Locale.ROOT);
         rows.add(new Setting(page, section, label, config, name.contains("opacity") || name.equals("goalpercentdecimalplaces")
-                || name.equals("smalldigitemscale") || name.equals("miningswingspeed"), capability));
+                || name.equals("smalldigitemscale") || name.endsWith("handsize") || name.equals("miningswingspeed"), capability));
     }
     static List<MmmHotkey> hotkeys() {
         List<MmmHotkey> keys = new ArrayList<>(List.of(Hotkeys.OPEN_CONFIG_GUI, Hotkeys.OPEN_SUMMARY, Hotkeys.OPEN_HISTORY,

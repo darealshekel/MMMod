@@ -15,6 +15,8 @@ public final class SettingsUi {
     }
     public static String display(IConfigBase config) {
         if (config instanceof IConfigBoolean b) return b.getBooleanValue() ? "ON" : "OFF";
+        if (config == Configs.Generic.MAIN_HAND_SIZE || config == Configs.Generic.OFF_HAND_SIZE)
+            return Math.round(((IConfigDouble) config).getDoubleValue() * 100) + "%";
         return config.getStringValue();
     }
     public static double fraction(IConfigBase config) {

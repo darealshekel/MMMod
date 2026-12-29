@@ -327,7 +327,16 @@
     "com/mmm/util/MmmMessages.java": "versions/1.12.2-liteloader/src/main/java/com/mmm/util/MmmMessages.java",
     "com/mmm/util/PeriodKeys.java": "core/src/main/java/com/mmm/util/PeriodKeys.java",
     "com/mmm/util/UiFormat.java": "versions/1.12.2-liteloader/src/main/java/com/mmm/util/UiFormat.java",
-    "com/mmm/util/WeeklyProgressPolicy.java": "core/src/main/java/com/mmm/util/WeeklyProgressPolicy.java"
+    "com/mmm/util/WeeklyProgressPolicy.java": "core/src/main/java/com/mmm/util/WeeklyProgressPolicy.java",
+    "com/mmm/flight/FlightStore.java": "core/src/main/java/com/mmm/flight/FlightStore.java",
+    "com/mmm/flight/FlightLog.java": "core/src/main/java/com/mmm/flight/FlightLog.java",
+    "com/mmm/flight/FlightTimeline.java": "core/src/main/java/com/mmm/flight/FlightTimeline.java",
+    "com/mmm/flight/FlightPlayback.java": "core/src/main/java/com/mmm/flight/FlightPlayback.java",
+    "com/mmm/flight/FlightRaster.java": "core/src/main/java/com/mmm/flight/FlightRaster.java",
+    "com/mmm/feature/HandView.java": "core/src/main/java/com/mmm/feature/HandView.java",
+    "com/mmm/flight/FlightRecorder.java": "versions/1.12.2-liteloader/src/main/java/com/mmm/flight/FlightRecorder.java",
+    "com/mmm/legacy/LegacyFlightScreen.java": "versions/1.12.2-liteloader/src/main/java/com/mmm/legacy/LegacyFlightScreen.java",
+    "com/mmm/legacy/visual/mixin/HandViewMixin.java": "versions/1.12.2-liteloader/src/main/java/com/mmm/legacy/visual/mixin/HandViewMixin.java"
   },
   "test": {
     "com/mmm/hud/HudPositionsTest.java": "shared-tests/src/test/java/com/mmm/hud/HudPositionsTest.java",
@@ -457,7 +466,11 @@
     "com/mmm/update/UpdateNotifierTest.java": "versions/1.12.2-liteloader/src/test/java/com/mmm/update/UpdateNotifierTest.java",
     "com/mmm/util/BlockBreakdownCatalogTest.java": "shared-tests/src/test/java/com/mmm/util/BlockBreakdownCatalogTest.java",
     "com/mmm/util/DailyProgressPolicyTest.java": "shared-tests/src/test/java/com/mmm/util/DailyProgressPolicyTest.java",
-    "com/mmm/util/WeeklyProgressPolicyTest.java": "shared-tests/src/test/java/com/mmm/util/WeeklyProgressPolicyTest.java"
+    "com/mmm/util/WeeklyProgressPolicyTest.java": "shared-tests/src/test/java/com/mmm/util/WeeklyProgressPolicyTest.java",
+    "com/mmm/flight/FlightLogTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightLogTest.java",
+    "com/mmm/flight/FlightTimelineTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightTimelineTest.java",
+    "com/mmm/flight/FlightRasterTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightRasterTest.java",
+    "com/mmm/flight/FlightStoreTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightStoreTest.java"
   },
   "resources": {
     "assets/mmm/chat-censor-terms.txt": "core/src/main/resources/assets/mmm/chat-censor-terms.txt"

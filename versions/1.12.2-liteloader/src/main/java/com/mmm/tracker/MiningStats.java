@@ -18,6 +18,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import com.mmm.config.Configs;
 import com.mmm.config.Configs.ProjectEntry;
+import com.mmm.flight.FlightRecorder;
 import com.mmm.storage.SessionData;
 import com.mmm.storage.SessionHistory;
 import com.mmm.storage.ActiveSessionCheckpoint;
@@ -166,6 +167,7 @@ public final class MiningStats
         }
         if (wasActive)
         {
+            FlightRecorder.finish(finished);
             ActiveSessionCheckpoint.clear(currentWorldId);
         }
         sessionActive = false;
@@ -328,6 +330,7 @@ public final class MiningStats
             currentSession.bestStreakSeconds = Math.max(currentSession.bestStreakSeconds, (now - streakStartMs) / 1000L);
 
             currentSession.blockBreakdown.merge(minedBlockId, 1L, Long::sum);
+            FlightRecorder.record(miningClient.world, dimensionId, pos, minedBlockId);
         }
 
         CloudSyncManager.onBlockMined(now);
@@ -361,6 +364,7 @@ public final class MiningStats
 
     public static void resetSession()
     {
+        FlightRecorder.reset();
         MINE_EVENTS.clear();
         currentSession = new SessionData(System.currentTimeMillis(), com.mmm.Reference.MOD_VERSION);
         COMPETITION.begin(currentSession, currentSession.startTimeMs, false);
@@ -1623,6 +1627,7 @@ public final class MiningStats
                         lastScoreboardSessionUpdateActiveElapsedMs,
                         session100kRecorded,
                         now));
+        FlightRecorder.checkpoint(currentSession);
         lastSessionCheckpointMs = now;
     }
 
@@ -1643,6 +1648,7 @@ public final class MiningStats
         }
 
         currentSession = checkpoint.session();
+        FlightRecorder.restore(currentSession);
         COMPETITION.begin(currentSession, currentSession.startTimeMs, true);
         if (currentSession.repairInflatedTotalFromBreakdown())
         {

@@ -253,7 +253,23 @@
     "com/mmm/tracker/SessionAntiCheatCounters.java": "core/src/main/java/com/mmm/tracker/SessionAntiCheatCounters.java",
     "com/mmm/tracker/WeeklyFastest100kTracker.java": "core/src/main/java/com/mmm/tracker/WeeklyFastest100kTracker.java",
     "com/mmm/sync/PushTokenState.java": "core/src/main/java/com/mmm/sync/PushTokenState.java",
-    "com/mmm/sync/CompetitionSyncSwitches.java": "core/src/main/java/com/mmm/sync/CompetitionSyncSwitches.java"
+    "com/mmm/sync/CompetitionSyncSwitches.java": "core/src/main/java/com/mmm/sync/CompetitionSyncSwitches.java",
+    "com/mmm/flight/FlightStore.java": "core/src/main/java/com/mmm/flight/FlightStore.java",
+    "com/mmm/flight/FlightLog.java": "core/src/main/java/com/mmm/flight/FlightLog.java",
+    "com/mmm/flight/FlightTimeline.java": "core/src/main/java/com/mmm/flight/FlightTimeline.java",
+    "com/mmm/flight/FlightPlayback.java": "core/src/main/java/com/mmm/flight/FlightPlayback.java",
+    "com/mmm/flight/FlightRaster.java": "core/src/main/java/com/mmm/flight/FlightRaster.java",
+    "com/mmm/flight/FlightRecorder.java": "adapters/shared/src/main/java/com/mmm/flight/FlightRecorder.java",
+    "com/mmm/flight/FlightPlatform.java": "adapters/shared/compat/yarn/src/main/java/com/mmm/flight/FlightPlatform.java",
+    "com/mmm/flight/FlightIdentity.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/flight/FlightIdentity.java",
+    "com/mmm/feature/HandView.java": "core/src/main/java/com/mmm/feature/HandView.java",
+    "com/mmm/mixin/HandViewMixin.java": "adapters/shared/compat/1.17.1-fabric/src/main/java/com/mmm/mixin/HandViewMixin.java",
+    "com/mmm/hud/SummaryReport.java": "adapters/shared/compat/yarn/src/main/java/com/mmm/hud/SummaryReport.java",
+    "com/mmm/hud/SessionScreen.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/hud/SessionScreen.java",
+    "com/mmm/hud/FlightTexture.java": "adapters/shared/compat/1.21-fabric/src/main/java/com/mmm/hud/FlightTexture.java",
+    "com/mmm/hud/SessionActivity.java": "adapters/shared/compat/yarn/src/main/java/com/mmm/hud/SessionActivity.java",
+    "com/mmm/hud/HistoryReport.java": "adapters/shared/compat/yarn/src/main/java/com/mmm/hud/HistoryReport.java",
+    "com/mmm/hud/FlightView.java": "adapters/shared/compat/yarn/src/main/java/com/mmm/hud/FlightView.java"
   },
   "test": {
     "com/mmm/hud/HudPositionsTest.java": "shared-tests/src/test/java/com/mmm/hud/HudPositionsTest.java",
@@ -360,7 +376,11 @@
     "com/mmm/tracker/TweakerooFastLeftClickTest.java": "shared-tests/src/test/java/com/mmm/tracker/TweakerooFastLeftClickTest.java",
     "com/mmm/sync/PushTokenStateTest.java": "shared-tests/src/test/java/com/mmm/sync/PushTokenStateTest.java",
     "com/mmm/sync/CompetitionSyncSwitchesTest.java": "shared-tests/src/test/java/com/mmm/sync/CompetitionSyncSwitchesTest.java",
-    "com/mmm/sync/PendingSyncQueueForcePushTest.java": "shared-tests/src/test/java/com/mmm/sync/PendingSyncQueueForcePushTest.java"
+    "com/mmm/sync/PendingSyncQueueForcePushTest.java": "shared-tests/src/test/java/com/mmm/sync/PendingSyncQueueForcePushTest.java",
+    "com/mmm/flight/FlightLogTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightLogTest.java",
+    "com/mmm/flight/FlightTimelineTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightTimelineTest.java",
+    "com/mmm/flight/FlightRasterTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightRasterTest.java",
+    "com/mmm/flight/FlightStoreTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightStoreTest.java"
   },
   "resources": {
     "assets/mmm/chat-censor-terms.txt": "core/src/main/resources/assets/mmm/chat-censor-terms.txt"

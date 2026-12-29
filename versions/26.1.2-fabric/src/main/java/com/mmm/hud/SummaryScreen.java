@@ -1,7 +1,8 @@
 package com.mmm.hud;
 
-import com.mmm.ui.BoardMenuChrome;
-
+import com.mmm.flight.FlightRecorder;
+import com.mmm.ui.BoardPlatform;
+import com.mmm.ui.ProgressShareScreen;
 import com.mmm.ui.CompatScreen;
 
 import java.util.ArrayList;
@@ -11,7 +12,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -25,7 +25,6 @@ import com.mmm.ui.BoardItemIcon;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import com.mmm.config.Configs;
 import com.mmm.storage.SessionData;
 import com.mmm.storage.WorldSessionContext;
 import com.mmm.tracker.MiningStats;
@@ -34,68 +33,55 @@ import com.mmm.util.UiFormat;
 
 public class SummaryScreen extends CompatScreen
 {
-    private static final int PANEL_MARGIN = 20;
-    private static final int PANEL_PADDING = 18;
-    private static final int CARD_PADDING = 12;
-    private static final int CARD_GAP = 10;
-    private static final int STAT_ROW_HEIGHT = 13;
-    private static final int STAT_TABLE_WIDTH = 480;
-    private static final int BUTTON_HEIGHT = 20;
-    private static final int SEARCH_HEIGHT = 20;
-    private static final int BREAKDOWN_ROW_HEIGHT = 20;
-    private static final int SCROLLBAR_WIDTH = 8;
-    private static final int SCROLLBAR_MIN_THUMB = 18;
-    private static final int COLOR_PANEL = MmmUi.PANEL;
-    private static final int COLOR_CARD = MmmUi.CARD;
-    private static final int COLOR_CARD_SOFT = MmmUi.CARD_SOFT;
-    private static final int COLOR_INSET = MmmUi.INSET;
-    private static final int COLOR_BORDER = MmmUi.BORDER;
-    private static final int COLOR_BORDER_SOFT = MmmUi.BORDER_SOFT;
-    private static final int COLOR_VALUE = MmmUi.TEXT;
-    private static final int COLOR_LABEL = MmmUi.LABEL;
-    private static final int COLOR_MUTED = MmmUi.MUTED;
-    private static final int COLOR_INACTIVE = MmmUi.INACTIVE;
-    private static final int COLOR_SUCCESS = MmmUi.SUCCESS;
-    private static final Map<String, String> NAME_CACHE = new LinkedHashMap<>();
-    private static final String SEARCH_PLACEHOLDER = "Search blocks...";
+    private static final int GOLD = 0xffffb54d, WHITE = 0xfffaf7f4, MUTED = 0xffb4aebc;
+    private static final int RED = 0xffff5048, TRACK = 0xff302930;
+    private static final int TOP = 46, LIST = 95, ROW = 34;
+    private final BoardItemIcon pickaxe = new BoardItemIcon(Items.DIAMOND_PICKAXE);
+    private final BoardItemIcon clock = new BoardItemIcon(Items.CLOCK);
+    private int margin, split, leftWidth, rightX, rightWidth, graphHeight;
+    private int leftScroll, rightScroll, maxLeft, maxRight;
+    private boolean dragging, dragRight;
+    private String hover;
 
+    private static final Map<String, String> NAME_CACHE = new LinkedHashMap<>();
     private final SessionData session;
     private final Screen parent;
     private final String worldName;
     private final String heading;
-    private final boolean showChrome;
     private final List<BlockBreakdownEntry> allEntries = new ArrayList<>();
     private final List<BlockBreakdownEntry> filteredEntries = new ArrayList<>();
 
     private EditBox searchField;
     private boolean clipboardMessageVisible;
-    private int breakdownScrollOffset;
-    private boolean draggingScrollbar;
     private long openedAtMs;
+    private FlightView flight;
+    private boolean details;
+    private int headingWidth;
 
     public SummaryScreen(SessionData session, Screen parent)
     {
-        this(session, parent, resolveWorldName(), "Session Summary", true);
+        this(session, parent, resolveWorldName());
+    }
+
+    // Settings, hotkeys, commands and history rows open the report directly.
+    public SummaryScreen(SessionData session, Screen parent, String worldName)
+    {
+        this(session, parent, worldName, "Session Summary");
+        details = true;
     }
 
     public SummaryScreen(SessionData session, Screen parent, String worldName, String heading)
-    {
-        this(session, parent, worldName, heading, true);
-    }
-
-    private SummaryScreen(SessionData session, Screen parent, String worldName, String heading, boolean showChrome)
     {
         super(Component.literal(heading));
         this.session = session;
         this.parent = parent;
         this.worldName = worldName;
         this.heading = heading;
-        this.showChrome = showChrome;
     }
 
     public static SummaryScreen worldExit(SessionData session, Screen parent, String worldName)
     {
-        return new SummaryScreen(session, parent, worldName, "Session Summary", false);
+        return new SummaryScreen(session, parent, worldName, "Session Summary");
     }
 
     @Override
@@ -104,114 +90,321 @@ public class SummaryScreen extends CompatScreen
         this.clearWidgets();
         this.clipboardMessageVisible = false;
         this.openedAtMs = System.currentTimeMillis();
-        ensureCursorVisible();
+        MmmUi.ensureCursorVisible();
+        if (!details)
+        {
+            if (flight == null)
+            {
+                var recording = FlightRecorder.preview(session);
+                buildBreakdownEntries();
+                var top = allEntries.isEmpty() ? null : allEntries.getFirst();
+                boolean known = top != null && top.count() > 0 && session.totalBlocks > 0;
+                flight = new FlightView(recording, session, worldName,
+                        known ? top.icon() : null,
+                        known ? top.name() : "Not recorded",
+                        known ? top.share(session.totalBlocks) : "");
+            }
+            for (Button button : flight.buttons(width, height, () -> {
+                flight.close();
+                details = true;
+                init();
+            }, this::onClose)) addRenderableWidget(button);
+            return;
+        }
         buildBreakdownEntries();
 
-        Layout layout = computeLayout();
-        this.searchField = new EditBox(this.font, layout.breakdownX + CARD_PADDING, layout.breakdownY + 28, layout.breakdownWidth - CARD_PADDING * 2, SEARCH_HEIGHT, Component.empty());
-        this.searchField.setMaxLength(64);
-        this.searchField.setBordered(false);
-
-        this.searchField.setTextColor(COLOR_VALUE);
-        this.searchField.setTextColorUneditable(COLOR_MUTED);
-        this.searchField.setResponder(value -> refreshFilteredEntries());
-        this.addRenderableWidget(this.searchField);
-
-        int actionY = layout.headerY;
-        this.addRenderableWidget(Button.builder(Component.literal("Copy"), button ->
-        {
-            Minecraft.getInstance().keyboardHandler.setClipboard(buildShareText());
+        if (searchField != null) searchField.setFocused(false);
+        dragging = false;
+        margin = Math.clamp(width/32, 10, 28);
+        split = width - Math.clamp(width * 37 / 100, 140, 330);
+        leftWidth = split - 2*margin;
+        rightX = split + margin;
+        rightWidth = width - rightX - margin;
+        graphHeight = Math.clamp(height/5, 42, 106);
+        String query = searchField == null ? "" : searchField.getValue();
+        searchField = new EditBox(font, rightX + 6, 71, rightWidth - 12, 13, Component.literal("Search blocks"));
+        searchField.setMaxLength(64);
+        searchField.setBordered(false);
+        searchField.setTextColor(WHITE);
+        searchField.setValue(query);
+        searchField.setResponder(value -> refreshFilteredEntries());
+        addRenderableWidget(searchField);
+        boolean canReplay = flight == null && FlightRecorder.available(session);
+        headingWidth = width - margin*2 - (canReplay ? 199 : 150);
+        if (canReplay) {
+            action("Replay", width - margin - 193, () ->
+                    BoardPlatform.open(new SummaryScreen(session, parent, worldName, heading)));
+        }
+        action("Share", width - margin - 144, () ->
+                BoardPlatform.open(ProgressShareScreen.session(this, session, worldName)));
+        action("Copy", width - margin - 95, () -> {
+            minecraft.keyboardHandler.setClipboard(buildShareText());
             clipboardMessageVisible = true;
-        }).bounds(layout.panelRight - 148, actionY - 2, 64, BUTTON_HEIGHT).build());
-        this.addRenderableWidget(Button.builder(Component.literal(this.showChrome ? "Back" : "Done"), button -> onClose()).bounds(layout.panelRight - 74, actionY - 2, 64, BUTTON_HEIGHT).build());
-
+        });
+        action("Back", width - margin - 46, this::onClose);
         refreshFilteredEntries();
     }
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta)
-    {
-        ensureCursorVisible();
-        Layout layout = computeLayout();
-        float animation = getOpenAnimationProgress();
-        updateDynamicWidgetBounds(layout);
-
-        MmmUi.backdrop(context, this.width, this.height);
-        if (this.showChrome)
-        {
-            BoardMenuChrome.header(context, font, this.width, layout.contentX, "Tools / Summary");
-        }
-
-        drawHeader(context, layout);
-        drawStatCards(context, layout);
-        drawGraphCard(context, layout, mouseX, mouseY, animation);
-        drawGoalCard(context, layout);
-        drawBreakdownCard(context, layout, mouseX, mouseY);
-        drawSearchFieldShell(context);
-
-        super.extractRenderState(context, mouseX, mouseY, delta);
-
-        if (this.searchField != null && this.searchField.getValue().isBlank() && this.searchField.isFocused() == false)
-        {
-            String placeholder = MmmUi.truncate(this.font, SEARCH_PLACEHOLDER, this.searchField.getWidth() - 12);
-            int placeholderX = this.searchField.getX() + 6;
-            context.text(this.font, Component.literal(placeholder), placeholderX, this.searchField.getY() + 6, COLOR_MUTED, false);
-        }
-
-        if (this.clipboardMessageVisible)
-        {
-            context.text(this.font, Component.literal("Summary copied to clipboard."), layout.breakdownX, layout.panelBottom - 14, COLOR_SUCCESS, false);
-        }
+    private void action(String name, int x, Runnable press) {
+        addRenderableWidget(Button.builder(Component.literal(name), b -> press.run()).bounds(x, 11, 46, 18).build());
     }
 
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount)
-    {
-        if (isMouseInsideBreakdown(mouseX, mouseY))
-        {
-            setBreakdownScrollOffset(this.breakdownScrollOffset + (verticalAmount < 0 ? BREAKDOWN_ROW_HEIGHT : -BREAKDOWN_ROW_HEIGHT));
-            return true;
+    @Override public void extractRenderState(GuiGraphicsExtractor c, int mx, int my, float delta) {
+        MmmUi.ensureCursorVisible();
+        if (!details) {
+            flight.render(c, width, height);
+            super.extractRenderState(c, mx, my, delta);
+            return;
         }
-        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+        hover = null;
+        float t = Math.clamp((System.currentTimeMillis()-openedAtMs)/510f,0,1);
+        float progress = 1 - (1-t)*(1-t)*(1-t);
+        c.fillGradient(0,0,split,height,0xff0c0b11,0xff1e1218);
+        c.fill(split,0,width,height,0xff110f14);
+        text(c,"MMM",margin,11,RED);
+        int prefix = font.width("MMM");
+        fit(c,headingWidth >= font.width("MMM / Session details") ? " / Session details" : " / Details",
+                margin+prefix,11,headingWidth-prefix,WHITE);
+        fit(c,clipboardMessageVisible ? "Copied to clipboard" : worldName,margin,25,
+                headingWidth,clipboardMessageVisible ? GOLD : MUTED);
+        c.enableScissor(0,TOP-3,split,height);
+        drawReport(c, mx, my, progress);
+        c.disableScissor();
+        drawBlocks(c, mx, my, progress);
+        scrollbar(c, false);
+        scrollbar(c, true);
+        super.extractRenderState(c,mx,my,delta);
+        if (searchField.getValue().isEmpty() && !searchField.isFocused())
+            text(c,"Search blocks...", rightX+6,71,MUTED);
+        if (hover != null) c.setTooltipForNextFrame(font,
+                font.split(Component.literal(hover), Math.min(width-30,215)),mx,my);
     }
 
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button)
-    {
-        if (button == 0 && isOverScrollbar(mouseX, mouseY))
-        {
-            this.draggingScrollbar = true;
-            updateScrollFromMouse(mouseY);
-            return true;
+    private void drawReport(GuiGraphicsExtractor c, int mx, int my, float progress) {
+        boolean narrow = leftWidth < 264;
+        int gap = 6;
+        int hero = leftWidth / 2;
+        int statsHeight = narrow ? 66 : 34;
+        int chart = TOP + 55 + statsHeight;
+        int goal = chart + graphHeight + 38;
+        boolean showGoal = FlightRecorder.current(session);
+        int activity = goal + (showGoal ? 47 : 0);
+        maxLeft = Math.max(0, activity + 54 - height);
+        leftScroll = Math.min(leftScroll,maxLeft);
+        int y = TOP-leftScroll + (int)((1-progress)*6);
+        int second = margin+hero;
+        int icon = leftWidth >= 207 ? 20 : 0;
+        if (icon > 0) {
+            pickaxe.draw(c,margin,y);
+            clock.draw(c,second,y);
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        text(c,"Blocks mined",margin+icon,y+4,MUTED);
+        text(c,"Blocks / hour",second+icon,y+4,MUTED);
+        big(c,number(session.totalBlocks),margin,y+20,hero-gap,2.5f,GOLD);
+        big(c,number(session.getAverageBlocksPerHour()),second,y+20,leftWidth-hero-gap,2.5f,WHITE);
+        int columns = narrow ? 2 : 4;
+        int cell = leftWidth/columns;
+        String[] labels = {"Session IGT","Elapsed","Best hour","Best streak"};
+        String[] values = {formatClock(session.getActiveDurationMs()),formatClock(session.getWallDurationMs()),
+                number(session.getBestHourBlocks()),formatClock(session.bestStreakSeconds*1000)};
+        for (int i=0;i<4;i++) {
+            int x = margin + cell*(i%columns);
+            int line = y+49+32*(i/columns);
+            fit(c,labels[i],x,line,cell-2,MUTED);
+            big(c,values[i],x,line+12,cell-3,cell>=90 ? 1.2f : 1f,WHITE);
+        }
+        drawPace(c,chart-leftScroll,progress,mx,my);
+        if (showGoal) drawGoal(c,goal-leftScroll,progress);
+        int top = activity-leftScroll;
+        text(c,"Time breakdown",margin,top,WHITE);
+        // 26.1.2 stores elapsed and in-game time, but no activity categories.
+        long active = session.getActiveDurationMs();
+        long elapsed = session.getWallDurationMs();
+        int bar = (int)Math.round(leftWidth * (active / (double)Math.max(1, elapsed)));
+        c.fill(margin,top+15,margin+leftWidth,top+20,TRACK);
+        c.fill(margin,top+15,margin+bar,top+20,GOLD);
+        fit(c,"Session IGT",margin,top+27,leftWidth-54,MUTED);
+        right(c,formatClock(active),margin+leftWidth,top+27,WHITE);
+        fit(c,"Outside IGT",margin,top+41,leftWidth-54,MUTED);
+        right(c,formatClock(elapsed-active),margin+leftWidth,top+41,WHITE);
     }
 
-    @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY)
-    {
-        if (this.draggingScrollbar)
-        {
-            updateScrollFromMouse(mouseY);
-            return true;
-        }
-        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    private void drawGoal(GuiGraphicsExtractor c,int y,float progress) {
+        var goal = MiningStats.getDailyGoalProgress();
+        text(c,"Today's goal",margin,y,WHITE);
+        if (!goal.enabled()) { right(c,"Off",margin+leftWidth,y,MUTED); return; }
+        right(c,UiFormat.formatGoalPercent(goal),margin+leftWidth,y,GOLD);
+        double fraction = Math.min(1,goal.current()/(double)Math.max(1,goal.target()));
+        c.fill(margin,y+14,margin+leftWidth,y+18,TRACK);
+        c.fill(margin,y+14,margin+(int)Math.round(leftWidth*fraction*progress),y+18,GOLD);
+        String total = UiFormat.formatProgress(goal.current(),goal.target());
+        String eta = "ETA: "+MiningStats.getEstimatedTimeToDailyGoal();
+        fit(c,total,margin,y+24,leftWidth,MUTED);
+        if (font.width(eta+total)+12<leftWidth) right(c,eta,margin+leftWidth,y+24,MUTED);
     }
 
-    @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button)
-    {
-        if (button == 0)
-        {
-            this.draggingScrollbar = false;
+    private void drawPace(GuiGraphicsExtractor c,int y,float phase,int mx,int my) {
+        text(c,"Mining pace",margin,y,WHITE);
+        int count = session.miningRateBuckets.size();
+        if (count==0) { fit(c,"No pace data recorded",margin,y+20,leftWidth,MUTED); return; }
+        int x = margin+2, w = leftWidth-5, base = y+15+graphHeight;
+        int peak = session.getPeakBlocksPerHour();
+        boolean focus = mx>=x && mx<=x+w && my>=Math.max(TOP,y+14) && my<=base;
+        int cursor = Math.clamp(mx-x,0,w);
+        for (int row=1;row<=3;row++) {
+            int py = base - (row-1)*graphHeight/2;
+            c.fill(x,py,x+w,py+1,0x19efcbd1);
         }
-        return super.mouseReleased(mouseX, mouseY, button);
+        int previous = -1;
+        for (int i=0;i<=Math.round(phase*w);i++) {
+            float offset = i*(count-1f)/w;
+            int low = (int)offset;
+            float f = offset-low;
+            float rate = Mth.lerp(f*f*(3-2*f),rate(low),rate(Math.min(low+1,count-1)));
+            int py = base - Math.round(graphHeight * Math.min(1,rate/Math.max(1,peak)));
+            c.fillGradient(x+i,py,x+i+1,base+1,0x91e00000,0x09e00000);
+            if (previous<0) previous=py;
+            c.fill(x+i,Math.min(previous,py)-1,x+i+1,Math.max(previous,py)+1,RED);
+            previous=py;
+        }
+        String label = "Peak "+UiFormat.formatCompact(peak)+"/h";
+        if (focus) {
+            c.fill(mx,y+14,mx+1,base+1,0x88ffffff);
+            int bucket = Math.round(cursor*(count-1f)/w);
+            label = formatGraphTimeLabel(bucket*60L)+"  "+number(rate(bucket))+"/h";
+        } else {
+            int end = x+Math.round(phase*w);
+            c.fill(end-2,previous-2,end+2,previous+2,GOLD);
+        }
+        big(c,label,margin+Math.max(68,leftWidth-font.width(label)),y,leftWidth-68,1f,focus?GOLD:MUTED);
+        text(c,"0s",margin,base+7,MUTED);
+        right(c,formatGraphTimeLabel(session.getActiveDurationMs()/1000),margin+leftWidth,base+7,MUTED);
     }
+
+    private int rate(int i) {
+        return (int)session.getBucketBlocksPerHour(session.miningRateBuckets.get(i));
+    }
+
+    private void drawBlocks(GuiGraphicsExtractor c,int mx,int my,float progress) {
+        text(c,"Block types",rightX,TOP,WHITE);
+        right(c,number(filteredEntries.size()),width-margin,TOP,GOLD);
+        c.fill(rightX,65,width-margin,85,0xff231e26);
+        if (searchField.isFocused()) c.fill(rightX,84,width-margin,85,RED);
+        c.enableScissor(split,LIST,width,height);
+        if (filteredEntries.isEmpty()) fit(c,allEntries.isEmpty() ? "No blocks recorded" : "No matching blocks",rightX,LIST+4,rightWidth,MUTED);
+        for (int i=rightScroll/ROW;i<filteredEntries.size();i++) {
+            int y = LIST+i*ROW-rightScroll;
+            if (y>=height) break;
+            var entry = filteredEntries.get(i);
+            double share = entry.count()/(double)Math.max(1,session.totalBlocks);
+            String percent = entry.share(session.totalBlocks);
+            int x = rightX+25;
+            boolean over = mx>=split && my>=Math.max(y,LIST) && my<y+ROW;
+            if (over) {
+                c.fill(rightX-4,y-2,width-margin+4,y+ROW-2,0xff241d23);
+                hover = entry.name()+"   "+number(entry.count())+" ("+percent+")";
+            }
+            entry.icon().draw(c,rightX,y+4);
+            fit(c,entry.name(),x,y+1,rightWidth-25,WHITE);
+            String value = number(entry.count());
+            fit(c,value,x,y+13,rightWidth-25,i==0 ? GOLD : WHITE);
+            if (font.width(value+percent)+32<rightWidth)
+                right(c,percent,width-margin,y+13,MUTED);
+            c.fill(x,y+25,width-margin,y+27,TRACK);
+            int bar = (int)Math.round((rightWidth-25)*Math.min(share,1)*progress);
+            if (bar>0) c.fill(x,y+25,x+bar,y+27,i==0 ? GOLD : RED);
+        }
+        c.disableScissor();
+    }
+    private void scrollbar(GuiGraphicsExtractor c,boolean blocks) {
+        int range = blocks?maxRight:maxLeft;
+        if (range<=0) return;
+        int x = (blocks?width:split)-5;
+        int y = blocks?LIST:TOP;
+        int track = height-y-6;
+        int thumb = Math.max(12,track*track/(range+track));
+        int start = y + (track-thumb)*(blocks?rightScroll:leftScroll)/range;
+        c.fill(x,start,x+2,start+thumb,0xff69535a);
+    }
+
+    private void scrollTo(double my) {
+        int start = dragRight?LIST:TOP;
+        int range = dragRight?maxRight:maxLeft;
+        int track = height-start-6;
+        int thumb = Math.max(12,track*track/(range+track));
+        int offset = Math.clamp((int)((my-start-thumb*.5)*range/Math.max(1,track-thumb)),0,range);
+        if (dragRight) rightScroll=offset; else leftScroll=offset;
+    }
+
+    @Override public boolean mouseScrolled(double mx,double my,double dx,double dy) {
+        if (!details) flight.zoom(dy);
+        else if (mx>=split) rightScroll=Math.clamp(rightScroll-(int)Math.round(ROW*dy),0,maxRight);
+        else leftScroll=Math.clamp(leftScroll-(int)Math.round(28*dy),0,maxLeft);
+        return true;
+    }
+
+    @Override public boolean mouseClicked(double mx,double my,int button) {
+        if (!details || button!=0) return false;
+        dragRight = mx>=split;
+        dragging = mx >= (dragRight?width:split)-9 && my>=(dragRight?LIST:TOP) && (dragRight?maxRight:maxLeft)>0;
+        if (dragging) scrollTo(my);
+        return dragging;
+    }
+
+    @Override public boolean mouseDragged(double mx,double my,int button,double dx,double dy) {
+        if (button!=0) return false;
+        if (!details) return flight.drag(mx,dx,dy);
+        if (dragging) scrollTo(my);
+        return dragging;
+    }
+
+    @Override public boolean mouseReleased(double mx,double my,int button) {
+        boolean handled=dragging;
+        dragging=false;
+        return handled;
+    }
+
+    private void text(GuiGraphicsExtractor c,String value,int x,int y,int color) {
+        c.text(font,value,x,y,color,false);
+    }
+
+    private void right(GuiGraphicsExtractor c,String value,int x,int y,int color) {
+        text(c,value,x-font.width(value),y,color);
+    }
+
+    private void fit(GuiGraphicsExtractor c,String value,int x,int y,int room,int color) {
+        MmmUi.drawTextWithin(c,font,value,x,y,room,color,false);
+    }
+
+    private void big(GuiGraphicsExtractor c,String value,int x,int y,int room,float max,int color) {
+        float size=Math.min(max,room/(float)Math.max(1,font.width(value)));
+        c.pose().pushMatrix();
+        c.pose().translate(x,y);
+        c.pose().scale(size,size);
+        text(c,value,0,0,color);
+        c.pose().popMatrix();
+    }
+
+    private static String number(long count) { return String.format(Locale.US,"%,d",count); }
 
     @Override
     public void onClose()
     {
-        Minecraft.getInstance().setScreen(this.parent);
+        if (details && flight != null)
+        {
+            details = false;
+            flight.finish();
+            init();
+            return;
+        }
+        BoardPlatform.open(this.parent);
+    }
+
+    @Override
+    public void removed()
+    {
+        if (flight != null) flight.close();
+        super.removed();
     }
 
     @Override
@@ -223,291 +416,6 @@ public class SummaryScreen extends CompatScreen
     @Override
     public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta)
     {
-    }
-
-    private void ensureCursorVisible()
-    {
-        Minecraft client = Minecraft.getInstance();
-        if (client != null && client.mouseHandler != null)
-        {
-            client.mouseHandler.releaseMouse();
-        }
-    }
-
-    private void drawHeader(GuiGraphicsExtractor context, Layout layout)
-    {
-        int titleWidth = Math.max(0, layout.contentWidth - 154);
-        MmmUi.drawTextWithin(context, this.font, this.heading, layout.contentX, layout.headerY, titleWidth, COLOR_VALUE, true);
-        if (!layout.compact)
-        {
-            MmmUi.drawTextWithin(context, this.font, this.worldName, layout.contentX, layout.headerY + 16, layout.contentWidth - 12, COLOR_MUTED, false);
-        }
-    }
-
-    private void drawStatCards(GuiGraphicsExtractor context, Layout layout)
-    {
-        drawStat(context, layout, 0, "Total Mined", UiFormat.formatCompact(this.session.totalBlocks), "blocks");
-        drawStat(context, layout, 1, "Session IGT", formatClock(this.session.getActiveDurationMs()), "pauses excluded");
-        drawStat(context, layout, 2, "Session Time", formatClock(this.session.getWallDurationMs()), "pauses included");
-        drawStat(context, layout, 3, "Avg Rate", UiFormat.formatCompact(this.session.getAverageBlocksPerHour()), "blocks/hr");
-        drawStat(context, layout, 4, "Best Hour", UiFormat.formatCompact(this.session.getBestHourBlocks()), "blocks mined");
-    }
-
-    private void drawStat(GuiGraphicsExtractor context, Layout layout, int index, String label, String value, String suffix)
-    {
-        if (layout.contentWidth < STAT_TABLE_WIDTH)
-        {
-            int y = layout.statY + index * STAT_ROW_HEIGHT;
-            int half = layout.contentWidth / 2 - 8;
-            BoardMenuChrome.record(context, layout.contentX, y, layout.contentWidth, STAT_ROW_HEIGHT, false, false);
-            MmmUi.drawTextWithin(context, this.font, label, layout.contentX + 4, y + 2, half, COLOR_LABEL, false);
-            MmmUi.drawTextRightWithin(context, this.font, value, layout.contentX + layout.contentWidth - 4, y + 2,
-                    half, inactiveValueColor(value) == COLOR_INACTIVE ? COLOR_INACTIVE : Configs.getHudNumberColor(), false);
-            return;
-        }
-        int x = layout.contentX + index * (layout.statCardWidth + CARD_GAP);
-        drawStatCard(context, x, layout.statY, layout.statCardWidth, layout.compact ? 40 : 54, label, value, suffix);
-    }
-
-    private void drawGraphCard(GuiGraphicsExtractor context, Layout layout, int mouseX, int mouseY, float animation)
-    {
-        if (layout.compact)
-        {
-            return;
-        }
-        BoardMenuChrome.section(context, layout.graphX, layout.graphY, layout.graphWidth, layout.graphHeight, false);
-        MmmUi.drawTextWithin(context, this.font, "Mining Rate", layout.graphX + CARD_PADDING, layout.graphY + 10, layout.graphWidth - CARD_PADDING * 2, COLOR_VALUE, false);
-        MmmUi.drawTextWithin(context, this.font, "Blocks per hour over active session time", layout.graphX + CARD_PADDING, layout.graphY + 24, layout.graphWidth - CARD_PADDING * 2, COLOR_LABEL, false);
-
-        int chartX = layout.graphX + CARD_PADDING;
-        int chartY = layout.graphY + 42;
-        int chartWidth = layout.graphWidth - CARD_PADDING * 2;
-        int chartHeight = layout.graphHeight - 56;
-        drawMiningRateGraph(context, chartX, chartY, chartWidth, chartHeight, animation);
-    }
-
-    private void drawGoalCard(GuiGraphicsExtractor context, Layout layout)
-    {
-        if (layout.compact)
-        {
-            return;
-        }
-        BoardMenuChrome.section(context, layout.goalX, layout.goalY, layout.goalWidth, layout.goalHeight, true);
-        MmmUi.drawTextWithin(context, this.font, "Daily Goal", layout.goalX + CARD_PADDING, layout.goalY + 10, layout.goalWidth - CARD_PADDING * 2, COLOR_VALUE, false);
-
-        MiningStats.GoalProgress progress = MiningStats.getDailyGoalProgress();
-        if (progress.enabled() == false)
-        {
-            context.text(this.font, Component.literal("Disabled"), layout.goalX + CARD_PADDING, layout.goalY + 32, COLOR_MUTED, false);
-            return;
-        }
-
-        int goalColor = UiFormat.getGoalColor(progress);
-        int barX = layout.goalX + CARD_PADDING;
-        int barY = layout.goalY + 42;
-        int barWidth = layout.goalWidth - CARD_PADDING * 2;
-        String percentText = UiFormat.formatGoalPercent(progress);
-        int percentWidth = this.font.width(percentText);
-        MmmUi.drawTextWithin(context, this.font, UiFormat.formatProgress(progress.current(), progress.target()), barX, layout.goalY + 27, Math.max(0, barWidth - percentWidth - 8), COLOR_VALUE, false);
-        MmmUi.drawTextRightWithin(context, this.font, percentText, barX + barWidth, layout.goalY + 27, percentWidth, goalColor, false);
-
-        int fillWidth = progress.target() <= 0 ? 0 : (int) Math.round(barWidth * Math.min(1.0D, progress.current() / (double) progress.target()));
-        context.fill(barX, barY, barX + barWidth, barY + 8, MmmUi.INSET);
-        context.fill(barX, barY, barX + fillWidth, barY + 8, goalColor);
-        MmmUi.drawBorder(context, barX, barY, barWidth, 8, COLOR_BORDER);
-
-        String etaText = "ETA: " + MiningStats.getEstimatedTimeToDailyGoal();
-        String streakText = "Best Streak: " + this.session.bestStreakSeconds + "s";
-        MmmUi.drawTextWithin(context, this.font, etaText, barX, barY + 16, barWidth, COLOR_LABEL, false);
-        MmmUi.drawTextWithin(context, this.font, streakText, barX, barY + 30, barWidth, COLOR_MUTED, false);
-    }
-
-    private void drawBreakdownCard(GuiGraphicsExtractor context, Layout layout, int mouseX, int mouseY)
-    {
-        BoardMenuChrome.section(context, layout.breakdownX, layout.breakdownY, layout.breakdownWidth, layout.breakdownHeight, false);
-        MmmUi.drawTextWithin(context, this.font, "Block Breakdown", layout.breakdownX + CARD_PADDING, layout.breakdownY + 10, layout.breakdownWidth - CARD_PADDING * 2, COLOR_VALUE, false);
-        MmmUi.drawTextWithin(context, this.font, "Search and scan the blocks that shaped the run.", layout.breakdownX + CARD_PADDING, layout.breakdownY + 21, layout.breakdownWidth - CARD_PADDING * 2, COLOR_MUTED, false);
-
-        int listX = layout.breakdownX + CARD_PADDING;
-        int listY = layout.breakdownY + 60;
-        int listWidth = layout.breakdownWidth - CARD_PADDING * 2;
-        int listHeight = layout.breakdownHeight - 72;
-        int viewportWidth = listWidth - SCROLLBAR_WIDTH - 6;
-
-        context.fill(listX, listY, listX + listWidth, listY + listHeight, MmmUi.INSET);
-
-        context.enableScissor(listX, listY, listX + viewportWidth, listY + listHeight);
-        int drawY = listY + 6 - this.breakdownScrollOffset;
-        if (this.filteredEntries.isEmpty())
-        {
-            context.text(this.font, Component.literal("No matching blocks found."), listX + 8, drawY + 4, COLOR_MUTED, false);
-        }
-        else
-        {
-            for (BlockBreakdownEntry entry : this.filteredEntries)
-            {
-                if (drawY + BREAKDOWN_ROW_HEIGHT >= listY && drawY <= listY + listHeight)
-                {
-                    drawBreakdownRow(context, listX + 6, drawY, viewportWidth - 12, entry);
-                }
-                drawY += BREAKDOWN_ROW_HEIGHT;
-            }
-        }
-        context.disableScissor();
-        drawScrollbar(context, listX + listWidth - SCROLLBAR_WIDTH, listY, listHeight, mouseX, mouseY);
-    }
-
-    private void drawBreakdownRow(GuiGraphicsExtractor context, int x, int y, int width, BlockBreakdownEntry entry)
-    {
-        int rowColor = ((y / BREAKDOWN_ROW_HEIGHT) & 1) == 0 ? MmmUi.ROW_ALT : MmmUi.INSET;
-        context.fill(x - 2, y - 1, x + width, y + BREAKDOWN_ROW_HEIGHT - 2, rowColor);
-        entry.icon().draw(context, x, y + 1);
-
-        String countText = UiFormat.formatCompact(entry.count());
-        int countWidth = this.font.width(countText);
-        int countX = x + width - countWidth - 4;
-        int nameWidth = Math.max(40, countX - (x + 24) - 8);
-        String blockName = truncateToWidth(this.font, entry.name(), nameWidth);
-
-        context.text(this.font, Component.literal(blockName), x + 22, y + 6, COLOR_VALUE, false);
-        context.text(this.font, Component.literal(countText), countX, y + 6, Configs.getHudNumberColor(), false);
-    }
-
-    private void drawMiningRateGraph(GuiGraphicsExtractor context, int x, int y, int width, int height, float animation)
-    {
-        List<Double> rates = buildGraphRates();
-        context.fill(x, y, x + width, y + height, MmmUi.INSET);
-
-        for (int i = 0; i < 4; i++)
-        {
-            int lineY = y + (height * i) / 4;
-            context.fill(x, lineY, x + width, lineY + 1, MmmUi.graphGrid());
-        }
-
-        if (rates.isEmpty())
-        {
-            context.centeredText(this.font, Component.literal("Mine blocks to build a pace graph"), x + width / 2, y + height / 2 - 4, COLOR_MUTED);
-            return;
-        }
-
-        int columns = Math.max(1, Math.min(width / 4, rates.size()));
-        double maxRate = Math.max(60.0D, this.session.getPeakBlocksPerHour());
-        double[] columnRates = new double[columns];
-        for (int column = 0; column < columns; column++)
-        {
-            int startIndex = (int) Math.floor((column * rates.size()) / (double) columns);
-            int endIndex = (int) Math.floor(((column + 1) * rates.size()) / (double) columns);
-            if (endIndex <= startIndex)
-            {
-                endIndex = Math.min(rates.size(), startIndex + 1);
-            }
-
-            double total = 0.0D;
-            int count = 0;
-            for (int i = startIndex; i < endIndex; i++)
-            {
-                total += rates.get(i);
-                count++;
-            }
-
-            double rate = count <= 0 ? 0.0D : total / count;
-            columnRates[column] = rate;
-            maxRate = Math.max(maxRate, rate);
-        }
-
-        int chartBottom = y + height - 14;
-        int usableHeight = Math.max(16, height - 22);
-        int revealColumns = Math.max(1, (int) Math.ceil(columns * animation));
-        float[] pointsY = new float[columns];
-        int[] pointsX = new int[columns];
-        for (int column = 0; column < columns; column++)
-        {
-            float normalized = (float) (columnRates[column] / maxRate);
-            pointsY[column] = chartBottom - normalized * usableHeight;
-            pointsX[column] = x + Math.round((column / (float) Math.max(1, columns - 1)) * (width - 1));
-        }
-
-        int fillBaseY = chartBottom;
-        for (int column = 0; column < revealColumns; column++)
-        {
-            int pointX = pointsX[column];
-            int pointY = Math.round(pointsY[column]);
-            context.fill(pointX, pointY, pointX + 2, fillBaseY, MmmUi.accentSoft());
-        }
-
-        for (int column = 0; column < revealColumns - 1; column++)
-        {
-            float previousY = column > 0 ? pointsY[column - 1] : pointsY[column];
-            float nextY = column + 2 < columns ? pointsY[column + 2] : pointsY[column + 1];
-            drawCurveSegment(context, pointsX[column], pointsY[column], pointsX[column + 1], pointsY[column + 1], previousY, nextY);
-        }
-
-        int lastVisibleIndex = revealColumns - 1;
-        if (lastVisibleIndex >= 0)
-        {
-            int markerX = pointsX[lastVisibleIndex];
-            int markerY = Math.round(pointsY[lastVisibleIndex]);
-            context.fill(markerX - 2, markerY - 2, markerX + 3, markerY + 3, COLOR_VALUE);
-            context.fill(markerX - 1, markerY - 1, markerX + 2, markerY + 2, MmmUi.accent());
-        }
-
-        String maxLabel = UiFormat.formatCompact(Math.round(maxRate)) + "/hr";
-        context.text(this.font, Component.literal(maxLabel), x + 4, y + 4, COLOR_LABEL, false);
-        context.text(this.font, Component.literal("0"), x + 4, chartBottom - 8, COLOR_MUTED, false);
-
-        String startLabel = "0m";
-        String endLabel = formatGraphTimeLabel(Math.max(1, rates.size()) * 60L);
-        int endWidth = this.font.width(endLabel);
-        context.text(this.font, Component.literal(startLabel), x, y + height - 10, COLOR_MUTED, false);
-        context.text(this.font, Component.literal(endLabel), x + width - endWidth, y + height - 10, COLOR_MUTED, false);
-    }
-
-    private void drawStatCard(GuiGraphicsExtractor context, int x, int y, int width, int height, String label, String value, String suffix)
-    {
-        BoardMenuChrome.metric(context, x, y, width, height);
-        int textWidth = width - CARD_PADDING * 2;
-        MmmUi.drawTextWithin(context, this.font, label, x + CARD_PADDING, y + 9, textWidth, COLOR_LABEL, false);
-        int valueColor = inactiveValueColor(value) == COLOR_INACTIVE ? COLOR_INACTIVE : Configs.getHudNumberColor();
-        MmmUi.drawTextWithin(context, this.font, value, x + CARD_PADDING, y + 24, textWidth, valueColor, false);
-        if (height >= 50 && suffix.isBlank() == false)
-        {
-            MmmUi.drawTextWithin(context, this.font, suffix, x + CARD_PADDING, y + 38, textWidth, COLOR_MUTED, false);
-        }
-    }
-
-    private void drawSearchFieldShell(GuiGraphicsExtractor context)
-    {
-        if (this.searchField == null)
-        {
-            return;
-        }
-
-        int x = this.searchField.getX() - 1;
-        int y = this.searchField.getY() - 1;
-        int width = this.searchField.getWidth() + 2;
-        int height = SEARCH_HEIGHT;
-        fillRoundedCard(context, x, y, width, height, COLOR_INSET, this.searchField.isFocused() ? MmmUi.accent() : COLOR_BORDER_SOFT);
-    }
-
-    private void drawScrollbar(GuiGraphicsExtractor context, int x, int y, int height, int mouseX, int mouseY)
-    {
-        int maxScroll = getMaxBreakdownScroll();
-        if (maxScroll <= 0)
-        {
-            return;
-        }
-
-        int thumbHeight = getScrollbarThumbHeight(height);
-        int thumbY = y + getScrollbarThumbOffset(height, thumbHeight);
-        context.fill(x, y, x + SCROLLBAR_WIDTH, y + height, MmmUi.SCROLLBAR_TRACK);
-        MmmUi.drawBorder(context, x, y, SCROLLBAR_WIDTH, height, COLOR_BORDER_SOFT);
-        int thumbColor = MmmUi.scrollbarThumb();
-        context.fill(x + 1, thumbY, x + SCROLLBAR_WIDTH - 1, thumbY + thumbHeight, thumbColor);
-    }
-
-    private void fillRoundedCard(GuiGraphicsExtractor context, int x, int y, int width, int height, int fillColor, int borderColor)
-    {
-        MmmUi.card(context, x, y, width, height, fillColor, borderColor);
     }
 
     private void buildBreakdownEntries()
@@ -532,189 +440,8 @@ public class SummaryScreen extends CompatScreen
                 this.filteredEntries.add(entry);
             }
         }
-        setBreakdownScrollOffset(0);
-    }
-
-    private void updateDynamicWidgetBounds(Layout layout)
-    {
-        if (this.searchField != null)
-        {
-            this.searchField.setX(layout.breakdownX + CARD_PADDING);
-            this.searchField.setY(layout.breakdownY + 32);
-            this.searchField.setWidth(layout.breakdownWidth - CARD_PADDING * 2);
-        }
-    }
-
-    private void drawCurveSegment(GuiGraphicsExtractor context, float startX, float startY, float endX, float endY, float previousY, float nextY)
-    {
-        int steps = Math.max(6, Math.round(Math.abs(endX - startX) * 1.5F));
-        for (int step = 0; step <= steps; step++)
-        {
-            float t = step / (float) steps;
-            float pointX = Mth.lerp(t, startX, endX);
-            float tangentStart = (endY - previousY) * 0.5F;
-            float tangentEnd = (nextY - startY) * 0.5F;
-            float t2 = t * t;
-            float t3 = t2 * t;
-            float pointY =
-                    (2.0F * t3 - 3.0F * t2 + 1.0F) * startY +
-                    (t3 - 2.0F * t2 + t) * tangentStart +
-                    (-2.0F * t3 + 3.0F * t2) * endY +
-                    (t3 - t2) * tangentEnd;
-            int ix = Math.round(pointX);
-            int iy = Math.round(pointY);
-            context.fill(ix, iy, ix + 2, iy + 2, MmmUi.accent());
-            context.fill(ix, iy + 2, ix + 2, iy + 3, MmmUi.graphFill());
-        }
-    }
-
-    private List<Double> buildGraphRates()
-    {
-        List<Double> rates = new ArrayList<>();
-        for (int bucket : this.session.miningRateBuckets)
-        {
-            rates.add((double) this.session.getBucketBlocksPerHour(bucket));
-        }
-        return rates;
-    }
-
-    private float getOpenAnimationProgress()
-    {
-        if (this.openedAtMs <= 0L)
-        {
-            return 1.0F;
-        }
-
-        long elapsed = System.currentTimeMillis() - this.openedAtMs;
-        float normalized = Mth.clamp(elapsed / 280.0F, 0.0F, 1.0F);
-        return normalized * normalized * (3.0F - 2.0F * normalized);
-    }
-
-    private Layout computeLayout()
-    {
-        boolean compact = this.height < 400 || (this.showChrome && MmmUi.contentWidth(this.width) < 540);
-        int availableWidth = this.showChrome ? Math.max(1, MmmUi.contentWidth(this.width) - PANEL_MARGIN) : Math.max(1, this.width - PANEL_MARGIN * 2);
-        int panelWidth = Math.min(760, availableWidth);
-        int topY = this.showChrome ? MmmUi.TOP_BAR_HEIGHT + 10 : PANEL_MARGIN;
-        int availableHeight = Math.max(1, this.height - topY - (this.showChrome ? 12 : PANEL_MARGIN));
-        int panelHeight = Math.min(540, availableHeight);
-        int panelX = this.showChrome ? MmmUi.centerContentX(this.width, panelWidth) : Math.max(PANEL_MARGIN, (this.width - panelWidth) / 2);
-        int panelY = topY + Math.max(0, (availableHeight - panelHeight) / 2);
-        int padding = compact ? 8 : PANEL_PADDING;
-        int contentX = panelX + padding;
-        int contentWidth = panelWidth - padding * 2;
-        int headerY = panelY + padding;
-        int statY = headerY + (compact ? 24 : 38);
-        int cardWidth = (contentWidth - CARD_GAP * 4) / 5;
-        int statHeight = contentWidth < STAT_TABLE_WIDTH ? 5 * STAT_ROW_HEIGHT : (compact ? 40 : 54);
-        int graphY = statY + statHeight + CARD_GAP;
-        int goalWidth = Math.min(190, Math.max(84, contentWidth / 4));
-        int graphWidth = contentWidth - goalWidth - CARD_GAP;
-        int graphHeight = compact ? 0 : 140;
-        int breakdownY = compact ? graphY : graphY + graphHeight + CARD_GAP;
-        int breakdownHeight = Math.max(76, panelY + panelHeight - padding - breakdownY);
-
-        return new Layout(
-                panelX,
-                panelY,
-                panelWidth,
-                panelHeight,
-                panelX + panelWidth,
-                panelY + panelHeight,
-                contentX,
-                contentWidth,
-                headerY,
-                statY,
-                cardWidth,
-                contentX,
-                graphY,
-                graphWidth,
-                graphHeight,
-                contentX + graphWidth + CARD_GAP,
-                graphY,
-                goalWidth,
-                graphHeight,
-                contentX,
-                breakdownY,
-                contentWidth,
-                breakdownHeight,
-                compact);
-    }
-
-    private boolean isMouseInsideBreakdown(double mouseX, double mouseY)
-    {
-        Layout layout = computeLayout();
-        int listX = layout.breakdownX + CARD_PADDING;
-        int listY = layout.breakdownY + 60;
-        int listWidth = layout.breakdownWidth - CARD_PADDING * 2;
-        int listHeight = layout.breakdownHeight - 72;
-        return mouseX >= listX && mouseX <= listX + listWidth && mouseY >= listY && mouseY <= listY + listHeight;
-    }
-
-    private boolean isOverScrollbar(double mouseX, double mouseY)
-    {
-        int[] metrics = getScrollbarMetrics();
-        return mouseX >= metrics[0] && mouseX <= metrics[0] + SCROLLBAR_WIDTH && mouseY >= metrics[1] && mouseY <= metrics[1] + metrics[2];
-    }
-
-    private void updateScrollFromMouse(double mouseY)
-    {
-        int[] metrics = getScrollbarMetrics();
-        int trackY = metrics[1];
-        int trackHeight = metrics[2];
-        int thumbHeight = getScrollbarThumbHeight(trackHeight);
-        int travel = Math.max(1, trackHeight - thumbHeight);
-        double thumbTop = mouseY - thumbHeight / 2.0D;
-        double normalized = Math.max(0.0D, Math.min(1.0D, (thumbTop - trackY) / travel));
-        setBreakdownScrollOffset((int) Math.round(normalized * getMaxBreakdownScroll()));
-    }
-
-    private void setBreakdownScrollOffset(int offset)
-    {
-        this.breakdownScrollOffset = Math.max(0, Math.min(getMaxBreakdownScroll(), offset));
-    }
-
-    private int getMaxBreakdownScroll()
-    {
-        int totalContentHeight = this.filteredEntries.size() * BREAKDOWN_ROW_HEIGHT + 12;
-        return Math.max(0, totalContentHeight - getBreakdownListHeight());
-    }
-
-    private int getBreakdownListHeight()
-    {
-        Layout layout = computeLayout();
-        return layout.breakdownHeight - 72;
-    }
-
-    private int[] getScrollbarMetrics()
-    {
-        Layout layout = computeLayout();
-        int listX = layout.breakdownX + CARD_PADDING;
-        int listY = layout.breakdownY + 60;
-        int listWidth = layout.breakdownWidth - CARD_PADDING * 2;
-        return new int[] { listX + listWidth - SCROLLBAR_WIDTH, listY, getBreakdownListHeight() };
-    }
-
-    private int getScrollbarThumbHeight(int trackHeight)
-    {
-        int totalContentHeight = this.filteredEntries.size() * BREAKDOWN_ROW_HEIGHT + 12;
-        if (totalContentHeight <= 0)
-        {
-            return trackHeight;
-        }
-
-        int thumbHeight = (int) Math.round((getBreakdownListHeight() / (double) totalContentHeight) * trackHeight);
-        return Math.max(SCROLLBAR_MIN_THUMB, Math.min(trackHeight, thumbHeight));
-    }
-
-    private int getScrollbarThumbOffset(int trackHeight, int thumbHeight)
-    {
-        int maxScroll = getMaxBreakdownScroll();
-        if (maxScroll <= 0)
-        {
-            return 0;
-        }
-        return (int) Math.round((this.breakdownScrollOffset / (double) maxScroll) * (trackHeight - thumbHeight));
+        rightScroll = 0;
+        maxRight = Math.max(0, filteredEntries.size()*ROW + LIST + 6 - height);
     }
 
     private String buildShareText()
@@ -730,7 +457,7 @@ public class SummaryScreen extends CompatScreen
         builder.append("Best Streak: ").append(this.session.bestStreakSeconds).append("s\n");
 
         MiningStats.GoalProgress dailyGoal = MiningStats.getDailyGoalProgress();
-        if (dailyGoal.enabled())
+        if (FlightRecorder.current(session) && dailyGoal.enabled())
         {
             builder.append(dailyGoal.label()).append(": ").append(UiFormat.formatProgress(dailyGoal.current(), dailyGoal.target())).append(" (").append(UiFormat.formatGoalPercent(dailyGoal)).append(")\n");
         }
@@ -751,14 +478,9 @@ public class SummaryScreen extends CompatScreen
         return String.format("%02d:%02d:%02d", hours, minutes, seconds);
     }
 
-    private static int inactiveValueColor(String value)
-    {
-        String text = value == null ? "" : value.trim();
-        return "--".equals(text) || "Paused".equals(text) || "00:00:00".equals(text) ? COLOR_INACTIVE : COLOR_VALUE;
-    }
-
     private String formatGraphTimeLabel(long totalSeconds)
     {
+        if (totalSeconds < 60) return totalSeconds + "s";
         long minutes = totalSeconds / 60L;
         if (minutes < 60L)
         {
@@ -773,23 +495,6 @@ public class SummaryScreen extends CompatScreen
         }
 
         return hours + "h " + remainingMinutes + "m";
-    }
-
-    private String truncateToWidth(Font renderer, String value, int maxWidth)
-    {
-        if (renderer.width(value) <= maxWidth)
-        {
-            return value;
-        }
-
-        String ellipsis = "...";
-        String trimmed = value;
-        while (trimmed.length() > 1 && renderer.width(trimmed + ellipsis) > maxWidth)
-        {
-            trimmed = trimmed.substring(0, trimmed.length() - 1);
-        }
-
-        return trimmed + ellipsis;
     }
 
     private String getCachedBlockName(String id)
@@ -824,37 +529,14 @@ public class SummaryScreen extends CompatScreen
 
     private record BlockBreakdownEntry(String id, String name, long count, BoardItemIcon icon)
     {
+        private String share(long total) {
+            return String.format(Locale.US,"%.1f%%",100.0*count/Math.max(1,total));
+        }
+
         private String searchName()
         {
             return this.name.toLowerCase(Locale.ROOT);
         }
     }
 
-    private record Layout(
-            int panelX,
-            int panelY,
-            int panelWidth,
-            int panelHeight,
-            int panelRight,
-            int panelBottom,
-            int contentX,
-            int contentWidth,
-            int headerY,
-            int statY,
-            int statCardWidth,
-            int graphX,
-            int graphY,
-            int graphWidth,
-            int graphHeight,
-            int goalX,
-            int goalY,
-            int goalWidth,
-            int goalHeight,
-            int breakdownX,
-            int breakdownY,
-            int breakdownWidth,
-            int breakdownHeight,
-            boolean compact)
-    {
-    }
 }

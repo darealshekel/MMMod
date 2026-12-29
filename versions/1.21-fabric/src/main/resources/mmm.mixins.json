@@ -16,6 +16,7 @@
     "ClientWorldMixin",
     "DecorationParameterMixin",
     "HeldItemRendererMixin",
+    "HandViewMixin",
     "MiningSwingInputMixin",
     "MiningSwingRenderMixin",
     "SwingDurationAccessor",

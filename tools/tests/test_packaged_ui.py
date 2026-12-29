@@ -57,7 +57,7 @@ class VisibleToolsTest(unittest.TestCase):
         for mc, leaderboard, ignored, share in [("1.17.1", False, False, True), ("1.19.4", True, True, True),
                                                 ("1.20.1", False, True, True), ("26.1.2", False, False, False),
                                                 ("26.2", True, True, False), ("26.3", True, True, False),
-                                                ("26.4", True, True, False)]:
+                                                ("26.4", True, True, False), ("26.4.1", True, True, False)]:
             with self.subTest(mc=mc):
                 routes = self.expected(mc)
                 self.assertEqual("compact-tools-Leaderboards" in routes, leaderboard)
@@ -75,7 +75,7 @@ class VisibleToolsTest(unittest.TestCase):
         versions = [v["minecraft"] for v in wrappers if v["id"].endswith("-fabric")]
         self.assertCountEqual(versions, [
             "1.17.1", "1.19.4", "1.20.1", "1.21", "1.21.1", "1.21.4",
-            "1.21.6", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3", "26.4",
+            "1.21.6", "1.21.10", "1.21.11", "26.1.2", "26.2", "26.3", "26.4", "26.4.1",
         ])
         for mc in versions:
             with self.subTest(mc=mc):

@@ -249,7 +249,19 @@
     "com/mmm/ui/BoardEditorStyle.java": "core/src/main/java/com/mmm/ui/BoardEditorStyle.java",
     "com/mmm/ui/ToolDirectory.java": "core/src/main/java/com/mmm/ui/ToolDirectory.java",
     "com/mmm/ui/BoardMenuChrome.java": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/ui/BoardMenuChrome.java",
-    "com/mmm/ui/GameUi.java": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/ui/GameUi.java"
+    "com/mmm/ui/GameUi.java": "adapters/shared/compat/26.1.2-fabric/src/main/java/com/mmm/ui/GameUi.java",
+    "com/mmm/flight/FlightStore.java": "core/src/main/java/com/mmm/flight/FlightStore.java",
+    "com/mmm/flight/FlightLog.java": "core/src/main/java/com/mmm/flight/FlightLog.java",
+    "com/mmm/flight/FlightTimeline.java": "core/src/main/java/com/mmm/flight/FlightTimeline.java",
+    "com/mmm/flight/FlightPlayback.java": "core/src/main/java/com/mmm/flight/FlightPlayback.java",
+    "com/mmm/flight/FlightRaster.java": "core/src/main/java/com/mmm/flight/FlightRaster.java",
+    "com/mmm/flight/FlightRecorder.java": "adapters/shared/src/main/java/com/mmm/flight/FlightRecorder.java",
+    "com/mmm/flight/FlightPlatform.java": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/flight/FlightPlatform.java",
+    "com/mmm/flight/FlightIdentity.java": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/flight/FlightIdentity.java",
+    "com/mmm/feature/HandView.java": "core/src/main/java/com/mmm/feature/HandView.java",
+    "com/mmm/mixin/HandViewMixin.java": "adapters/shared/compat/26.3-fabric/src/main/java/com/mmm/mixin/HandViewMixin.java",
+    "com/mmm/hud/FlightView.java": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/hud/FlightView.java",
+    "com/mmm/hud/FlightPlatform.java": "adapters/shared/compat/26.2-fabric/src/main/java/com/mmm/hud/FlightPlatform.java"
   },
   "test": {
     "com/mmm/hud/HudPositionsTest.java": "shared-tests/src/test/java/com/mmm/hud/HudPositionsTest.java",
@@ -342,7 +354,11 @@
     "com/mmm/ui/ProgressShareDataTest.java": "shared-tests/src/test/java/com/mmm/ui/ProgressShareDataTest.java",
     "com/mmm/ui/BoardAdapterTest.java": "adapters/shared/compat/26.2-fabric/src/test/java/com/mmm/ui/BoardAdapterTest.java",
     "com/mmm/ui/PreWorldBoardSmoke.java": "adapters/shared/compat/26.2-fabric/src/smoke/java/com/mmm/ui/PreWorldBoardSmoke.java",
-    "com/mmm/sync/PendingSyncQueueForcePushTest.java": "shared-tests/src/test/java/com/mmm/sync/PendingSyncQueueForcePushTest.java"
+    "com/mmm/sync/PendingSyncQueueForcePushTest.java": "shared-tests/src/test/java/com/mmm/sync/PendingSyncQueueForcePushTest.java",
+    "com/mmm/flight/FlightLogTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightLogTest.java",
+    "com/mmm/flight/FlightTimelineTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightTimelineTest.java",
+    "com/mmm/flight/FlightRasterTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightRasterTest.java",
+    "com/mmm/flight/FlightStoreTest.java": "shared-tests/src/test/java/com/mmm/flight/FlightStoreTest.java"
   },
   "resources": {
     "assets/mmm/chat-censor-terms.txt": "core/src/main/resources/assets/mmm/chat-censor-terms.txt"

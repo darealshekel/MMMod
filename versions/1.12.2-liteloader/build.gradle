@@ -40,6 +40,7 @@ unimined.minecraft {
 // Compile legacy adapters and portable MMM features, excluding modern game APIs.
 sourceSets {
     main {
+        java.include 'com/mmm/flight/**'
         java.include 'com/mmm/inventory/**'
         java.include 'com/mmm/event/UnearthedEvent.java'
         java.include 'com/mmm/legacy/**', 'com/mmm/liteloader/**', 'com/mmm/config/**', 'com/mmm/storage/**'
@@ -58,6 +59,7 @@ sourceSets {
         resources.exclude 'fabric.mod.json', 'mmm.mixins.json', 'META-INF/**'
     }
     test {
+        java.include 'com/mmm/flight/**'
         java.include 'com/mmm/inventory/**'
         java.include 'com/mmm/event/UnearthedEventTest.java'
         java.include 'com/mmm/hud/HudPositionsTest.java'

@@ -1,8 +1,8 @@
 # MMMod for Minecraft 1.21.11
 
-Current release: **1.0.25**. Install `mmm-1.0.25+1.21.11.jar`.
+Current release: **1.0.26**. Install `mmm-1.0.26+1.21.11.jar`.
 
-[Download](https://github.com/darealshekel/MMMod/releases/download/v1.0.25/mmm-1.0.25%2B1.21.11.jar) | [Full guide](../../README.md) | [Release notes](https://github.com/darealshekel/MMMod/releases/tag/v1.0.25)
+[Download](https://github.com/darealshekel/MMMod/releases/download/v1.0.26/mmm-1.0.26%2B1.21.11.jar) | [Full guide](../../README.md) | [Release notes](https://github.com/darealshekel/MMMod/releases/tag/v1.0.26)
 
 ## Install
 
@@ -20,6 +20,12 @@ Use **JDK 21 and Gradle 9.4.1** for building, even though the packaged mod targe
 gradle clean test build
 ```
 
-Local build: `mmm-1.0.25+1.21.11.jar` in `build/libs/`.
+Local preview: `mmm-1.0.26+1.21.11.jar` in `build/libs/`. Session flights are saved locally, not synced to the website.
 
-See the [release verification report](../../docs/1.0.25-verification.md) for this version's tested scope. The shared-core refactor preserves this wrapper's existing behavior; it does not promise every feature from newer Minecraft versions.
+**Session History > Short replay** reopens the last recorded dig below 10,000 blocks. The next short run replaces it. Only sessions with a recording can show the flyover. Flights start in **Full terrain** with the original block textures. Use **Cutaway** to see a dig under a roof.
+
+The flyover follows a fading trail of block breaks, not the player's footsteps. After the last break the camera pulls back, the original terrain sweeps into view, and a fixed-camera timelapse replays the excavation automatically. Select **Skip** to go straight to the final view.
+
+Drag to rotate, scroll to zoom, and switch between **Before** and **After** to compare the recorded area. Older recordings without a timeline support comparison but cannot replay the original order.
+
+See the [release verification report](../../docs/1.0.26-verification.md) for this version's tested scope. The shared-core refactor preserves this wrapper's existing behavior; it does not promise every feature from newer Minecraft versions.

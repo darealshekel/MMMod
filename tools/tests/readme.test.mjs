@@ -8,10 +8,10 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = path => readFileSync(resolve(root, path), 'utf8').replace(/^\uFEFF/, '');
 const buildVersion = read('release.properties').match(/^mod_version=(.+)$/m)[1].trim();
 // Publication is independent of the working tree's build version and wrapper matrix.
-const release = '1.0.25';
-const releaseTag = 'v1.0.25';
+const release = '1.0.26';
+const releaseTag = 'v1.0.26';
 const published = ['1.12.2', '1.17.1', '1.19.4', '1.20.1', '1.21', '1.21.1',
-    '1.21.4', '1.21.6', '1.21.10', '1.21.11', '26.1.2', '26.2', '26.3', '26.4'];
+    '1.21.4', '1.21.6', '1.21.10', '1.21.11', '26.1.2', '26.2', '26.3', '26.4', '26.4.1'];
 const artifactFor = (version, minecraft) =>
     `mmm-${version}+${minecraft}${minecraft === '1.12.2' ? '-liteloader.litemod' : '.jar'}`;
 const versions = JSON.parse(read('versions.json'));

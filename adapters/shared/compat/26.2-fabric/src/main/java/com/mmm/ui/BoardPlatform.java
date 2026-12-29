@@ -6,14 +6,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import static com.mmm.ui.MmmSettingsScreen.*;
 
-final class BoardPlatform {
+public final class BoardPlatform {
     static final boolean SPEED_GRAPH = true;
     private BoardPlatform() {}
 
     static com.mojang.blaze3d.pipeline.RenderTarget renderTarget() {
         return Minecraft.getInstance().gameRenderer.mainRenderTarget();
     }
-    static void open(Screen screen) { Minecraft.getInstance().gui.setScreen(screen); }
+    public static Screen currentScreen() { return Minecraft.getInstance().gui.screen(); }
+    public static void open(Screen screen) { Minecraft.getInstance().gui.setScreen(screen); }
     static Screen ignoreList(Screen parent) { return new MmmChatIgnoreListScreen(parent); }
 
     static void addSocial(List<SettingsSection> sections) {

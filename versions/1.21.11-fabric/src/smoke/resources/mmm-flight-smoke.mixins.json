@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.mmm.smoke.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["FlightClockMixin", "FlightCaptureMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

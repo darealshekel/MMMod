@@ -7,6 +7,7 @@
     "LavaRendererMixin",
     "LavaBlockMixin",
     "NoSwingMixin",
+    "HandViewMixin",
     "MiningSwingInputMixin",
     "SwingDurationAccessor",
     "ScoreboardHudMixin",

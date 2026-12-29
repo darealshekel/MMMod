@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.26 - Unreleased
+
+- Replay recorded digs locally, review session details and see the most mined block.
+- Resize or hide first-person hands and held items independently.
+
 ## 1.0.25 - 2026-12-15
 
 - Add Minecraft 26.4 support using the shared mining, sync and collection logic.

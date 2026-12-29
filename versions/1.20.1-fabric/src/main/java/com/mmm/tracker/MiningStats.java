@@ -60,6 +60,22 @@ public final class MiningStats
     private static final LongArrayFIFOQueue FASTEST_100K_EVENT_TIMES = new LongArrayFIFOQueue();
     private static final RollingMiningMetrics METRIC_TICK_COUNTS = new RollingMiningMetrics(BPH_WINDOW_TICKS);
     private static SessionData currentSession = new SessionData(System.currentTimeMillis(), com.mmm.Reference.MOD_VERSION);
+    public interface SessionObserver
+    {
+        void reset();
+        void restore(SessionData session);
+        void record(String dimension, BlockPos pos, BlockState original);
+        void checkpoint(SessionData session);
+        void finish(SessionData session);
+        void manualSummary(SessionData session);
+    }
+    private static SessionObserver observer;
+
+    public static void setSessionObserver(SessionObserver listener) { observer = listener; }
+    public static void showManualSummary(SessionData session)
+    {
+        if (observer != null && session.totalBlocks > 0) observer.manualSummary(session);
+    }
     private static final CompetitionSession COMPETITION = new CompetitionSession();
     static { COMPETITION.begin(currentSession, currentSession.startTimeMs, false); }
     private static String currentWorldId = "default";
@@ -149,6 +165,7 @@ public final class MiningStats
         }
         if (wasActive)
         {
+            if (observer != null) observer.finish(finished);
             ActiveSessionCheckpoint.clear(currentWorldId);
         }
         sessionActive = false;
@@ -260,6 +277,8 @@ public final class MiningStats
         if (sessionActive && sessionPaused == false)
         {
             currentSession.totalBlocks++;
+            if (observer != null && pos != null)
+                observer.record(dimensionId, pos, previousState == null ? block.getDefaultState() : previousState);
             currentSession.endTimeMs = now - pausedAccumulatedMs;
             currentSession.wallDurationMs = Math.max(0L, now - currentSession.startTimeMs);
             currentSession.recordMineEvent(getActiveElapsedMs(now));
@@ -314,6 +333,7 @@ public final class MiningStats
     {
         MINE_EVENTS.clear();
         currentSession = new SessionData(System.currentTimeMillis(), com.mmm.Reference.MOD_VERSION);
+        if (observer != null) observer.reset();
         COMPETITION.begin(currentSession, currentSession.startTimeMs, false);
         streakStartMs = 0L;
         lastMineMs = 0L;
@@ -1580,6 +1600,7 @@ public final class MiningStats
                         lastScoreboardSessionUpdateActiveElapsedMs,
                         session100kRecorded,
                         now));
+        if (observer != null) observer.checkpoint(currentSession);
         lastSessionCheckpointMs = now;
     }
 
@@ -1592,6 +1613,7 @@ public final class MiningStats
         }
 
         currentSession = checkpoint.session();
+        if (observer != null) observer.restore(currentSession);
         COMPETITION.begin(currentSession, currentSession.startTimeMs, true);
         if (currentSession.repairInflatedTotalFromBreakdown())
         {

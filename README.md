@@ -4,13 +4,17 @@ Track your mining, complete collections, and compare your progress with other ma
 
 The client mod for [Manual Mining Maniacs](https://www.mmmaniacs.com).
 
-**Current release: [1.0.25](https://github.com/darealshekel/MMMod/releases/tag/v1.0.25).**
+**Current release: [1.0.26](https://github.com/darealshekel/MMMod/releases/tag/v1.0.26).**
 
-**New in 1.0.25:** Minecraft 26.4 support, Auto Fill Items, adjustable swing speed and a movable collection overlay on all 14 builds.
+**New in 1.0.26:** Minecraft 26.4.1 support, local session flyovers, expanded session details and first-person hand controls across all 15 builds.
+
+End a recorded dig to watch it, or open Summary for the report. Replay files are local to the account. The most recent short recording is available even when it does not qualify for history or sync. Older sessions without a recording still have their report.
+
+Under Mining visuals, adjust each hand and its item independently from 0% (hidden) to 150%. Hand View hides both hands and items without unequipping them. Show Arms hides the arms alone.
 
 The mining HUD, timer HUD and sync calculate live Blocks/hr over the most recent hour of unpaused ticks, or the time recorded so far if it is shorter. Standing still counts; pausing the session does not. The saved session average instead divides all session blocks by the full Session IGT, excluding pauses.
 
-In 1.0.25, eligible blocks always count locally. Starting a new session does not reset today's progress; the daily counter resets at midnight UTC. Set **Daily Goal** to **0** for no goal. **Global Total**, **World Total**, and **Session Total** can each be hidden in the HUD without stopping tracking. Website sync is still optional.
+Eligible blocks always count locally. Starting a new session does not reset today's progress; the daily counter resets at midnight UTC. Set **Daily Goal** to **0** for no goal. **Global Total**, **World Total**, and **Session Total** can each be hidden in the HUD without stopping tracking. Website sync is still optional.
 
 All supported versions use the 1.21 collection ladder and have a movable mined-block progress overlay. For stone, the first tiers are 1,000, 2,500, 5,000 and 10,000 blocks; rarer blocks keep their own thresholds. Existing counts and unlocked milestones carry over without replaying old notifications.
 
@@ -26,20 +30,21 @@ Choose the file for your exact Minecraft version and loader. Replace the old mod
 
 | Minecraft | Loader | Java runtime | File |
 | --- | --- | --- | --- |
-| 1.12.2 | LiteLoader, optionally with Forge | Java 8 | [LiteMod](https://github.com/darealshekel/MMMod/releases/download/v1.0.25/mmm-1.0.25%2B1.12.2-liteloader.litemod) |
-| 1.17.1 | Fabric Loader 0.16.14+ | Java 16+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.25/mmm-1.0.25%2B1.17.1.jar) |
-| 1.19.4 | Fabric Loader 0.16.14+ | Java 17+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.25/mmm-1.0.25%2B1.19.4.jar) |
-| 1.20.1 | Fabric Loader 0.16.14+ | Java 17+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.25/mmm-1.0.25%2B1.20.1.jar) |
-| 1.21 | Fabric Loader 0.16.14+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.25/mmm-1.0.25%2B1.21.jar) |
-| 1.21.1 | Fabric Loader 0.16.14+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.25/mmm-1.0.25%2B1.21.1.jar) |
-| 1.21.4 | Fabric Loader 0.16.14+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.25/mmm-1.0.25%2B1.21.4.jar) |
-| 1.21.6 | Fabric Loader 0.16.14+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.25/mmm-1.0.25%2B1.21.6.jar) |
-| 1.21.10 | Fabric Loader 0.19.2+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.25/mmm-1.0.25%2B1.21.10.jar) |
-| 1.21.11 | Fabric Loader 0.19.2+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.25/mmm-1.0.25%2B1.21.11.jar) |
-| 26.1.2 | Fabric Loader 0.19.3+ | Java 25+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.25/mmm-1.0.25%2B26.1.2.jar) |
-| 26.2 | Fabric Loader 0.19.3+ | Java 25+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.25/mmm-1.0.25%2B26.2.jar) |
-| 26.3 | Fabric Loader 0.19.3+ | Launcher Java 25 | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.25/mmm-1.0.25%2B26.3.jar) |
-| 26.4 | Fabric Loader 0.20.1+ | Launcher Java 25 | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.25/mmm-1.0.25%2B26.4.jar) |
+| 1.12.2 | LiteLoader, optionally with Forge | Java 8 | [LiteMod](https://github.com/darealshekel/MMMod/releases/download/v1.0.26/mmm-1.0.26%2B1.12.2-liteloader.litemod) |
+| 1.17.1 | Fabric Loader 0.16.14+ | Java 16+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.26/mmm-1.0.26%2B1.17.1.jar) |
+| 1.19.4 | Fabric Loader 0.16.14+ | Java 17+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.26/mmm-1.0.26%2B1.19.4.jar) |
+| 1.20.1 | Fabric Loader 0.16.14+ | Java 17+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.26/mmm-1.0.26%2B1.20.1.jar) |
+| 1.21 | Fabric Loader 0.16.14+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.26/mmm-1.0.26%2B1.21.jar) |
+| 1.21.1 | Fabric Loader 0.16.14+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.26/mmm-1.0.26%2B1.21.1.jar) |
+| 1.21.4 | Fabric Loader 0.16.14+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.26/mmm-1.0.26%2B1.21.4.jar) |
+| 1.21.6 | Fabric Loader 0.16.14+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.26/mmm-1.0.26%2B1.21.6.jar) |
+| 1.21.10 | Fabric Loader 0.19.2+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.26/mmm-1.0.26%2B1.21.10.jar) |
+| 1.21.11 | Fabric Loader 0.19.2+ | Java 21+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.26/mmm-1.0.26%2B1.21.11.jar) |
+| 26.1.2 | Fabric Loader 0.19.3+ | Java 25+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.26/mmm-1.0.26%2B26.1.2.jar) |
+| 26.2 | Fabric Loader 0.19.3+ | Java 25+ | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.26/mmm-1.0.26%2B26.2.jar) |
+| 26.3 | Fabric Loader 0.19.3+ | Launcher Java 25 | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.26/mmm-1.0.26%2B26.3.jar) |
+| 26.4 | Fabric Loader 0.20.1+ | Launcher Java 25 | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.26/mmm-1.0.26%2B26.4.jar) |
+| 26.4.1 | Fabric Loader 0.20.1+ | Launcher Java 25 | [JAR](https://github.com/darealshekel/MMMod/releases/download/v1.0.26/mmm-1.0.26%2B26.4.1.jar) |
 
 Fabric builds bundle their matching Fabric API. Mod Menu is optional. The 1.12.2 file is a LiteLoader mod, not a Fabric or Ornithe mod. No separate MMM core mod is needed.
 
@@ -112,9 +117,9 @@ A client can only submit player scores it can actually read. Linking does not gi
 
 MMM stores shared data under `%APPDATA%\ManualMiningManiacs` on Windows and `~/.manual-mining-maniacs` on Linux/macOS. Back up this folder before downgrading or testing an unreleased build.
 
-## What Changed in 1.0.25?
+## What Changed in 1.0.26?
 
-See the [summarized changelog](docs/1.0.25-release.md) and [verification notes](docs/1.0.25-verification.md).
+See the [summarized changelog](docs/1.0.26-release.md) and [verification notes](docs/1.0.26-verification.md).
 
 ## Source and Building
 
@@ -132,7 +137,7 @@ Build toolchains are different from the Java runtimes used to play:
 | --- | --- | --- | --- |
 | Fabric 1.x | 21 | 9.4.1 | `gradle clean test build` |
 | Fabric 26.1.2 through 26.3 | 26 | 9.7.0 | `gradle clean test build` |
-| Fabric 26.4 | 26 | 9.9.0 | `gradlew.bat clean test build` |
+| Fabric 26.4 and 26.4.1 | 26 | 9.9.0 | `gradlew.bat clean test build` |
 | LiteLoader 1.12.2 | 21 | 8.7 | `gradle clean test releaseLiteMod` |
 
 Outputs are in each wrapper's `build/libs`. The LiteLoader build converts its release artifact for Java 8. Initial builds need network access for dependencies.
@@ -148,4 +153,4 @@ See the [shared-core maintenance guide](https://github.com/darealshekel/MMMod/bl
 - **BlockTimer, I-See-Lava and ScoreboardHelper** - MIT-licensed feature references.
 - **Fabric, LiteLoader, Mod Menu and bundled library authors** - platform and library support. Version-specific third-party notices are kept with their source wrappers.
 
-MMMod 1.0.25 is licensed under [GNU LGPLv3](https://github.com/darealshekel/MMMod/blob/v1.0.25/LICENSE) (`LGPL-3.0-only`). See the [release licensing notes](https://github.com/darealshekel/MMMod/blob/v1.0.25/LICENSING.md) for retained MIT and third-party notices. It is not affiliated with Mojang Studios or Microsoft.
+MMMod 1.0.26 is licensed under [GNU LGPLv3](https://github.com/darealshekel/MMMod/blob/v1.0.26/LICENSE) (`LGPL-3.0-only`). See the [release licensing notes](https://github.com/darealshekel/MMMod/blob/v1.0.26/LICENSING.md) for retained MIT and third-party notices. It is not affiliated with Mojang Studios or Microsoft.

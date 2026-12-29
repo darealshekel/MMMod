@@ -13,6 +13,7 @@
     "ExperienceBarMixin",
     "FluidStateModelSetMixin",
     "HeldItemRendererMixin",
+    "HandViewMixin",
     "MiningSwingInputMixin",
     "MiningSwingRenderMixin",
     "SwingDurationAccessor",

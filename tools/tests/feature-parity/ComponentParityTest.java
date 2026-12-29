@@ -51,7 +51,8 @@ class ComponentParityTest {
                     for (int i = 0; i < ((String)args[1]).length(); i++) runs.add(args[0]);
                     return Optional.empty();
                 });
-        String visit = "26.4".equals(System.getProperty("fixture.mc")) ? "visitUnbounded" : name("method_27658", "visit");
+        String mc = System.getProperty("fixture.mc");
+        String visit = ("26.4".equals(mc) || "26.4.1".equals(mc)) ? "visitUnbounded" : name("method_27658", "visit");
         text.getMethod(visit, visitor, style).invoke(node, capture, empty);
         return runs;
     }

@@ -1,6 +1,7 @@
 package com.mmm.legacy;
 
 import com.mmm.config.Configs;
+import com.mmm.flight.FlightRecorder;
 import com.mmm.legacy.settings.*;
 import com.mmm.storage.*;
 import com.mmm.timer.MmmTimerState;
@@ -49,10 +50,12 @@ public final class LegacySessionScreen extends LegacyScreen {
             button(5, left + panelWidth - 148, 65, 86, filter.label);
             button(6, left + panelWidth - 58, 65, 58, byName ? "Name" : "Count");
         }
-        int tabWidth = (panelWidth - 12) / 3;
+        boolean replay = FlightRecorder.available(session());
+        int tabWidth = (panelWidth - 12 - (replay ? 62 : 0)) / 3;
         String[] tabs = {"Overview", "Activity", "Blocks"};
         for (int i = 0; i < tabs.length; i++)
             addButton(new ActionButton(7+i, left + i*(tabWidth+6), 38, tabWidth, tabs[i], i==tab));
+        if (replay) button(10, left + panelWidth - 56, 38, 56, "Replay");
         int n = saved == null ? 4 : 2, w = (panelWidth - (n - 1) * 6) / n;
         button(1, left, height - 28, w, "Copy");
         button(2, left + w + 6, height - 28, w, "Save Full");
@@ -225,10 +228,18 @@ public final class LegacySessionScreen extends LegacyScreen {
         else if (b.id == 4 && saved == null) {
             if (!MiningStats.isSessionActive()) { MiningStats.startNewSession(); init(); }
             else if (!confirmEnd) { confirmEnd = true; status = session().totalBlocks < SessionHistory.MIN_SESSION_BLOCKS ? "Under 10,000 blocks: history will not retain this session. Save Full exports it." : "End this session and save it to history?"; init(); }
-            else { SessionData finished = MiningStats.finaliseSession(); minecraft.openScreen(new LegacySessionScreen(parent, finished, world)); }
+            else {
+                SessionData finished = MiningStats.finaliseSession();
+                if (MiningStats.isSessionActive()) {
+                    confirmEnd = false;
+                    status = "Save failed. Session paused; retry End & Save.";
+                    init();
+                } else minecraft.openScreen(new LegacyFlightScreen(parent, finished, world));
+            }
         } else if (b.id == 5) { filter = SessionUiModel.Filter.values()[(filter.ordinal() + 1) % SessionUiModel.Filter.values().length]; scroll = 0; init(); }
         else if (b.id == 6) { byName = !byName; scroll = 0; init(); }
         else if (b.id >= 7 && b.id <= 9) { tab = b.id - 7; scroll = maxScroll = 0; init(); }
+        else if (b.id == 10) minecraft.openScreen(new LegacyFlightScreen(parent, session(), world));
         else super.buttonClicked(b);
         refreshActions();
     }

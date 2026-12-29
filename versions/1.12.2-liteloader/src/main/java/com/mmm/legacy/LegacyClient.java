@@ -88,7 +88,7 @@ public final class LegacyClient {
         if (pendingSummary != null && client.world == null) {
             SessionData summary = pendingSummary;
             pendingSummary = null;
-            client.openScreen(new LegacySessionScreen(client.screen, summary, summaryWorld));
+            client.openScreen(new LegacyFlightScreen(client.screen, summary, summaryWorld));
         }
     }
 
@@ -98,7 +98,7 @@ public final class LegacyClient {
         if (MiningStats.isSessionActive()) {
             SessionData finished = MiningStats.finaliseSession();
             if (MiningStats.isSessionActive()) return;
-            client.openScreen(new LegacySessionScreen(client.screen, finished));
+            client.openScreen(new LegacyFlightScreen(client.screen, finished));
         } else MiningStats.startNewSession();
     }
 

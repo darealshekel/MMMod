@@ -179,6 +179,10 @@ public class Configs
         public static final ConfigOptionList BPS_SMOOTHING = new ConfigOptionList("bpsSmoothing", BpsSmoothing.FAST, "Blocks/sec Smoothing");
         public static final ConfigBoolean SMALL_DIG_ITEMS = new ConfigBoolean("smallDigItems", false, "Render MMM breakdown block items smaller, like the Smoll Dig Items resource pack.");
         public static final ConfigDouble SMALL_DIG_ITEM_SCALE = new ConfigDouble("smallDigItemScale", 0.2D, 0.1D, 1.0D, "Size of tracked mining block items while Small Dig Items is enabled.");
+        public static final ConfigBoolean HAND_VIEW = new ConfigBoolean("handView", true, "Show hands and held items in first person.");
+        public static final ConfigBoolean SHOW_ARMS = new ConfigBoolean("showArms", true, "Show bare arms in first person, including when holding maps.");
+        public static final ConfigDouble MAIN_HAND_SIZE = new ConfigDouble("mainHandSize", 1.0D, 0.0D, 1.5D, "First-person main hand and equipped item scale.");
+        public static final ConfigDouble OFF_HAND_SIZE = new ConfigDouble("offHandSize", 1.0D, 0.0D, 1.5D, "First-person off hand and equipped item scale.");
         public static final ConfigBoolean NO_SWINGING_ANIMATION = new ConfigBoolean("noSwingingAnimation", false, "Disable the local first-person hand swing animation while mining.");
         public static final ConfigInteger MINING_SWING_SPEED = new ConfigInteger("miningSwingSpeed", 0, -20, 20, "First-person mining animation speed offset in ticks per second.");
         public static final ConfigBoolean BREAKING_INDICATORS = new ConfigBoolean("breakingIndicators", false, "Show block-breaking progress as a growing box.");
@@ -292,6 +296,10 @@ public class Configs
                 BPS_SMOOTHING,
                 SMALL_DIG_ITEMS,
                 SMALL_DIG_ITEM_SCALE,
+                HAND_VIEW,
+                SHOW_ARMS,
+                MAIN_HAND_SIZE,
+                OFF_HAND_SIZE,
                 NO_SWINGING_ANIMATION,
                 MINING_SWING_SPEED,
                 BREAKING_INDICATORS,
@@ -410,6 +418,10 @@ public class Configs
                 BPS_SMOOTHING,
                 SMALL_DIG_ITEMS,
                 SMALL_DIG_ITEM_SCALE,
+                HAND_VIEW,
+                SHOW_ARMS,
+                MAIN_HAND_SIZE,
+                OFF_HAND_SIZE,
                 NO_SWINGING_ANIMATION,
                 MINING_SWING_SPEED,
                 BREAKING_INDICATORS,

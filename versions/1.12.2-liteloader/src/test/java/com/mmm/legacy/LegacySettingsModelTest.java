@@ -49,6 +49,28 @@ class LegacySettingsModelTest {
         for (var registered : LegacyUiRegistry.entries())
             assertTrue(reachable.stream().anyMatch(r -> registered.label().equals(r.label()) && r.action() != null));
     }
+    @Test void handSizesAreIndependentPercentageSliders() {
+        var main = Configs.Generic.MAIN_HAND_SIZE;
+        var off = Configs.Generic.OFF_HAND_SIZE;
+        double oldMain = main.getDoubleValue(), oldOff = off.getDoubleValue();
+        try {
+            var hands = allSettings().stream().filter(row -> row.page() == Page.VISUALS
+                    && row.section().equals("Hand view")).toList();
+            assertEquals(4, hands.size());
+            assertTrue(hands.stream().anyMatch(row -> row.config() == main && row.slider()));
+            assertTrue(hands.stream().anyMatch(row -> row.config() == off && row.slider()));
+            SettingsUi.slide(main, 0);
+            SettingsUi.slide(off, 1);
+            assertEquals("0%", SettingsUi.display(main));
+            assertEquals("150%", SettingsUi.display(off));
+            SettingsUi.slide(main, 2.0 / 3);
+            assertEquals("100%", SettingsUi.display(main));
+            assertEquals(1.5, off.getDoubleValue());
+        } finally {
+            main.setDoubleValue(oldMain);
+            off.setDoubleValue(oldOff);
+        }
+    }
     @Test void collectionPreferencesRoundTripInTheNormalConfig() {
         var prefs = java.util.List.of(Configs.Generic.COLLECTION_FILTER, Configs.Generic.COLLECTION_SORT,
                 Configs.Generic.COLLECTION_CATEGORY, Configs.Generic.COLLECTION_GLOBAL);
